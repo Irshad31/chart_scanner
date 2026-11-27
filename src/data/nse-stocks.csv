@@ -1,0 +1,741 @@
+symbol,name,sector,exchange,sme,marketCapCr,salesQtrVarPct,profitQtrVarPct,downFrom52wHighPct,upcomingResult,screener
+ATHERENERG,Ather Energy,2/3 Wheelers,NSE,NO,74991.07,62.9,100.97,6.65,,https://www.screener.in/company/ATHERENERG/
+EICHERMOT,Eicher Motors,2/3 Wheelers,NSE,NO,219465.89,20.26,14.89,4.26,,https://www.screener.in/company/EICHERMOT/consolidated/
+HEROMOTOCO,Hero Motocorp,2/3 Wheelers,NSE,NO,114587.31,22.52,42.21,10.78,,https://www.screener.in/company/HEROMOTOCO/consolidated/
+TVSMOTOR,TVS Motor Co.,2/3 Wheelers,NSE,NO,214111.76,38.6,50.16,2.36,,https://www.screener.in/company/TVSMOTOR/consolidated/
+ZELIO.BO,Zelio E-Mobility,2/3 Wheelers,BSE,YES,2757.75,116.85,158.29,12.28,,https://www.screener.in/company/544563/
+GALXBRG.BO,Galaxy Bearings,Abrasives & Bearings,BSE,NO,416.98,52.91,169.3,4.49,,https://www.screener.in/company/526073/
+SKP,SKP Bearing,Abrasives & Bearings,NSE,YES,322.04,17.32,-120.47,2.95,,https://www.screener.in/company/SKP/consolidated/
+SIMCA,Simca Advertis.,Advertising & Media Agencies,NSE,YES,599.78,124.27,60.37,4.39,,https://www.screener.in/company/SIMCA/
+APOLLO,Apollo Micro Sys,Aerospace & Defense,NSE,NO,16179.39,72.31,55.67,9.08,,https://www.screener.in/company/APOLLO/consolidated/
+ASTRAMICRO,Astra Microwave,Aerospace & Defense,NSE,NO,15823.46,22.47,113.72,14.95,,https://www.screener.in/company/ASTRAMICRO/consolidated/
+AXISCADES,AXISCADES Tech.,Aerospace & Defense,NSE,NO,8108.19,30.31,-135.61,19.53,,https://www.screener.in/company/AXISCADES/consolidated/
+BEL,Bharat Electron,Aerospace & Defense,NSE,NO,300537.95,26.51,19.6,13.1,,https://www.screener.in/company/BEL/consolidated/
+DATAPATTNS,Data Pattern,Aerospace & Defense,NSE,NO,24342.38,-56.66,-55.34,13.26,,https://www.screener.in/company/DATAPATTNS/
+HAL,Hind.Aeronautics,Aerospace & Defense,NSE,NO,339377.91,14.85,15.97,1.47,,https://www.screener.in/company/HAL/consolidated/
+IDEAFORGE,Ideaforge Tech,Aerospace & Defense,NSE,NO,3952.42,123.97,132.93,20.84,,https://www.screener.in/company/IDEAFORGE/consolidated/
+KRISHNADEF,Krishna Defence,Aerospace & Defense,NSE,NO,1920.19,55.69,120.41,8.24,,https://www.screener.in/company/KRISHNADEF/
+PARAS,Paras Defence,Aerospace & Defense,NSE,NO,10479.98,42.94,46.8,17.82,,https://www.screener.in/company/PARAS/consolidated/
+ROSSTECH,Rossell Techsys,Aerospace & Defense,NSE,NO,5910.91,47.49,70.37,13.55,,https://www.screener.in/company/ROSSTECH/consolidated/
+SIGMAADV,Sigma Advanced System,Aerospace & Defense,NSE,NO,17651.26,2197.91,921.34,20.3,,https://www.screener.in/company/SIGMAADV/consolidated/
+TONBO,Tonbo Imaging,Aerospace & Defense,NSE,NO,7768.37,2025.99,339.45,19.09,,https://www.screener.in/company/TONBO/
+UNIMECH,Unimech Aero.,Aerospace & Defense,NSE,NO,9404.32,98.45,102.81,8.73,,https://www.screener.in/company/UNIMECH/consolidated/
+ZENTEC,Zen Technologies,Aerospace & Defense,NSE,NO,16203.7,98.84,52.46,12.26,,https://www.screener.in/company/ZENTEC/consolidated/
+INDIGO,Interglobe Aviat,Airline,NSE,NO,218768.38,25.91,21.38,4.66,,https://www.screener.in/company/INDIGO/
+GMRAIRPORT,GMR Airports,Airport & Airport services,NSE,NO,105716.39,11.71,69.54,14.16,,https://www.screener.in/company/GMRAIRPORT/consolidated/
+MMP,MMP Industries,Aluminium,NSE,NO,1141.22,34.63,72.75,13.61,,https://www.screener.in/company/MMP/consolidated/
+AMCL,ANB Metal,"Aluminium, Copper & Zinc Products",NSE,YES,484.33,78.56,35.81,26.13,,https://www.screener.in/company/AMCL/
+JTLDEFENCE.BO,JTL Defence,"Aluminium, Copper & Zinc Products",BSE,NO,615.77,450.56,-268.59,36.69,,https://www.screener.in/company/537254/consolidated/
+CSML.BO,Complete Sports and Management,Amusement Parks/ Other Recreation,BSE,YES,363.91,45.43,34.86,19.55,,https://www.screener.in/company/544900/
+ABSLAMC,Aditya AMC,Asset Management Company,NSE,NO,28470.83,4.88,-8.43,19.77,,https://www.screener.in/company/ABSLAMC/consolidated/
+EDELALTS,EAAA India,Asset Management Company,NSE,NO,12579.84,12.87,26.89,5.2,,https://www.screener.in/company/EDELALTS/consolidated/
+HDFCAMC,HDFC AMC,Asset Management Company,NSE,NO,116331.6,13.93,4.42,6.74,,https://www.screener.in/company/HDFCAMC/
+ALICON,Alicon Cast.,Auto Components & Equipments,NSE,NO,1672.5,51.77,26.71,8.44,,https://www.screener.in/company/ALICON/consolidated/
+ASAHIINDIA,Asahi India Glas,Auto Components & Equipments,NSE,NO,29565.42,37.75,195.81,3.96,,https://www.screener.in/company/ASAHIINDIA/consolidated/
+ASKAUTOLTD,ASK Automotive,Auto Components & Equipments,NSE,NO,12333.23,47.59,27.27,9.04,,https://www.screener.in/company/ASKAUTOLTD/consolidated/
+AUTOAXLES,Automotive Axles,Auto Components & Equipments,NSE,NO,2655.8,43.49,67.29,17.52,,https://www.screener.in/company/AUTOAXLES/
+BANCOINDIA,Banco Products,Auto Components & Equipments,NSE,NO,9832.36,21.8,19.06,9.17,,https://www.screener.in/company/BANCOINDIA/consolidated/
+BELRISE,Belrise Industri,Auto Components & Equipments,NSE,NO,23314.16,23.52,29.2,10.13,,https://www.screener.in/company/BELRISE/
+BHARATSE,Bharat Seats,Auto Components & Equipments,NSE,NO,1314.76,54.65,53.54,20.17,,https://www.screener.in/company/BHARATSE/
+BOSCHLTD,Bosch,Auto Components & Equipments,NSE,NO,145047.18,28.24,5.24,6.61,,https://www.screener.in/company/BOSCHLTD/consolidated/
+CRAFTSMAN,Craftsman Auto,Auto Components & Equipments,NSE,NO,31237.6,47.14,67.94,1.78,,https://www.screener.in/company/CRAFTSMAN/consolidated/
+DHOOTTRANS,Dhoot Transmission,Auto Components & Equipments,NSE,NO,33087.39,60.73,27.54,6.98,,https://www.screener.in/company/DHOOTTRANS/consolidated/
+EXIDEIND,Exide Inds.,Auto Components & Equipments,NSE,NO,33958.59,21.25,66.41,19.6,,https://www.screener.in/company/EXIDEIND/consolidated/
+FRONTSP,Frontier Springs,Auto Components & Equipments,NSE,NO,1676.51,20.53,35.77,24.11,,https://www.screener.in/company/FRONTSP/
+GABRIEL,Gabriel India,Auto Components & Equipments,NSE,NO,29659.35,22.91,15.37,8.49,,https://www.screener.in/company/GABRIEL/consolidated/
+JAYBARMARU,Jay Bharat Maru.,Auto Components & Equipments,NSE,NO,1391.03,41.32,72.6,38.03,,https://www.screener.in/company/JAYBARMARU/
+KROSS,Kross Ltd,Auto Components & Equipments,NSE,NO,1813,79.57,143.69,16.23,,https://www.screener.in/company/KROSS/
+LUMAXIND,Lumax Industries,Auto Components & Equipments,NSE,NO,5195.3,33.04,45.88,20.37,,https://www.screener.in/company/LUMAXIND/consolidated/
+LUMAXTECH,Lumax Auto Tech.,Auto Components & Equipments,NSE,NO,15892.62,34.52,57.83,7,,https://www.screener.in/company/LUMAXTECH/consolidated/
+MENNPIS,Menon Pistons,Auto Components & Equipments,NSE,NO,357.9,24.74,26.19,18.64,,https://www.screener.in/company/MENNPIS/consolidated/
+MENONBE,Menon Bearings,Auto Components & Equipments,NSE,NO,1687.63,57.3,117.08,22.36,,https://www.screener.in/company/MENONBE/consolidated/
+MINDACORP,Minda Corp,Auto Components & Equipments,NSE,NO,17544.9,42.59,69.06,7.47,,https://www.screener.in/company/MINDACORP/consolidated/
+MMFL,M M Forgings,Auto Components & Equipments,NSE,NO,3021.61,42.42,148.46,10.15,,https://www.screener.in/company/MMFL/
+MOTHERSON,Samvardh. Mothe.,Auto Components & Equipments,NSE,NO,171714.26,26.87,38.08,6.79,,https://www.screener.in/company/MOTHERSON/consolidated/
+MSUMI,Motherson Wiring,Auto Components & Equipments,NSE,NO,27852.99,46.78,35.1,21.65,,https://www.screener.in/company/MSUMI/
+PPEL.BO,Poojaa Precision Engg.,Auto Components & Equipments,BSE,YES,2055.82,68.22,87.58,3.34,,https://www.screener.in/company/544844/
+PRADPME,Pradeep Metals,Auto Components & Equipments,NSE,NO,1020.73,17.39,27.2,18.74,,https://www.screener.in/company/PRADPME/consolidated/
+RACLGEAR,RACL Geartech,Auto Components & Equipments,NSE,NO,1941.74,21.37,49.5,14.69,,https://www.screener.in/company/RACLGEAR/
+RKFORGE,Ramkrishna Forg.,Auto Components & Equipments,NSE,NO,14499.49,54.86,843.05,2.83,,https://www.screener.in/company/RKFORGE/consolidated/
+ROLEXRINGS,Rolex Rings,Auto Components & Equipments,NSE,NO,4962.49,43.41,66.76,14.14,,https://www.screener.in/company/ROLEXRINGS/
+SANSERA,Sansera Enginee.,Auto Components & Equipments,NSE,NO,29560.95,33.14,55.29,2.26,,https://www.screener.in/company/SANSERA/
+SEDEMAC,Sedemac Mechatro,Auto Components & Equipments,NSE,NO,14397.71,39.85,29.99,11.65,,https://www.screener.in/company/SEDEMAC/
+SHARDAMOTR,Sharda Motor,Auto Components & Equipments,NSE,NO,5739.16,53.86,33.13,3.25,,https://www.screener.in/company/SHARDAMOTR/consolidated/
+SIMMOND.BO,Simm. Marshall,Auto Components & Equipments,BSE,NO,312.03,27.05,31.66,14.01,,https://www.screener.in/company/507998/consolidated/
+SONACOMS,Sona BLW Precis.,Auto Components & Equipments,NSE,NO,55021.26,30.28,17.84,5.98,,https://www.screener.in/company/SONACOMS/
+SSWL,Steel Str. Wheel,Auto Components & Equipments,NSE,NO,7725.43,60.75,208.28,16.99,,https://www.screener.in/company/SSWL/
+TALBROSENG.BO,Talbros Engg.,Auto Components & Equipments,BSE,NO,344.37,11.87,-6.88,11.44,,https://www.screener.in/company/538987/
+TRITONV,Triton Valves,Auto Components & Equipments,NSE,NO,580.4,51.98,211.86,14.52,,https://www.screener.in/company/TRITONV/consolidated/
+UCAL,Ucal,Auto Components & Equipments,NSE,NO,309.54,18.54,236.11,14.53,,https://www.screener.in/company/UCAL/consolidated/
+UNOMINDA,Uno Minda,Auto Components & Equipments,NSE,NO,78220.01,38.25,38.07,3.96,,https://www.screener.in/company/UNOMINDA/consolidated/
+ZFSTEERING,Z F Steering,Auto Components & Equipments,NSE,NO,688.03,53.03,3064.1,17.27,,https://www.screener.in/company/ZFSTEERING/consolidated/
+ANTHEM,Anthem Bioscienc,Biotechnology,NSE,NO,55423.08,8,21.93,0.99,,https://www.screener.in/company/ANTHEM/consolidated/
+ABDL,Allied Blenders,Breweries & Distilleries,NSE,NO,23448.28,15.94,11.21,1.99,,https://www.screener.in/company/ABDL/consolidated/
+RADICO,Radico Khaitan,Breweries & Distilleries,NSE,NO,62347.45,16.81,66.49,2.13,,https://www.screener.in/company/RADICO/consolidated/
+TI,Tilaknagar Inds.,Breweries & Distilleries,NSE,NO,13301.14,159.98,-36.94,11.72,,https://www.screener.in/company/TI/consolidated/
+UNITDSPR,United Spirits,Breweries & Distilleries,NSE,NO,107472.61,2.87,-8.8,6.32,,https://www.screener.in/company/UNITDSPR/consolidated/
+ALLDIGI,Alldigi Tech,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),NSE,NO,1269.35,4,50.85,16.8,,https://www.screener.in/company/ALLDIGI/consolidated/
+FSL,Firstsour.Solu.,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),NSE,NO,20107.87,22.2,30.79,20.87,,https://www.screener.in/company/FSL/consolidated/
+ONEPOINT,One Point One,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),NSE,NO,1960.94,146.87,87.11,14.84,,https://www.screener.in/company/ONEPOINT/consolidated/
+RPSGVENT,RPSG Ventures,Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO),NSE,NO,2850.89,21.56,299.12,26.91,,https://www.screener.in/company/RPSGVENT/consolidated/
+DPEL,Divine Power,Cables - Electricals,NSE,YES,1628.6,27.96,46.62,9.9,,https://www.screener.in/company/DPEL/consolidated/
+KSHINTL,KSH International,Cables - Electricals,NSE,NO,6914.79,85.31,62.05,14.97,,https://www.screener.in/company/KSHINTL/
+BALUFORGE,Balu Forge,Castings & Forgings,NSE,NO,6439.25,8.29,17.76,20.55,,https://www.screener.in/company/BALUFORGE/consolidated/
+MAGNAELQ.BO,Magna Electrocas,Castings & Forgings,BSE,NO,582.27,17.64,16.64,14.01,,https://www.screener.in/company/517449/
+NELCAST,Nelcast,Castings & Forgings,NSE,NO,1287.12,35.89,240.34,14.64,,https://www.screener.in/company/NELCAST/consolidated/
+PTCIL,PTC Industries,Castings & Forgings,NSE,NO,40380.27,79.99,83.46,2.4,,https://www.screener.in/company/PTCIL/consolidated/
+TIRUPATIFL,Tirupati Forge,Castings & Forgings,NSE,NO,989.21,44.49,207.46,9.33,,https://www.screener.in/company/TIRUPATIFL/
+GRASIM,Grasim Inds,Cement & Cement Products,NSE,NO,213150.12,25.58,-88.96,8.44,,https://www.screener.in/company/GRASIM/consolidated/
+JKCEMENT,J K Cements,Cement & Cement Products,NSE,NO,42247.56,23.66,7.76,10.4,,https://www.screener.in/company/JKCEMENT/consolidated/
+KESORAMIND,Kesoram Inds.,Cement & Cement Products,NSE,NO,389.32,53.14,34.48,19.42,,https://www.screener.in/company/KESORAMIND/consolidated/
+NUVOCO,Nuvoco Vistas,Cement & Cement Products,NSE,NO,12854.05,13.53,79.19,9.71,,https://www.screener.in/company/NUVOCO/consolidated/
+SHREECEM,Shree Cement,Cement & Cement Products,NSE,NO,90907.27,23.85,-15.13,10.43,,https://www.screener.in/company/SHREECEM/consolidated/
+ULTRACEMCO,UltraTech Cem.,Cement & Cement Products,NSE,NO,370894.98,18.81,21.66,4.06,,https://www.screener.in/company/ULTRACEMCO/consolidated/
+KAJARIACER,Kajaria Ceramics,Ceramics,NSE,NO,18955.95,23.8,42.88,5.57,,https://www.screener.in/company/KAJARIACER/consolidated/
+ABINFRA,A B Infrabuild,Civil Construction,NSE,NO,893.02,99.01,136.49,40.62,,https://www.screener.in/company/ABINFRA/
+BGRENERGY,BGR Energy Sys.,Civil Construction,NSE,NO,2063.46,-80.46,-1596.65,34.36,,https://www.screener.in/company/BGRENERGY/consolidated/
+BRGIL.BO,B.R.Goyal Infra.,Civil Construction,BSE,YES,464.94,61.72,33.56,5.27,,https://www.screener.in/company/544335/
+CAPINVIT,Capital Infra,Civil Construction,NSE,NO,3925.21,42.44,90.63,3.97,,https://www.screener.in/company/CAPINVIT/consolidated/
+CEMPRO,Cemindia Project,Civil Construction,NSE,NO,25934.32,25.21,21.26,14.81,,https://www.screener.in/company/CEMPRO/consolidated/
+ENGINERSIN,Engineers India,Civil Construction,NSE,NO,16915.04,-10.54,135.57,7.08,,https://www.screener.in/company/ENGINERSIN/consolidated/
+GHVINFRA.BO,GHV Infra,Civil Construction,BSE,NO,2302.49,63.29,63.81,22.29,,https://www.screener.in/company/505504/
+GOELCONS.BO,Goel Construct.,Civil Construction,BSE,YES,888.8,45.24,55.13,3.74,,https://www.screener.in/company/544504/
+ISGEC,ISGEC Heavy,Civil Construction,NSE,NO,7459.03,9.42,-26.29,9.58,,https://www.screener.in/company/ISGEC/consolidated/
+LT,Larsen & Toubro,Civil Construction,NSE,NO,564080.17,15.84,32.5,7.47,,https://www.screener.in/company/LT/consolidated/
+SAVY,Savy Infra,Civil Construction,NSE,YES,325.03,112.84,45.82,17.35,,https://www.screener.in/company/SAVY/
+SIMPLEXINF,Simplex Infra,Civil Construction,NSE,NO,2393.76,45.48,178.42,5.02,,https://www.screener.in/company/SIMPLEXINF/consolidated/
+UNIVASTU,Univastu India,Civil Construction,NSE,NO,533.05,210.12,232.54,21.06,,https://www.screener.in/company/UNIVASTU/consolidated/
+WELENT,Welspun Enterp,Civil Construction,NSE,NO,9576.7,31.98,234.05,17.72,,https://www.screener.in/company/WELENT/consolidated/
+WSI,W S Inds.,Civil Construction,NSE,NO,541.04,-99.88,-560.98,27.47,,https://www.screener.in/company/WSI/consolidated/
+CMLL,Caliber Mining,Coal,NSE,NO,3501.51,126.97,47.22,18.16,,https://www.screener.in/company/CMLL/consolidated/
+ALUFLUOR,Alufluoride,Commodity Chemicals,NSE,NO,513.56,16.45,91.15,9.03,,https://www.screener.in/company/ALUFLUOR/
+DEEPAKFERT,Deepak Fertilis.,Commodity Chemicals,NSE,NO,18282.46,10.92,84.69,13.94,,https://www.screener.in/company/DEEPAKFERT/consolidated/
+GRAUWEIL,Grauer & Weil,Commodity Chemicals,NSE,NO,3468,11.71,-12.65,13.36,,https://www.screener.in/company/GRAUWEIL/consolidated/
+HOCL.BO,Hind.Organ.Chem.,Commodity Chemicals,BSE,NO,341.9,86.07,295.5,20.65,,https://www.screener.in/company/500449/consolidated/
+INOVSYNTH.BO,Innovassynth Technologies,Commodity Chemicals,BSE,NO,1453.27,175.17,110.66,13.22,,https://www.screener.in/company/533315/
+SRHHYPOLTD,Sr.Rayala.Hypo,Commodity Chemicals,NSE,NO,888.47,35.1,36.54,22.59,,https://www.screener.in/company/SRHHYPOLTD/consolidated/
+TANFACIND.BO,Tanfac Inds.,Commodity Chemicals,BSE,NO,7569.15,36.63,10.77,4.09,,https://www.screener.in/company/506854/
+TGVSL,TGV Sraac,Commodity Chemicals,NSE,NO,1319.67,18.11,50.36,10.58,,https://www.screener.in/company/TGVSL/
+GREAVESCOT,Greaves Cotton,"Compressors, Pumps & Diesel Engines",NSE,NO,7515.72,44.2,-34.44,4.15,,https://www.screener.in/company/GREAVESCOT/consolidated/
+ROTO,Roto Pumps,"Compressors, Pumps & Diesel Engines",NSE,NO,1317.4,54.65,245.3,13.36,,https://www.screener.in/company/ROTO/consolidated/
+ASMTEC.BO,ASM Technologies,Computers - Software & Consulting,BSE,NO,9976.89,73.75,60.41,12.13,,https://www.screener.in/company/526433/consolidated/
+COFORGE,Coforge,Computers - Software & Consulting,NSE,NO,91988.29,53.64,67.4,5.26,,https://www.screener.in/company/COFORGE/consolidated/
+HCLTECH,HCL Technologies,Computers - Software & Consulting,NSE,NO,387402.7,11.51,21.18,20,,https://www.screener.in/company/HCLTECH/consolidated/
+ISERA.BO,iSERA Lifesciences,Computers - Software & Consulting,BSE,NO,353.88,,-1400,4.73,,https://www.screener.in/company/534920/
+KODYTECH,Kody Technolab,Computers - Software & Consulting,NSE,YES,2458.24,97.29,12.28,8.22,,https://www.screener.in/company/KODYTECH/consolidated/
+MPHASIS,Mphasis,Computers - Software & Consulting,NSE,NO,46578.46,17.4,19.63,18.04,,https://www.screener.in/company/MPHASIS/consolidated/
+NINSYS,NINtec Systems,Computers - Software & Consulting,NSE,NO,1868.4,15.62,34.31,0.28,,https://www.screener.in/company/NINSYS/consolidated/
+PERSISTENT,Persistent Systems,Computers - Software & Consulting,NSE,NO,105153.07,30.25,-25.44,4.23,,https://www.screener.in/company/PERSISTENT/consolidated/
+TCS,TCS,Computers - Software & Consulting,NSE,NO,930858.78,11.23,7.41,23.21,,https://www.screener.in/company/TCS/consolidated/
+TECHM,Tech Mahindra,Computers - Software & Consulting,NSE,NO,177871.49,15.61,32.74,2.97,,https://www.screener.in/company/TECHM/consolidated/
+ZENSARTECH,Zensar Tech.,Computers - Software & Consulting,NSE,NO,12269.64,11.53,4.39,29.13,,https://www.screener.in/company/ZENSARTECH/consolidated/
+BCCFUBA.BO,B C C Fuba India,Computers Hardware & Equipments,BSE,NO,745.75,73.02,185.52,7.79,,https://www.screener.in/company/517246/
+DCI,DC Infotech,Computers Hardware & Equipments,NSE,NO,567.12,38.5,22.95,28.35,,https://www.screener.in/company/DCI/
+ESCONET,Esconet,Computers Hardware & Equipments,NSE,YES,460.94,,,14.17,,https://www.screener.in/company/ESCONET/consolidated/
+ACE,Action Const.Eq.,Construction Vehicles,NSE,NO,15786.86,19.06,40.74,0.27,,https://www.screener.in/company/ACE/consolidated/
+AJAXENGG,Ajax Engineering,Construction Vehicles,NSE,NO,6790.88,9.49,30.3,7.25,,https://www.screener.in/company/AJAXENGG/
+BEML,BEML Ltd,Construction Vehicles,NSE,NO,19545.22,42.01,-31.44,1.56,,https://www.screener.in/company/BEML/consolidated/
+EKANSH.BO,Ekansh Concept,Consulting Services,BSE,NO,343.02,-61.64,-92.97,16.02,,https://www.screener.in/company/531364/consolidated/
+ARHAM,Arham Tech,Consumer Electronics,NSE,NO,454.84,64.44,27.82,10.79,,https://www.screener.in/company/ARHAM/consolidated/
+DIXON,Dixon Technolog.,Consumer Electronics,NSE,NO,80276.64,46.71,-48.71,12.98,,https://www.screener.in/company/DIXON/consolidated/
+IKIO,IKIO Tech,Consumer Electronics,NSE,NO,1473.29,27.1,19.04,20.25,,https://www.screener.in/company/IKIO/consolidated/
+PGEL,PG Electroplast,Consumer Electronics,NSE,NO,16386.83,42.5,395.29,11.46,,https://www.screener.in/company/PGEL/consolidated/
+SMAART.BO,Smaart Tech Services,Consumer Electronics,BSE,NO,347.73,,53.32,2.01,,https://www.screener.in/company/523449/
+UNIVPHOTO,Universus Photo,Consumer Electronics,NSE,NO,522.15,-57.97,112.56,23.65,,https://www.screener.in/company/UNIVPHOTO/consolidated/
+WISCON.BO,Wiscon Industries,Consumer Electronics,BSE,YES,513.68,122.11,161.64,8.17,,https://www.screener.in/company/545010/consolidated/
+MSCTC.BO,Mardia Samyoung,Copper,BSE,NO,508.39,5602.44,4800,46.08,,https://www.screener.in/company/513544/
+HATSUN,Hatsun Agro,Dairy Products,NSE,NO,23741.61,19.36,5.61,21.06,,https://www.screener.in/company/HATSUN/
+KWIL,Kwality Wall's,Dairy Products,NSE,NO,9743.72,44.1,83.13,18.13,,https://www.screener.in/company/KWIL/
+MILKYMIST,Milky Mist Dairy,Dairy Products,NSE,NO,27652.55,41.8,180.27,1.75,,https://www.screener.in/company/MILKYMIST/
+PARAGMILK,Parag Milk Foods,Dairy Products,NSE,NO,4327.93,23.11,-8,8.37,,https://www.screener.in/company/PARAGMILK/consolidated/
+SCPL,Sheetal Cool,Dairy Products,NSE,NO,748.7,16.81,103.77,4.67,,https://www.screener.in/company/SCPL/
+JKIPL,Jinkushal Indus.,"Dealers-Commercial Vehicles, Tractors, Construction Vehicles",NSE,NO,413.87,82.45,-97.96,21.03,,https://www.screener.in/company/JKIPL/consolidated/
+CAMS,Cams Services,"Depositories, Clearing Houses and Other Intermediaries",NSE,NO,18412.38,3.55,10.26,12.42,,https://www.screener.in/company/CAMS/
+CDSL,C D S L,"Depositories, Clearing Houses and Other Intermediaries",NSE,NO,30367.7,23.7,23.98,11.34,,https://www.screener.in/company/CDSL/consolidated/
+KFINTECH,KFin Technolog.,"Depositories, Clearing Houses and Other Intermediaries",NSE,NO,17138.62,29.94,7.53,11.37,,https://www.screener.in/company/KFINTECH/consolidated/
+TTKHLTCARE,TTK Healthcare,Diversified,NSE,NO,1493.94,14.64,-19.47,15.76,,https://www.screener.in/company/TTKHLTCARE/
+ANLON,Anlon Tech,Diversified Commercial Services,NSE,YES,581.62,180.9,231.25,12.19,,https://www.screener.in/company/ANLON/
+CREDENT,Credent Connect N Care,Diversified Commercial Services,NSE,YES,820.03,53.38,94.56,5.05,,https://www.screener.in/company/CREDENT/consolidated/
+DEVX,Dev Accele.,Diversified Commercial Services,NSE,NO,433.4,54.76,212.43,6.09,,https://www.screener.in/company/DEVX/consolidated/
+IGIL,International Gemological Instit,Diversified Commercial Services,NSE,NO,18565.55,31.04,43.19,5.29,,https://www.screener.in/company/IGIL/consolidated/
+KAPSTON,Kapston Services,Diversified Commercial Services,NSE,NO,1616.71,6.33,27.35,13.79,,https://www.screener.in/company/KAPSTON/
+KRYSTAL,Krystal Integrat,Diversified Commercial Services,NSE,NO,854.94,46.25,42.07,12.09,,https://www.screener.in/company/KRYSTAL/consolidated/
+NDRINVIT,NDR INVIT Trust,Diversified Commercial Services,NSE,NO,6735.46,27.62,-8.1,3.89,,https://www.screener.in/company/NDRINVIT/consolidated/
+NIRLON,Nirlon,Diversified Commercial Services,NSE,NO,5788.47,2.28,-51.31,3.54,,https://www.screener.in/company/NIRLON/
+PTL,PTL Enterprises,Diversified Commercial Services,NSE,NO,525.94,0,-26.66,15.34,,https://www.screener.in/company/PTL/
+SANGHVIMOV,Sanghvi Movers,Diversified Commercial Services,NSE,NO,3449.21,31.95,11.22,25.26,,https://www.screener.in/company/SANGHVIMOV/consolidated/
+SMARTWORKS,Smartworks Cowor,Diversified Commercial Services,NSE,NO,5896.07,39.22,916.56,9.87,,https://www.screener.in/company/SMARTWORKS/consolidated/
+SOBME.BO,Sobhagya Mercant,Diversified Commercial Services,BSE,NO,1746.92,-13.59,-22.34,17.41,,https://www.screener.in/company/512014/consolidated/
+TEXINFRA,Texmaco Infrast.,Diversified Commercial Services,NSE,NO,1605.9,-8.62,-3.03,5.93,,https://www.screener.in/company/TEXINFRA/consolidated/
+TRISHAKT.BO,Trishakti Indus,Diversified Commercial Services,BSE,NO,579.99,133.23,222.36,2.47,,https://www.screener.in/company/531279/
+UDS,Updater Services,Diversified Commercial Services,NSE,NO,1415.48,11.37,62.24,13.65,,https://www.screener.in/company/UDS/consolidated/
+WEWORK,Wework India,Diversified Commercial Services,NSE,NO,9661.14,33.55,163.06,12.52,,https://www.screener.in/company/WEWORK/
+HINDUNILVR,Hind. Unilever,Diversified FMCG,NSE,NO,497642.3,14.49,6.53,14.62,,https://www.screener.in/company/HINDUNILVR/consolidated/
+ITC,ITC,Diversified FMCG,NSE,NO,382120.24,3.93,-17.27,25.59,,https://www.screener.in/company/ITC/consolidated/
+INNOMET,Innomet Advanced,Diversified Metals,NSE,YES,561.31,136.59,133.17,0.19,,https://www.screener.in/company/INNOMET/
+KORE,Jay Jalaram Tech,Diversified Retail,NSE,YES,321.31,69.4,147.27,22.79,,https://www.screener.in/company/KORE/
+KMEW,Knowledge Marine,Dredging,NSE,NO,8759.56,41.14,71.61,10.71,,https://www.screener.in/company/KMEW/consolidated/
+BHAGERIA,Bhageria Indust.,Dyes And Pigments,NSE,NO,1500.5,121.25,378.18,19.07,,https://www.screener.in/company/BHAGERIA/
+PWL,Physicswallah,E-Learning,NSE,NO,38256.43,18.17,122.67,17.56,,https://www.screener.in/company/PWL/consolidated/
+ETERNAL,Eternal,E-Retail/ E-Commerce,NSE,NO,350069.71,77.62,92.31,3.97,,https://www.screener.in/company/ETERNAL/consolidated/
+MEESHO,Meesho,E-Retail/ E-Commerce,NSE,NO,119702.41,34.42,64.9,2.71,,https://www.screener.in/company/MEESHO/consolidated/
+NYKAA,FSN E-Commerce,E-Retail/ E-Commerce,NSE,NO,100615.94,28.14,187.62,4.79,,https://www.screener.in/company/NYKAA/consolidated/
+RENTOMOJO,Rentomojo,E-Retail/ E-Commerce,NSE,NO,5985.41,52.79,-63.2,11.74,,https://www.screener.in/company/RENTOMOJO/
+ROBU.BO,Macfos,E-Retail/ E-Commerce,BSE,YES,1118.72,44.17,44.88,17.87,,https://www.screener.in/company/543787/
+URBANCO,Urban Company,E-Retail/ E-Commerce,NSE,NO,29765.08,41.38,-207.57,4.92,,https://www.screener.in/company/URBANCO/consolidated/
+INTEGFD.BO,Integ. Proteins,Edible Oil,BSE,NO,331.04,-4.76,20,0,,https://www.screener.in/company/519606/
+KNAGRI,KN Agri Resource,Edible Oil,NSE,NO,607.05,-11.87,-13.41,1.29,,https://www.screener.in/company/KNAGRI/consolidated/
+MARICO,Marico,Edible Oil,NSE,NO,120062.94,12.96,30.95,2.28,,https://www.screener.in/company/MARICO/consolidated/
+SVRL.BO,Shri Venkatesh,Edible Oil,BSE,NO,1622.12,52.25,73.08,5.62,,https://www.screener.in/company/543373/
+GLOBAL,Global Education,Education,NSE,NO,736.95,6.36,195.28,4.18,,https://www.screener.in/company/GLOBAL/
+SEIL,Shanti Educat.,Education,NSE,NO,2980.17,-23.56,-62.21,22.33,,https://www.screener.in/company/SEIL/consolidated/
+VINSYS,Vinsys IT Serv.,Education,NSE,YES,880.56,15.77,-28.28,6.43,,https://www.screener.in/company/VINSYS/consolidated/
+GRAPHITE,Graphite India,Electrodes & Refractories,NSE,NO,15482.54,13.31,44,9.42,,https://www.screener.in/company/GRAPHITE/consolidated/
+HEGAM,HEG Advanced Materials,Electrodes & Refractories,NSE,NO,9440.11,144.37,287.35,9.99,,https://www.screener.in/company/HEGAM/consolidated/
+MONOLITH,Monolithisch Ind,Electrodes & Refractories,NSE,YES,3337.34,88.17,144.96,4.93,,https://www.screener.in/company/MONOLITH/consolidated/
+RPEL,Raghav Product.,Electrodes & Refractories,NSE,NO,8725.89,45.95,56.29,7.18,,https://www.screener.in/company/RPEL/consolidated/
+QUINT,Quint Digital,Electronic Media,NSE,NO,378.8,372.14,-12900,12.96,,https://www.screener.in/company/QUINT/consolidated/
+BSE,BSE,Exchange and Data Platform,NSE,NO,160910.27,34.1,44.9,11.28,,https://www.screener.in/company/BSE/consolidated/
+MCX,Multi Comm. Exc.,Exchange and Data Platform,NSE,NO,99394.98,113.68,130.2,1.01,,https://www.screener.in/company/MCX/consolidated/
+NSE.BO,NSE,Exchange and Data Platform,BSE,NO,580882.5,10.61,100.3,2.21,,https://www.screener.in/company/544937/consolidated/
+BEEZAASAN.BO,Beezaasan Exp.,Explosives,BSE,YES,1199.57,26.4,-5.72,11.44,,https://www.screener.in/company/544369/
+KELENRG.BO,Keltech Energies,Explosives,BSE,NO,1590.89,36.87,33.06,13.44,,https://www.screener.in/company/506528/
+SOLARINDS,Solar Industries,Explosives,NSE,NO,175426.41,69,78.86,14.32,,https://www.screener.in/company/SOLARINDS/consolidated/
+ARIES,Aries Agro,Fertilizers,NSE,NO,682.2,20.87,26.34,6.98,,https://www.screener.in/company/ARIES/consolidated/
+BALAJIPHOS,Balaji Phos.,Fertilizers,NSE,YES,333.48,26.14,45.22,8.51,,https://www.screener.in/company/BALAJIPHOS/consolidated/
+KRISHANA,Krishana Phosch.,Fertilizers,NSE,NO,7740.82,15.58,134.73,1.8,,https://www.screener.in/company/KRISHANA/
+MBAPL,M B Agro Prod.,Fertilizers,NSE,NO,9096.39,58.86,155.58,5.15,,https://www.screener.in/company/MBAPL/
+CINELINE,Cineline India,"Film Production, Distribution & Exhibition",NSE,NO,365.24,14.07,70.37,9.05,,https://www.screener.in/company/CINELINE/
+JOJO.BO,JOJO,"Film Production, Distribution & Exhibition",BSE,NO,1554.39,318.52,557.14,10.56,,https://www.screener.in/company/531910/
+MMWL,Media Matrix,"Film Production, Distribution & Exhibition",NSE,NO,2297.2,72.8,114.69,15.5,,https://www.screener.in/company/MMWL/consolidated/
+PVRINOX,PVR Inox,"Film Production, Distribution & Exhibition",NSE,NO,16503.37,16.98,142.71,3.93,,https://www.screener.in/company/PVRINOX/consolidated/
+SUNSHINE,Sunshine Picture,"Film Production, Distribution & Exhibition",NSE,NO,1649.16,1167.67,-4.11,3.7,,https://www.screener.in/company/SUNSHINE/
+IREDA,Indian Renewable,Financial Institution,NSE,NO,35278.36,13.94,0.96,15.98,,https://www.screener.in/company/IREDA/
+TFCILTD,Tour. Fin. Corp.,Financial Institution,NSE,NO,8053.95,20.66,32.75,0.59,,https://www.screener.in/company/TFCILTD/
+ANANDRATHI,Anand Rathi Wea.,Financial Products Distributor,NSE,NO,39969.55,16.59,-9.13,1.34,,https://www.screener.in/company/ANANDRATHI/
+NPST,Network People,Financial Technology (Fintech),NSE,NO,3705.92,45.12,34.35,8.35,,https://www.screener.in/company/NPST/consolidated/
+PAYTM,One 97,Financial Technology (Fintech),NSE,NO,111952.7,28.48,13.41,11.13,,https://www.screener.in/company/PAYTM/consolidated/
+GOKEX,Gokaldas Exports,Garments & Apparels,NSE,NO,5807.4,13.05,410.15,16,,https://www.screener.in/company/GOKEX/consolidated/
+KARNIKA,Karnika Industri,Garments & Apparels,NSE,YES,949.18,,,3.65,,https://www.screener.in/company/KARNIKA/consolidated/
+PGIL,Pearl Global Ind,Garments & Apparels,NSE,NO,13339.06,37.21,73.89,6.15,,https://www.screener.in/company/PGIL/consolidated/
+SBC,SBC Exports,Garments & Apparels,NSE,NO,3245.7,113.41,41.18,4.57,,https://www.screener.in/company/SBC/
+SPAL,S P Apparels,Garments & Apparels,NSE,NO,2308.05,5.82,6.89,24.56,,https://www.screener.in/company/SPAL/consolidated/
+THOMASCOTT,Thomas Scott,Garments & Apparels,NSE,NO,483.93,38.63,33.26,12.12,,https://www.screener.in/company/THOMASCOTT/
+GAIL,GAIL (India),Gas Transmission/Marketing,NSE,NO,121931.2,32.65,139.29,3.8,,https://www.screener.in/company/GAIL/consolidated/
+ETHOSLTD,Ethos,"Gems, Jewellery And Watches",NSE,NO,7463.45,30.13,21.1,13.44,,https://www.screener.in/company/ETHOSLTD/consolidated/
+GJL,Grover Jewells,"Gems, Jewellery And Watches",NSE,YES,699.76,10.9,174.82,8.29,,https://www.screener.in/company/GJL/
+KALYANKJIL,Kalyan Jewellers,"Gems, Jewellery And Watches",NSE,NO,68003.64,31.4,42.44,9.58,,https://www.screener.in/company/KALYANKJIL/consolidated/
+KDDL,KDDL Ltd,"Gems, Jewellery And Watches",NSE,NO,5546.98,32.63,75.08,13.07,,https://www.screener.in/company/KDDL/consolidated/
+LGHL,Laxmi Goldorna,"Gems, Jewellery And Watches",NSE,NO,1394.33,102.37,-126.83,22.04,,https://www.screener.in/company/LGHL/
+RAMBHAJO,Advit Jewels,"Gems, Jewellery And Watches",NSE,NO,1461.7,23.32,27.98,21.31,,https://www.screener.in/company/RAMBHAJO/
+SJCORP.BO,SJ Corp,"Gems, Jewellery And Watches",BSE,NO,878.37,,,0,,https://www.screener.in/company/504398/consolidated/
+SPICEISLIN.BO,Spice IslandsInd,"Gems, Jewellery And Watches",BSE,NO,442.57,1900,-207.69,5.77,,https://www.screener.in/company/526827/
+TIMEX,Timex Group,"Gems, Jewellery And Watches",NSE,NO,7442.57,46.92,55.84,3.97,,https://www.screener.in/company/TIMEX/
+UDAYJEW,Uday Jewellery,"Gems, Jewellery And Watches",NSE,NO,701.46,29.28,57.84,19.39,,https://www.screener.in/company/UDAYJEW/
+ICICIGI,ICICI Lombard,General Insurance,NSE,NO,86640.28,19.66,15.48,14,,https://www.screener.in/company/ICICIGI/
+STARHEALTH,Star Health Insu,General Insurance,NSE,NO,33590.56,17.11,232.76,8.71,,https://www.screener.in/company/STARHEALTH/
+AGARWALTUF,Agarwal Toughene,Glass - Industrial,NSE,YES,338.6,42.7,5.55,11,,https://www.screener.in/company/AGARWALTUF/
+SEJALLTD,Sejal Glass,Glass - Industrial,NSE,NO,1064.28,32.79,77.83,8.82,,https://www.screener.in/company/SEJALLTD/consolidated/
+INDGN,Indegene,"Healthcare Research, Analytics & Technology",NSE,NO,16127.88,39.55,9.99,0.95,,https://www.screener.in/company/INDGN/consolidated/
+SYNGENE,Syngene Intl.,"Healthcare Research, Analytics & Technology",NSE,NO,18074.25,-8.55,-45.17,34.04,,https://www.screener.in/company/SYNGENE/consolidated/
+LALPATHLAB,Dr Lal Pathlabs,Healthcare Service Provider,NSE,NO,33322.98,19.61,28.75,4.65,,https://www.screener.in/company/LALPATHLAB/consolidated/
+METROPOLIS,Metropolis Healt,Healthcare Service Provider,NSE,NO,12084.52,15.76,43.04,5.07,,https://www.screener.in/company/METROPOLIS/consolidated/
+NEPHROPLUS,Nephrocare Health Services,Healthcare Service Provider,NSE,NO,6734.5,23.47,454.07,14.44,,https://www.screener.in/company/NEPHROPLUS/consolidated/
+THYROCARE,Thyrocare Tech.,Healthcare Service Provider,NSE,NO,8293.87,25.07,-11.56,21.36,,https://www.screener.in/company/THYROCARE/consolidated/
+VIJAYA,Vijaya Diagnost.,Healthcare Service Provider,NSE,NO,16003.51,26.71,37.41,6.43,,https://www.screener.in/company/VIJAYA/consolidated/
+ABB,A B B,Heavy Electrical Equipment,NSE,NO,148954.61,19.42,10.49,10.91,,https://www.screener.in/company/ABB/
+BHEL,B H E L,Heavy Electrical Equipment,NSE,NO,146628.17,23.81,118.98,9.06,,https://www.screener.in/company/BHEL/consolidated/
+DANISH,Danish Power,Heavy Electrical Equipment,NSE,YES,1858.99,38.39,35.09,13.78,,https://www.screener.in/company/DANISH/
+JYOTISTRUC,Jyoti Structures,Heavy Electrical Equipment,NSE,NO,1451.62,61.65,58.54,16.17,,https://www.screener.in/company/JYOTISTRUC/consolidated/
+KANOHAR,Kanohar Elect.,Heavy Electrical Equipment,NSE,NO,8146.14,112.39,179.55,15.04,,https://www.screener.in/company/KANOHAR/
+MARSONS,Marsons,Heavy Electrical Equipment,NSE,NO,2644.48,61.45,44.67,12.38,,https://www.screener.in/company/MARSONS/
+POWERINDIA,Hitachi Energy,Heavy Electrical Equipment,NSE,NO,138786.98,63.52,20.48,19.79,,https://www.screener.in/company/POWERINDIA/
+QPOWER,Quality Power El,Heavy Electrical Equipment,NSE,NO,11590.65,32.45,74.43,10.96,,https://www.screener.in/company/QPOWER/consolidated/
+VANS.BO,Vans Electroengineerings,Heavy Electrical Equipment,BSE,YES,644.48,308.33,299.25,0,,https://www.screener.in/company/544971/
+BAJAJHLDNG,Bajaj Holdings,Holding Company,NSE,NO,130418.65,-54.21,27.86,2.57,,https://www.screener.in/company/BAJAJHLDNG/consolidated/
+CHOICEIN,Choice Intl.,Holding Company,NSE,NO,17209.69,35.87,21.39,10.46,,https://www.screener.in/company/CHOICEIN/consolidated/
+GFLLIMITED,GFL,Holding Company,NSE,NO,674.37,8.08,134.52,8.36,,https://www.screener.in/company/GFLLIMITED/consolidated/
+TAMBOLIIN,Tamboli Industri,Holding Company,NSE,NO,329.59,22.68,75.77,13.18,,https://www.screener.in/company/TAMBOLIIN/consolidated/
+AGARWALEYE,Dr Agarwal's Hea,Hospital,NSE,NO,19290.7,31.44,56.98,1.63,,https://www.screener.in/company/AGARWALEYE/consolidated/
+APOLLOHOSP,Apollo Hospitals,Hospital,NSE,NO,131282.22,23.04,30.04,3,,https://www.screener.in/company/APOLLOHOSP/consolidated/
+ARTEMISMED,Artemis Medicare,Hospital,NSE,YES,5163.88,13.32,3.3,13.83,,https://www.screener.in/company/ARTEMISMED/
+ASTERDM,Aster DM Quality,Hospital,NSE,NO,65981.11,136.32,148.12,15.08,,https://www.screener.in/company/ASTERDM/consolidated/
+DRAGARWQ,Dr Agarwal's Eye,Hospital,NSE,NO,2819.47,22.28,35.46,8.73,,https://www.screener.in/company/DRAGARWQ/
+HCG,Health.Global,Hospital,NSE,NO,9581.97,13.13,-52.1,17.5,,https://www.screener.in/company/HCG/consolidated/
+JLHL,Jupiter Life Lin,Hospital,NSE,NO,11299.12,15.97,-2.06,3.61,,https://www.screener.in/company/JLHL/consolidated/
+KIMS,Krishna Institu.,Hospital,NSE,NO,32987.29,39.94,-8.01,8.47,,https://www.screener.in/company/KIMS/consolidated/
+KMCSHIL,KMC Speciality,Hospital,NSE,NO,3033.01,24.09,49.63,11.56,,https://www.screener.in/company/KMCSHIL/
+KOVAI,Kovai Medical,Hospital,NSE,NO,7168.69,20.57,30.77,3.58,,https://www.screener.in/company/KOVAI/
+MANIPALHOS,Manipal Health,Hospital,NSE,NO,92706.96,37.32,10.29,13.65,,https://www.screener.in/company/MANIPALHOS/consolidated/
+MAXHEALTH,Max Healthcare,Hospital,NSE,NO,103854.71,20.31,-15.54,8.44,,https://www.screener.in/company/MAXHEALTH/consolidated/
+MEDANTA,Global Health,Hospital,NSE,NO,39644.15,33.64,51.38,4.66,,https://www.screener.in/company/MEDANTA/consolidated/
+MOMSBELIEF,Rays of Belief,Hospital,NSE,NO,589.7,17.83,55.41,10.8,,https://www.screener.in/company/MOMSBELIEF/consolidated/
+NH,Narayana Hrudaya,Hospital,NSE,NO,40102.71,73.01,16.61,6.24,,https://www.screener.in/company/NH/consolidated/
+PARASHLTH,Paras Healthcare,Hospital,NSE,NO,9287.02,22.77,225.67,9.83,,https://www.screener.in/company/PARASHLTH/consolidated/
+YATHARTH,Yatharth Hospit.,Hospital,NSE,NO,10373.04,54.4,22.67,9.05,,https://www.screener.in/company/YATHARTH/consolidated/
+ASIANHOTNR,Asian Hotels (N),Hotels & Resorts,NSE,NO,1395.24,19.05,156.85,22.02,,https://www.screener.in/company/ASIANHOTNR/
+CHALET,Chalet Hotels,Hotels & Resorts,NSE,NO,18827.99,-31.73,39.69,8.55,,https://www.screener.in/company/CHALET/consolidated/
+EIHOTEL,EIH,Hotels & Resorts,NSE,NO,21112.16,16.1,26.3,13.82,,https://www.screener.in/company/EIHOTEL/consolidated/
+INDHOTEL,Indian Hotels Co,Hotels & Resorts,NSE,NO,125421.93,21.73,23.57,6.22,,https://www.screener.in/company/INDHOTEL/consolidated/
+ITCHOTELS,ITC Hotels,Hotels & Resorts,NSE,NO,38532.45,25.57,51.4,12.98,,https://www.screener.in/company/ITCHOTELS/consolidated/
+ITDC,I T D C,Hotels & Resorts,NSE,NO,5768.53,-8.71,11.37,18,,https://www.screener.in/company/ITDC/consolidated/
+LEMONTREE,Lemon Tree Hotel,Hotels & Resorts,NSE,NO,9800.92,17.99,31.11,26.41,,https://www.screener.in/company/LEMONTREE/consolidated/
+ORIENTHOT,Oriental Hotels,Hotels & Resorts,NSE,NO,3140.12,6.58,14.45,5.32,,https://www.screener.in/company/ORIENTHOT/consolidated/
+SHILINDORE.BO,Sayaji (Indore),Hotels & Resorts,BSE,NO,392.4,-8.93,-2783.33,9.93,,https://www.screener.in/company/544080/
+SINCLAIR,Sinclairs Hotels,Hotels & Resorts,NSE,NO,393.62,-2,37.75,19.03,,https://www.screener.in/company/SINCLAIR/
+THELEELA,Leela Palaces Hotels,Hotels & Resorts,NSE,NO,23053.18,32.58,26.59,3.5,,https://www.screener.in/company/THELEELA/consolidated/
+BLUESTARCO,Blue Star,Household Appliances,NSE,NO,35758.53,21,6.85,14.53,,https://www.screener.in/company/BLUESTARCO/consolidated/
+LGEINDIA,LG Electronics,Household Appliances,NSE,NO,120176.46,19.53,25.66,3.55,,https://www.screener.in/company/LGEINDIA/
+ORIENTELEC,Orient Electric,Household Appliances,NSE,NO,4039.63,25.15,124.38,11.85,,https://www.screener.in/company/ORIENTELEC/
+SINGERIND,Singer India,Household Appliances,NSE,NO,551,34.3,81.2,11.28,,https://www.screener.in/company/SINGERIND/
+HIGHENE.BO,High Energy Bat.,Household Products,BSE,NO,523.89,68.09,185.07,13.41,,https://www.screener.in/company/504176/
+BOROLTD,Borosil,Houseware,NSE,NO,3714.44,7.46,40.51,10.39,,https://www.screener.in/company/BOROLTD/consolidated/
+HAWKINCOOK,Hawkins Cookers,Houseware,NSE,NO,4414.47,33.57,29.89,13.55,,https://www.screener.in/company/HAWKINCOOK/
+SPEEDEX.BO,Maharaja & Speedex India,Houseware,BSE,YES,433.23,36.17,49.7,7.81,,https://www.screener.in/company/544925/consolidated/
+LICHSGFIN,LIC Housing Fin.,Housing Finance Company,NSE,NO,32805.79,0.21,11.65,4.98,,https://www.screener.in/company/LICHSGFIN/consolidated/
+PNBHOUSING,PNB Housing,Housing Finance Company,NSE,NO,30299.29,13.88,6.01,5.24,,https://www.screener.in/company/PNBHOUSING/consolidated/
+REPCOHOME,Repco Home Fin,Housing Finance Company,NSE,NO,2343.54,8.19,8.6,15.2,,https://www.screener.in/company/REPCOHOME/consolidated/
+LINDEINDIA,Linde India,Industrial Gases,NSE,NO,59644.35,12.27,-31.99,13.24,,https://www.screener.in/company/LINDEINDIA/
+STEAMHOUSE,Steamhouse India,Industrial Gases,NSE,NO,4815.91,2.45,169.79,0.39,,https://www.screener.in/company/STEAMHOUSE/
+ADISOFT,Adisoft Technol.,Industrial Products,NSE,YES,448.74,47.61,118.73,14.77,,https://www.screener.in/company/ADISOFT/consolidated/
+ADMACH.BO,Admach Systems,Industrial Products,BSE,YES,367.32,48.33,45.76,7.29,,https://www.screener.in/company/544669/
+AIMTRON,Aimtron,Industrial Products,NSE,YES,4119.7,83.32,71.46,4.18,,https://www.screener.in/company/AIMTRON/consolidated/
+BIRLAPREC,Birla Precision,Industrial Products,NSE,NO,367.26,21.57,-97.42,16.47,,https://www.screener.in/company/BIRLAPREC/consolidated/
+BONFIG,Bonfiglioli Tran,Industrial Products,NSE,NO,15073.55,30.23,38.17,7.89,,https://www.screener.in/company/BONFIG/
+CNCRD.BO,Concord Control,Industrial Products,BSE,YES,2687.95,95.11,94.94,15.67,,https://www.screener.in/company/543619/consolidated/
+COSPOWER.BO,Cospower Engine.,Industrial Products,BSE,YES,611.57,87.22,161.5,5.42,,https://www.screener.in/company/543172/
+CPPLUS,Aditya Infotech,Industrial Products,NSE,NO,52922.32,89.86,200.76,6.77,,https://www.screener.in/company/CPPLUS/consolidated/
+CRYOGENIC.BO,Cryogenic OGS,Industrial Products,BSE,YES,537.14,44.09,47.6,16.96,,https://www.screener.in/company/544440/
+CTCL.BO,Captain Techno.,Industrial Products,BSE,YES,557.28,-3.38,-10.82,19.72,,https://www.screener.in/company/540652/
+DANLAW.BO,Danlaw Tech.,Industrial Products,BSE,NO,784.49,32.14,42.36,12.42,,https://www.screener.in/company/532329/
+DYNAMATECH,Dynamatic Tech.,Industrial Products,NSE,NO,9424.55,15.38,326.19,4.3,,https://www.screener.in/company/DYNAMATECH/consolidated/
+EIMCOELECO,Eimco Elecon(I),Industrial Products,NSE,NO,1535.72,70.88,46.36,3.38,,https://www.screener.in/company/EIMCOELECO/
+ETL,Emkay Tools,Industrial Products,NSE,YES,1183.87,32.38,35.34,14.46,,https://www.screener.in/company/ETL/
+GALAPREC,Gala Precis. Eng,Industrial Products,NSE,NO,1493.26,31.27,26.04,12.01,,https://www.screener.in/company/GALAPREC/consolidated/
+GMMPFAUDLR,GMM Pfaudler,Industrial Products,NSE,NO,5579.24,17.98,-16.42,18.98,,https://www.screener.in/company/GMMPFAUDLR/consolidated/
+HRS.BO,HRS Aluglaze,Industrial Products,BSE,YES,487.75,27.8,-73.35,13.55,,https://www.screener.in/company/544656/consolidated/
+INDOMIM,Indo-MIM,Industrial Products,NSE,NO,66358.65,14.31,23.37,2.33,,https://www.screener.in/company/INDOMIM/consolidated/
+JYOTICNC,Jyoti CNC Auto.,Industrial Products,NSE,NO,24068.12,18.53,-15.11,6.69,,https://www.screener.in/company/JYOTICNC/consolidated/
+KABRAEXTRU,Kabra Extrusion,Industrial Products,NSE,NO,2490.77,64.16,1103.03,19.85,,https://www.screener.in/company/KABRAEXTRU/consolidated/
+MACPOWER,Macpower CNC,Industrial Products,NSE,NO,2083.06,40.39,43.6,15.01,,https://www.screener.in/company/MACPOWER/
+MARINE,Marine Electric.,Industrial Products,NSE,NO,6149.86,82.07,92.78,10.47,,https://www.screener.in/company/MARINE/consolidated/
+MAZDA,Mazda,Industrial Products,NSE,NO,554.38,63.59,113.32,19.23,,https://www.screener.in/company/MAZDA/
+PRIZOR,Prizor Viztech,Industrial Products,NSE,YES,1590.06,153.51,159.56,11.75,,https://www.screener.in/company/PRIZOR/
+PURPLEWAVE.BO,Purple Wave Info,Industrial Products,BSE,YES,643.15,9.9,17.89,9.53,,https://www.screener.in/company/544627/
+RAYMOND,Raymond,Industrial Products,NSE,NO,8528.91,24.16,-83.72,4.51,,https://www.screener.in/company/RAYMOND/consolidated/
+SATANIBRG.BO,Satani Bearings,Industrial Products,BSE,NO,578,,550,6.85,,https://www.screener.in/company/505703/
+TAURIAN,Taurian MPS,Industrial Products,NSE,YES,698.67,73.46,108.45,0.94,,https://www.screener.in/company/TAURIAN/
+TIPCO.BO,TIPCO Engineering,Industrial Products,BSE,YES,862.37,46.37,92.31,2.2,,https://www.screener.in/company/544740/
+WINDMACHIN,Windsor Machines,Industrial Products,NSE,NO,3224.86,33.77,-314.23,17.16,,https://www.screener.in/company/WINDMACHIN/consolidated/
+ZETWERK,Zetwerk Manufacturing,Industrial Products,NSE,NO,31723.23,18.26,3.61,3.02,,https://www.screener.in/company/ZETWERK/consolidated/
+ADANIPOWER,Adani Power,Integrated Power Utilities,NSE,NO,396484.56,44.45,134.34,19.26,,https://www.screener.in/company/ADANIPOWER/consolidated/
+DPSCLTD,India Power Corp,Integrated Power Utilities,NSE,NO,788.77,-1.64,164.02,28,,https://www.screener.in/company/DPSCLTD/consolidated/
+JUSTDIAL,Just Dial,Internet & Catalogue Retail,NSE,NO,5863.96,13.12,-9.74,17.92,,https://www.screener.in/company/JUSTDIAL/
+ABCAPITAL,Aditya Birla Cap,Investment Company,NSE,NO,112342.9,32.17,37.94,4.74,,https://www.screener.in/company/ABCAPITAL/consolidated/
+ARYACAPM.BO,Aryaman Capital,Investment Company,BSE,NO,580.89,100.67,166.82,11.5,,https://www.screener.in/company/538716/
+FUNDVISER.BO,Fundviser Capit.,Investment Company,BSE,NO,406.02,-11.22,6480,12.15,,https://www.screener.in/company/530197/consolidated/
+INDPRUD,Indl.& Prud.Inv.,Investment Company,NSE,NO,1041.72,85.88,-8.38,12.44,,https://www.screener.in/company/INDPRUD/consolidated/
+JINDALPHOT,Jindal Photo,Investment Company,NSE,NO,1139.81,-1.65,-93.17,32.04,,https://www.screener.in/company/JINDALPHOT/consolidated/
+PHCAP.BO,P. H. Capital,Investment Company,BSE,NO,435.61,500,-145.56,2.22,,https://www.screener.in/company/500143/
+PNBGILTS,PNB Gilts,Investment Company,NSE,NO,1458.26,-1.6,197.88,18.89,,https://www.screener.in/company/PNBGILTS/
+STEL,STEL Holdings,Investment Company,NSE,NO,1152.18,185.98,195.79,16.66,,https://www.screener.in/company/STEL/consolidated/
+TSFINV,Tsf Investments,Investment Company,NSE,NO,9979.13,26.78,49.22,14.84,,https://www.screener.in/company/TSFINV/consolidated/
+TVSHLTD,TVS Holdings,Investment Company,NSE,NO,27059.38,38.72,43.34,15.94,,https://www.screener.in/company/TVSHLTD/consolidated/
+WELINV,Welspun Investme,Investment Company,NSE,NO,821.15,187.96,151,13.01,,https://www.screener.in/company/WELINV/consolidated/
+JINDALSTEL,Jindal Steel,Iron & Steel,NSE,NO,116298.27,42.72,21.34,12.82,,https://www.screener.in/company/JINDALSTEL/consolidated/
+JSWSTEEL,JSW Steel,Iron & Steel,NSE,NO,322598.21,20.67,225.26,3.56,,https://www.screener.in/company/JSWSTEEL/consolidated/
+MANAKSTEEL,Manaksia Steels,Iron & Steel,NSE,NO,809.74,62.04,486.53,7,,https://www.screener.in/company/MANAKSTEEL/
+AEROENTER,Aeroflex Enter.,Iron & Steel Products,NSE,NO,1454.16,45,97,19.48,,https://www.screener.in/company/AEROENTER/consolidated/
+AERPACE.BO,Aerpace Indus,Iron & Steel Products,BSE,NO,1242.74,,-102.07,10.76,,https://www.screener.in/company/534733/consolidated/
+AONESTEELS,A-One Steels,Iron & Steel Products,NSE,NO,3520,6.33,504.9,8.06,,https://www.screener.in/company/AONESTEELS/consolidated/
+HITECH,Hi-Tech Pipes,Iron & Steel Products,NSE,NO,1686,70.74,34.5,20.95,,https://www.screener.in/company/HITECH/consolidated/
+JSIPL,Jindal Supreme,Iron & Steel Products,NSE,NO,798.66,36.16,131.54,27.39,,https://www.screener.in/company/JSIPL/
+KAMDHENU,Kamdhenu,Iron & Steel Products,NSE,NO,1077.78,12.47,27.27,12.42,,https://www.screener.in/company/KAMDHENU/
+KRISHCA,Krishca Strapp.,Iron & Steel Products,NSE,YES,312.51,9.86,-41.1,15.49,,https://www.screener.in/company/KRISHCA/
+MAHASTEEL,Mahamaya Steel,Iron & Steel Products,NSE,NO,2188.08,35.61,30.98,14.01,,https://www.screener.in/company/MAHASTEEL/consolidated/
+MANAKCOAT,Manaksia Coated,Iron & Steel Products,NSE,NO,1968.72,44.64,34.17,10.35,,https://www.screener.in/company/MANAKCOAT/consolidated/
+METALIC,Metalic Technoforge,Iron & Steel Products,NSE,YES,351.25,40.09,29.92,22.62,,https://www.screener.in/company/METALIC/
+MODMA.BO,Modern Malleable,Iron & Steel Products,BSE,NO,803.79,64.61,208.67,19.59,,https://www.screener.in/company/517336/
+RATNAVEER,Ratnaveer Precis,Iron & Steel Products,NSE,NO,3338.26,35.46,56.19,11.06,,https://www.screener.in/company/RATNAVEER/
+SAMBHV,Sambhv Steel,Iron & Steel Products,NSE,NO,5240.78,44.09,104.5,2.21,,https://www.screener.in/company/SAMBHV/
+SBCL,Shivalik Bimetal,Iron & Steel Products,NSE,NO,5801.04,43.95,39.84,17.21,,https://www.screener.in/company/SBCL/consolidated/
+SHYAMMETL,Shyam Metalics,Iron & Steel Products,NSE,NO,36426.6,33.42,88.47,5.62,,https://www.screener.in/company/SHYAMMETL/consolidated/
+TIIL,Technocraf.Inds.,Iron & Steel Products,NSE,NO,6339.5,28.92,48.43,21.77,,https://www.screener.in/company/TIIL/consolidated/
+VSSL,Vardhman Special,Iron & Steel Products,NSE,NO,3584.67,38.81,51.88,13.47,,https://www.screener.in/company/VSSL/
+ACSTECH,ACS Tech,IT Enabled Services,NSE,NO,530.32,136.23,173.52,15.64,,https://www.screener.in/company/ACSTECH/consolidated/
+AFFLE,Affle 3i,IT Enabled Services,NSE,NO,23716.17,21.16,17.45,10.11,,https://www.screener.in/company/AFFLE/consolidated/
+AMAGI,Amagi Media Labs,IT Enabled Services,NSE,NO,12867.47,26.97,2858.1,19.62,,https://www.screener.in/company/AMAGI/consolidated/
+AURUM,Aurum Proptech,IT Enabled Services,NSE,NO,1608.76,63.88,156.45,16.68,,https://www.screener.in/company/AURUM/consolidated/
+BBOX,Black Box,IT Enabled Services,NSE,NO,15271.65,22.2,23.38,22.06,,https://www.screener.in/company/BBOX/consolidated/
+BLSE,BLS E-Services,IT Enabled Services,NSE,NO,2727.75,57.35,12.51,11.75,,https://www.screener.in/company/BLSE/consolidated/
+CYIENT,Cyient,IT Enabled Services,NSE,NO,12866.16,25.49,3.44,9.4,,https://www.screener.in/company/CYIENT/consolidated/
+INFINITY.BO,Infinity Infoway,IT Enabled Services,BSE,YES,456.3,106.26,79.29,1.55,,https://www.screener.in/company/544567/consolidated/
+LTTS,L&T Technology,IT Enabled Services,NSE,NO,44885.91,12.06,19.71,10.95,,https://www.screener.in/company/LTTS/consolidated/
+META.BO,String Metaverse,IT Enabled Services,BSE,NO,1223.07,76.46,85.85,58.58,,https://www.screener.in/company/534535/consolidated/
+PANACHE,Panache Digilife,IT Enabled Services,NSE,NO,1337.73,231.8,450,0.08,,https://www.screener.in/company/PANACHE/consolidated/
+PROTEAN,Protean eGov,IT Enabled Services,NSE,NO,2832.53,8.1,-31.27,16.21,,https://www.screener.in/company/PROTEAN/consolidated/
+SAGILITY,Sagility,IT Enabled Services,NSE,NO,21838.42,22.53,13.31,14.16,,https://www.screener.in/company/SAGILITY/consolidated/
+SAHANA,Sahana Systems,IT Enabled Services,NSE,YES,1087.02,84.65,42.86,15.28,,https://www.screener.in/company/SAHANA/consolidated/
+SANCODE.BO,Sancode Tech.,IT Enabled Services,BSE,YES,844.9,5.36,27.27,16.61,,https://www.screener.in/company/543897/consolidated/
+SASKEN,Sasken Technol.,IT Enabled Services,NSE,NO,2888,25.62,151.49,31.91,,https://www.screener.in/company/SASKEN/consolidated/
+VEEFIN,Veefin Solutions,IT Enabled Services,NSE,NO,837.99,,,18.72,,https://www.screener.in/company/VEEFIN/consolidated/
+LUDLOWJUT.BO,Ludlow Jute,Jute & Jute Products,BSE,NO,364.78,55.12,64.58,17.79,,https://www.screener.in/company/526179/
+BIL,Bhartiya Intl.,Leather And Leather Products,NSE,NO,1416.2,26.93,124.67,13.6,,https://www.screener.in/company/BIL/consolidated/
+SBILIFE,SBI Life Insuran,Life Insurance,NSE,NO,187259.36,6.51,11.05,12.98,,https://www.screener.in/company/SBILIFE/
+BLUEWATER,Blue Water,Logistics Solution Provider,NSE,YES,571.67,211.22,213.73,14.66,,https://www.screener.in/company/BLUEWATER/
+DELHIVERY,Delhivery,Logistics Solution Provider,NSE,NO,34407.57,19.81,180.67,12.52,,https://www.screener.in/company/DELHIVERY/consolidated/
+OLIL,OneClick Logisti,Logistics Solution Provider,NSE,NO,446.41,319.96,695.77,3.59,,https://www.screener.in/company/OLIL/consolidated/
+OMFREIGHT,Om Freight Forwa,Logistics Solution Provider,NSE,NO,378.62,77.97,121.45,11.84,,https://www.screener.in/company/OMFREIGHT/
+SHADOWFAX,Shadowfax Technologies,Logistics Solution Provider,NSE,NO,18419.63,57.87,372.94,1.46,,https://www.screener.in/company/SHADOWFAX/
+SJLOGISTIC,S J Logistics (I,Logistics Solution Provider,NSE,YES,566.46,35.52,40.55,18.42,,https://www.screener.in/company/SJLOGISTIC/consolidated/
+TEJASCARGO,Tejas Cargo,Logistics Solution Provider,NSE,YES,953.32,13.58,10.04,8.45,,https://www.screener.in/company/TEJASCARGO/
+TIGERLOGS,Tiger Logistics,Logistics Solution Provider,NSE,NO,336.01,33.43,-32.13,33.6,,https://www.screener.in/company/TIGERLOGS/
+TREL,TransIndia Real,Logistics Solution Provider,NSE,NO,656.38,12.61,-3.27,20.42,,https://www.screener.in/company/TREL/consolidated/
+TVSSCS,TVS Supply,Logistics Solution Provider,NSE,NO,5588.94,38.48,126.28,15.69,,https://www.screener.in/company/TVSSCS/consolidated/
+VRLLOG,VRL Logistics,Logistics Solution Provider,NSE,NO,5219.14,20.7,106.35,10.15,,https://www.screener.in/company/VRLLOG/
+PETRONET,Petronet LNG,LPG/CNG/PNG/LNG Supplier,NSE,NO,48293.33,-34.58,51.32,4.15,,https://www.screener.in/company/PETRONET/consolidated/
+GULFOILLUB,Gulf Oil Lubric.,Lubricants,NSE,NO,5695.41,44.17,34.5,6.51,,https://www.screener.in/company/GULFOILLUB/
+HMAAGRO,HMA Agro Inds.,Meat Products including Poultry,NSE,NO,2078.74,28.96,16.13,15.23,,https://www.screener.in/company/HMAAGRO/consolidated/
+BALAJITELE,Balaji Telefilms,Media & Entertainment,NSE,NO,1257.21,271.13,772.73,20.95,,https://www.screener.in/company/BALAJITELE/consolidated/
+SAREGAMA,Saregama India,Media & Entertainment,NSE,NO,11924.3,36.63,47.62,10.82,,https://www.screener.in/company/SAREGAMA/consolidated/
+TIPSMUSIC,Tips Music,Media & Entertainment,NSE,NO,9893.66,34.57,23.59,6.89,,https://www.screener.in/company/TIPSMUSIC/
+DENTALKART,Vasa Denticity,Medical Equipment & Supplies,NSE,YES,830.95,18.3,4.21,22.39,,https://www.screener.in/company/DENTALKART/
+MOLBIO,Molbio Diagnosti,Medical Equipment & Supplies,NSE,NO,17000.39,-55.36,-86.23,12.51,,https://www.screener.in/company/MOLBIO/consolidated/
+SMT,Sahajanand Medi,Medical Equipment & Supplies,NSE,NO,5391.74,24.69,32.12,8.79,,https://www.screener.in/company/SMT/consolidated/
+SATIN,Satin Creditcare,Microfinance Institutions,NSE,NO,2818.78,18.61,230.93,6.74,,https://www.screener.in/company/SATIN/consolidated/
+AFIL,Akme Fintrade,Non Banking Financial Company (NBFC),NSE,NO,388.38,30.44,18.82,22.7,,https://www.screener.in/company/AFIL/
+AIIL,Authum Invest,Non Banking Financial Company (NBFC),NSE,NO,46885.79,12.59,-41.85,19.12,,https://www.screener.in/company/AIIL/
+AKCAPIT,A.K.Capital Serv,Non Banking Financial Company (NBFC),NSE,NO,1387.38,-13.44,1.49,6.27,,https://www.screener.in/company/AKCAPIT/consolidated/
+APOLLOFI.BO,Apollo Finvest,Non Banking Financial Company (NBFC),BSE,NO,409.34,225.19,270.69,0,,https://www.screener.in/company/512437/
+ARYAMAN,Aryaman Fin.Serv,Non Banking Financial Company (NBFC),NSE,NO,1022.25,84.93,145.22,9.37,,https://www.screener.in/company/ARYAMAN/consolidated/
+ASHIKAG,Ashika Global Securities.,Non Banking Financial Company (NBFC),NSE,NO,2943.21,13.82,524.29,24.49,,https://www.screener.in/company/ASHIKAG/consolidated/
+BAJFINANCE,Bajaj Finance,Non Banking Financial Company (NBFC),NSE,NO,684014.36,22.79,28.53,8.29,,https://www.screener.in/company/BAJFINANCE/consolidated/
+CHOLAFIN,Cholaman.Inv.&Fn,Non Banking Financial Company (NBFC),NSE,NO,154213.45,23.75,40.59,7.71,,https://www.screener.in/company/CHOLAFIN/consolidated/
+CONSOFINVT,Cons. Finvest,Non Banking Financial Company (NBFC),NSE,NO,1035.66,-1.7,0,5.88,,https://www.screener.in/company/CONSOFINVT/
+CTL.BO,Capital Trade Lk,Non Banking Financial Company (NBFC),BSE,NO,371.08,38.2,19.21,10.61,,https://www.screener.in/company/538476/consolidated/
+HIKLASS.BO,Hi-Klass Trading,Non Banking Financial Company (NBFC),BSE,NO,312.45,84.44,-2346.15,4.57,,https://www.screener.in/company/542332/
+IFINSEC.BO,India Finsec,Non Banking Financial Company (NBFC),BSE,NO,729.79,53.5,46.82,16.33,,https://www.screener.in/company/535667/consolidated/
+INDUSFINL.BO,Indus Finance,Non Banking Financial Company (NBFC),BSE,NO,424.15,21.9,5,5.74,,https://www.screener.in/company/531841/
+MANCREDIT,Mangal Credit,Non Banking Financial Company (NBFC),NSE,NO,541.81,34.32,36.58,12.04,,https://www.screener.in/company/MANCREDIT/
+MRUTR.BO,Mrugesh Trading,Non Banking Financial Company (NBFC),BSE,NO,10153.31,74.49,566.67,0,,https://www.screener.in/company/512065/
+POONAWALLA,Poonawalla Fin,Non Banking Financial Company (NBFC),NSE,NO,43593.91,70.17,405.19,7.03,,https://www.screener.in/company/POONAWALLA/consolidated/
+SERA.BO,Sera Investments,Non Banking Financial Company (NBFC),BSE,NO,492.05,1827.36,3256.67,11.45,,https://www.screener.in/company/512399/
+TATACAP,Tata Capital,Non Banking Financial Company (NBFC),NSE,NO,144409.22,20.74,51.27,12.84,,https://www.screener.in/company/TATACAP/consolidated/
+UCIL.BO,Unifinz Capital,Non Banking Financial Company (NBFC),BSE,NO,583.9,81.03,-37.3,9.75,,https://www.screener.in/company/541358/
+UYFINCORP,U. Y. Fincorp,Non Banking Financial Company (NBFC),NSE,NO,556.34,145.03,173.55,9.69,,https://www.screener.in/company/UYFINCORP/
+YOGI,Yogi Ltd,Non Banking Financial Company (NBFC),NSE,NO,723.17,-62.38,-95.48,15.1,,https://www.screener.in/company/YOGI/consolidated/
+GNRL,Guj.Nat.Resour.,Oil Exploration & Production,NSE,NO,1689.58,17.8,10.42,16.42,,https://www.screener.in/company/GNRL/consolidated/
+HINDOILEXP,Hind.Oil Explor.,Oil Exploration & Production,NSE,NO,2885.7,-60.57,566.43,8.72,,https://www.screener.in/company/HINDOILEXP/consolidated/
+AEGISVOPAK,Aegis Vopak Term,Oil Storage & Transportation,NSE,NO,31548.67,16.63,-2.35,11.48,,https://www.screener.in/company/AEGISVOPAK/consolidated/
+GVT&AMP;D,GE Vernova T&D,Other,NSE,NO,109243.4,31.75,44.05,24.55,,https://www.screener.in/company/GVT&amp;D/
+J&AMP;KBANK,J & K Bank,Other,NSE,NO,18386.94,13.23,11.67,17.63,,https://www.screener.in/company/J&amp;KBANK/consolidated/
+M&AMP;M,M & M,Other,NSE,NO,428955.95,24.83,24.67,10.16,,https://www.screener.in/company/M&amp;M/consolidated/
+PROPERTY-SHARE-INVESTMENT-TRUST-PROPSHARE-PLATINA.BO,PropsharePlatina,Other,BSE,NO,373.07,0,11.3,1.33,,https://www.screener.in/company/544295/consolidated/
+AEROPLANE,A C J K Exports,Other Agricultural Products,NSE,NO,2519.61,16.96,26.17,3.44,,https://www.screener.in/company/AEROPLANE/consolidated/
+AVTNPL,AVT Natural Prod,Other Agricultural Products,NSE,NO,1522.56,35.64,132.28,7.59,,https://www.screener.in/company/AVTNPL/consolidated/
+HALDER,Halder Venture,Other Agricultural Products,NSE,NO,424.77,144.85,118.88,2.39,,https://www.screener.in/company/HALDER/consolidated/
+JATTAINDUS.BO,Jattashankar Ind,Other Agricultural Products,BSE,NO,328.94,12337.5,766.67,3.25,,https://www.screener.in/company/514318/
+KRBL,KRBL,Other Agricultural Products,NSE,NO,9487.51,14.31,50.44,8.44,,https://www.screener.in/company/KRBL/consolidated/
+LTFOODS,L T Foods,Other Agricultural Products,NSE,NO,14640.11,16.94,9.98,14.17,,https://www.screener.in/company/LTFOODS/consolidated/
+MGEL,Mangalam Global,Other Agricultural Products,NSE,NO,596.49,39.21,15.91,6.46,,https://www.screener.in/company/MGEL/consolidated/
+REGAAL,Regaal Resources,Other Agricultural Products,NSE,NO,976.46,-1.08,41.59,7.7,,https://www.screener.in/company/REGAAL/
+SCAGRO.BO,SC Agrotech,Other Agricultural Products,BSE,NO,734.8,801.59,4761.9,0,,https://www.screener.in/company/526081/
+SHEETAL,Sheetal Univer.,Other Agricultural Products,NSE,YES,512.33,159.55,337.5,1.74,,https://www.screener.in/company/SHEETAL/consolidated/
+SHETHJI,Shreeji Global,Other Agricultural Products,NSE,YES,536.91,43.72,50.95,5.64,,https://www.screener.in/company/SHETHJI/
+AUBANK,AU Small Finance,Other Bank,NSE,NO,73992.68,24.4,52.92,13.96,,https://www.screener.in/company/AUBANK/
+CAPITALSFB,Capital Small,Other Bank,NSE,NO,1282.65,17.3,30.73,14.02,,https://www.screener.in/company/CAPITALSFB/
+ESAFSFB,ESAF Small Fin,Other Bank,NSE,NO,2199.47,43.29,238.3,11.9,,https://www.screener.in/company/ESAFSFB/
+GCSL,Gretex Corporate,Other Capital Market related Services,NSE,NO,2124.34,-4.98,-51.53,14.76,,https://www.screener.in/company/GCSL/consolidated/
+ARIS,Arisinfra Solu.,Other Construction Materials,NSE,NO,1529.52,27.58,48.19,7.25,,https://www.screener.in/company/ARIS/consolidated/
+RAMCOIND,Ramco Inds.,Other Construction Materials,NSE,NO,2744.19,19.07,24.11,20.09,,https://www.screener.in/company/RAMCOIND/consolidated/
+TEAMTECH,Teamtech Formwork,Other Construction Materials,NSE,YES,459.54,198.77,234.11,14.36,,https://www.screener.in/company/TEAMTECH/
+AKANKSHA,Akanksha Power,Other Electrical Equipment,NSE,YES,339.73,5.72,4.68,12.75,,https://www.screener.in/company/AKANKSHA/
+DIACABS,Diamond Power,Other Electrical Equipment,NSE,NO,21703.9,134.49,318.78,10.78,,https://www.screener.in/company/DIACABS/
+DLTNCBL.BO,Delton Cables,Other Electrical Equipment,BSE,NO,603.51,48.27,98.57,9.91,,https://www.screener.in/company/504240/
+HIIL.BO,Hindusthan Insulators &,Other Electrical Equipment,BSE,NO,2368.09,146.93,2451.61,0,,https://www.screener.in/company/539984/
+MODINSU.BO,Modern Insulator,Other Electrical Equipment,BSE,NO,2697.1,41.35,216.76,7.11,,https://www.screener.in/company/515008/consolidated/
+PERMAGN,Permanent Magnet,Other Electrical Equipment,NSE,NO,1082.32,47.49,216.88,19.5,,https://www.screener.in/company/PERMAGN/consolidated/
+SUPREMEPWR,Supreme Power,Other Electrical Equipment,NSE,YES,623.27,57.62,45.06,18.1,,https://www.screener.in/company/SUPREMEPWR/
+YASHHV.BO,Yash Highvoltage,Other Electrical Equipment,BSE,YES,3668.2,95.31,165.71,6.34,,https://www.screener.in/company/544310/
+ALGOQUANT,Algoquant Fin,Other Financial Services,NSE,NO,2212.57,-22.58,-6.47,9.76,,https://www.screener.in/company/ALGOQUANT/
+GYFTR,Gyftr,Other Financial Services,NSE,NO,1693,1380.21,-50.7,7.14,,https://www.screener.in/company/GYFTR/consolidated/
+REGENCY.BO,Regency Fincorp,Other Financial Services,BSE,NO,573.59,,,10.08,,https://www.screener.in/company/540175/consolidated/
+FRESHARA,Freshara Agro,Other Food Products,NSE,YES,916.12,89.09,40.64,21.08,,https://www.screener.in/company/FRESHARA/consolidated/
+MEGASTAR,Megastar Foods,Other Food Products,NSE,NO,360.38,-0.51,8.55,19.16,,https://www.screener.in/company/MEGASTAR/
+PAJSON.BO,Pajson Agro,Other Food Products,BSE,YES,807.14,21.14,-11.61,17.6,,https://www.screener.in/company/544657/
+PROV,Proventus Agro.,Other Food Products,NSE,YES,740.29,62.54,76.92,8.59,,https://www.screener.in/company/PROV/consolidated/
+CGRAPHICS,Creative Graphic,Other Industrial Products,NSE,YES,465.81,32.62,-40.38,8.67,,https://www.screener.in/company/CGRAPHICS/consolidated/
+DIFFNKG,Diffusion Eng,Other Industrial Products,NSE,NO,1608.89,50.69,26.76,17.71,,https://www.screener.in/company/DIFFNKG/consolidated/
+INOXINDIA,Inox India,Other Industrial Products,NSE,NO,19486.55,27.43,12.17,8.56,,https://www.screener.in/company/INOXINDIA/consolidated/
+SEALMATIC.BO,Sealmatic India,Other Industrial Products,BSE,YES,512.7,7.38,45.38,8.32,,https://www.screener.in/company/543782/
+UHTL,United Heat,Other Industrial Products,NSE,YES,401.27,50.14,75,9.71,,https://www.screener.in/company/UHTL/
+STLNETWORK,STL Networks,Other Telecom Services,NSE,NO,2081.88,17.04,16.43,24.65,,https://www.screener.in/company/STLNETWORK/consolidated/
+AAYUSHBULL.BO,Aayush Art,Other Textile Products,BSE,YES,2079.62,55.74,897.3,0.86,,https://www.screener.in/company/540718/
+AUDROC.BO,AUDROC,Other Textile Products,BSE,NO,983.35,,190.91,0,,https://www.screener.in/company/530889/
+FAZE3Q,Faze Three,Other Textile Products,NSE,NO,1379.64,27.83,397.31,18.54,,https://www.screener.in/company/FAZE3Q/consolidated/
+FILATEX,Filatex India,Other Textile Products,NSE,NO,4996.04,21.22,12.4,6.04,,https://www.screener.in/company/FILATEX/
+GHCLTEXTIL,GHCL Textiles,Other Textile Products,NSE,NO,1437.88,31.8,248.84,0.75,,https://www.screener.in/company/GHCLTEXTIL/
+ICIL,Indo Count Inds.,Other Textile Products,NSE,NO,11721.86,57.48,237.89,1.06,,https://www.screener.in/company/ICIL/consolidated/
+KPRMILL,K P R Mill Ltd,Other Textile Products,NSE,NO,41605.53,18.85,58.24,8.75,,https://www.screener.in/company/KPRMILL/consolidated/
+LAKSHMIMIL,Lakshmi Mills,Other Textile Products,NSE,NO,631.48,32.97,221.43,2.43,,https://www.screener.in/company/LAKSHMIMIL/
+MANOMAY,Manomay Tex Indi,Other Textile Products,NSE,NO,509.3,41.29,16.88,2.82,,https://www.screener.in/company/MANOMAY/
+NITINSPIN,Nitin Spinners,Other Textile Products,NSE,NO,3894.8,29.61,154.84,4.32,,https://www.screener.in/company/NITINSPIN/
+ORBTEXP,Orbit Exports,Other Textile Products,NSE,NO,630.2,42.36,72.64,13.81,,https://www.screener.in/company/ORBTEXP/consolidated/
+PRECOT,Precot,Other Textile Products,NSE,NO,843,32.31,330.44,21.86,,https://www.screener.in/company/PRECOT/consolidated/
+RSWM,RSWM Ltd,Other Textile Products,NSE,NO,934.36,14.88,354.91,17.8,,https://www.screener.in/company/RSWM/consolidated/
+SANATHAN,Sanathan Textile,Other Textile Products,NSE,NO,4757.26,120.54,204.32,8.6,,https://www.screener.in/company/SANATHAN/consolidated/
+SANGAMIND,Sangam India,Other Textile Products,NSE,NO,3438.46,32.77,111.76,3.64,,https://www.screener.in/company/SANGAMIND/
+SHREEDHAR,Shreedhar Spinners,Other Textile Products,NSE,YES,407.43,89.74,439.89,0,,https://www.screener.in/company/SHREEDHAR/
+SHREEKARNI,Shree Karni,Other Textile Products,NSE,YES,377.68,-11.3,-29.01,10.9,,https://www.screener.in/company/SHREEKARNI/consolidated/
+SONA,Sonaselection India,Other Textile Products,NSE,NO,704.69,16.65,33.89,4.88,,https://www.screener.in/company/SONA/
+SPORTKING,Sportking India,Other Textile Products,NSE,NO,3164.2,24.49,240.86,0.78,,https://www.screener.in/company/SPORTKING/
+SWARAJ,Swaraj Suiting,Other Textile Products,NSE,NO,1064.67,72.33,93.42,0.61,,https://www.screener.in/company/SWARAJ/consolidated/
+UNITEDPOLY,United Polyfab,Other Textile Products,NSE,NO,1243.25,-1.31,46.71,9.1,,https://www.screener.in/company/UNITEDPOLY/
+WELSPUNLIV,Welspun Living,Other Textile Products,NSE,NO,26989.02,16.27,1242.32,0.41,,https://www.screener.in/company/WELSPUNLIV/consolidated/
+BECTORFOOD,Mrs Bectors,Packaged Foods,NSE,NO,7027.98,16.52,33.69,18.27,,https://www.screener.in/company/BECTORFOOD/
+EMROCK.BO,Emrock Corporation,Packaged Foods,BSE,NO,738.44,526.67,612,16.06,,https://www.screener.in/company/531676/
+SHAHFOOD.BO,Shah Foods,Packaged Foods,BSE,NO,789.68,,131800,22.85,,https://www.screener.in/company/519031/consolidated/
+TASTYBITE,Tasty Bite Eat.,Packaged Foods,NSE,NO,2596.22,32.7,148.07,13.81,,https://www.screener.in/company/TASTYBITE/
+COMSYN,Commerl. Synbags,Packaging,NSE,NO,1138.75,25.84,-9.13,13.78,,https://www.screener.in/company/COMSYN/
+DVL,Dhunseri Vent.,Packaging,NSE,NO,1042.56,193.72,1539.84,9.95,,https://www.screener.in/company/DVL/consolidated/
+EPL,EPL Ltd,Packaging,NSE,NO,7564.69,29.98,5.56,14.03,,https://www.screener.in/company/EPL/consolidated/
+HALDYNGL,Haldyn Glass,Packaging,NSE,NO,814.47,20.77,87.5,8.98,,https://www.screener.in/company/HALDYNGL/consolidated/
+HITECHCORP,Hitech Corp.,Packaging,NSE,NO,710.99,28.69,64.99,2.6,,https://www.screener.in/company/HITECHCORP/consolidated/
+KNACK,Knack Packaging,Packaging,NSE,NO,2496.41,51.18,26.67,7.71,,https://www.screener.in/company/KNACK/
+POLYPLEX,Polyplex Corpn,Packaging,NSE,NO,3291.31,29.55,305.83,17.28,,https://www.screener.in/company/POLYPLEX/consolidated/
+RFBL,RFBL Flexi Pack,Packaging,NSE,YES,302.86,593.13,494.89,1.03,,https://www.screener.in/company/RFBL/consolidated/
+SHREERAMA,Sh. Rama Multi.,Packaging,NSE,NO,700.31,24.07,2.23,27.2,,https://www.screener.in/company/SHREERAMA/
+SHRJAGP,Sh. Jagdamba Pol,Packaging,NSE,NO,619.09,81.18,164.78,17.21,,https://www.screener.in/company/SHRJAGP/consolidated/
+TCPLPACK,TCPL Packaging,Packaging,NSE,NO,3978.42,23.27,59.16,7.69,,https://www.screener.in/company/TCPLPACK/
+TPLPLASTEH,TPL Plastech,Packaging,NSE,NO,571.93,38.97,23.94,18.59,,https://www.screener.in/company/TPLPLASTEH/
+XPROINDIA,XPRO India,Packaging,NSE,NO,2901.83,47.35,51.91,21.3,,https://www.screener.in/company/XPROINDIA/consolidated/
+ASIANPAINT,Asian Paints,Paints,NSE,NO,242926.43,16.94,7.45,15.18,,https://www.screener.in/company/ASIANPAINT/consolidated/
+SHALPAINTS,Shalimar Paints,Paints,NSE,NO,1472.44,-13.56,-130.2,7.05,,https://www.screener.in/company/SHALPAINTS/consolidated/
+FORCEMOT,Force Motors,Passenger Cars & Utility Vehicles,NSE,NO,26604.05,40.51,-16.19,23.81,,https://www.screener.in/company/FORCEMOT/consolidated/
+MARUTI,Maruti Suzuki,Passenger Cars & Utility Vehicles,NSE,NO,432620.8,26,-26.36,20.76,,https://www.screener.in/company/MARUTI/consolidated/
+CUPID,Cupid,Personal Care,NSE,NO,52388.65,131.65,133.08,0.99,,https://www.screener.in/company/CUPID/
+HONASA,Honasa Consumer,Personal Care,NSE,NO,16731.33,35.89,86.34,7.64,,https://www.screener.in/company/HONASA/consolidated/
+GSPCROP,GSP Crop Science,Pesticides & Agrochemicals,NSE,NO,2215.23,19.5,-24.73,28.71,,https://www.screener.in/company/GSPCROP/consolidated/
+AAREYDRUGS,Aarey Drugs,Pharmaceuticals,NSE,NO,360.62,5.3,34.31,5.74,,https://www.screener.in/company/AAREYDRUGS/
+AARTIDRUGS,Aarti Drugs,Pharmaceuticals,NSE,NO,4443.49,26.57,83.17,7.73,,https://www.screener.in/company/AARTIDRUGS/consolidated/
+AARTIPHARM,Aarti Pharma,Pharmaceuticals,NSE,NO,9208.07,45.93,161.46,3.13,,https://www.screener.in/company/AARTIPHARM/consolidated/
+ABBOTINDIA,Abbott India,Pharmaceuticals,NSE,NO,57696.33,11.03,9.19,10.59,,https://www.screener.in/company/ABBOTINDIA/
+ACUTAAS,Acutaas Chemical,Pharmaceuticals,NSE,NO,33559.07,42.69,73.27,1.43,,https://www.screener.in/company/ACUTAAS/consolidated/
+AKUMS,Akums Drugs,Pharmaceuticals,NSE,NO,11887.95,31.93,176.73,9.83,,https://www.screener.in/company/AKUMS/consolidated/
+ALIVUS,Alivus Life,Pharmaceuticals,NSE,NO,17380.18,15.99,51.31,10.23,,https://www.screener.in/company/ALIVUS/
+AMANTA,Amanta Healthcar,Pharmaceuticals,NSE,NO,807.47,17.27,159.89,15.08,,https://www.screener.in/company/AMANTA/
+APLLTD,Alembic Pharma,Pharmaceuticals,NSE,NO,19911.89,36.3,81.46,5.73,,https://www.screener.in/company/APLLTD/consolidated/
+APPL.BO,Aptus Pharma,Pharmaceuticals,BSE,YES,839.84,240.19,190.29,4.17,,https://www.screener.in/company/544529/
+ASTONEALAB.BO,Astonea Labs,Pharmaceuticals,BSE,YES,404.67,44.61,257.04,8.33,,https://www.screener.in/company/544409/
+AUROPHARMA,Aurobindo Pharma,Pharmaceuticals,NSE,NO,103039.32,23.87,32.72,3.66,,https://www.screener.in/company/AUROPHARMA/consolidated/
+BAFNAPH,Bafna Pharma.,Pharmaceuticals,NSE,NO,1304.86,34.4,119.55,1.36,,https://www.screener.in/company/BAFNAPH/
+BAJAJHCARE,Bajaj Healthcare,Pharmaceuticals,NSE,NO,1182.27,18.92,15.5,25.14,,https://www.screener.in/company/BAJAJHCARE/
+BLISSGVS,Bliss GVS Pharma,Pharmaceuticals,NSE,NO,6966.94,28.22,91.74,13.2,,https://www.screener.in/company/BLISSGVS/consolidated/
+BPLPHARMA,Bharat Parenter.,Pharmaceuticals,NSE,NO,1604.9,110.89,230.11,7.77,,https://www.screener.in/company/BPLPHARMA/consolidated/
+CIPLA,Cipla,Pharmaceuticals,NSE,NO,116327.8,-2.44,-35.05,6.48,,https://www.screener.in/company/CIPLA/consolidated/
+COHANCE,Cohance Life,Pharmaceuticals,NSE,NO,19039.3,-14.21,-79.45,13.58,,https://www.screener.in/company/COHANCE/consolidated/
+CORONA,Corona Remedies,Pharmaceuticals,NSE,NO,13984.39,22.16,15.4,16.02,,https://www.screener.in/company/CORONA/
+DIVISLAB,Divi's Lab.,Pharmaceuticals,NSE,NO,306881.68,35.4,63.57,2.23,,https://www.screener.in/company/DIVISLAB/consolidated/
+DRREDDY,Dr Reddy's Labs,Pharmaceuticals,NSE,NO,115743.04,-1.48,-31.35,2.35,,https://www.screener.in/company/DRREDDY/consolidated/
+EMCURE,Emcure Pharma,Pharmaceuticals,NSE,NO,43827.65,24.26,33.73,4.99,,https://www.screener.in/company/EMCURE/consolidated/
+FREDUN,Fredun Pharma,Pharmaceuticals,NSE,NO,2902.03,84.19,93.53,3.42,,https://www.screener.in/company/FREDUN/
+GLAND,Gland Pharma,Pharmaceuticals,NSE,NO,55510.02,23.32,58.3,1.95,,https://www.screener.in/company/GLAND/consolidated/
+GLAXO,Glaxosmi. Pharma,Pharmaceuticals,NSE,NO,46913.68,20.78,31.42,11.24,,https://www.screener.in/company/GLAXO/consolidated/
+GLENMARK,Glenmark Pharma.,Pharmaceuticals,NSE,NO,79926.2,-29.76,-71.33,0.43,,https://www.screener.in/company/GLENMARK/consolidated/
+GRANULES,Granules India,Pharmaceuticals,NSE,NO,22540.98,20.28,39.22,10.62,,https://www.screener.in/company/GRANULES/consolidated/
+HALEOSLABS,Haleos Labs Limited,Pharmaceuticals,NSE,NO,494.48,12.3,-46.56,6.82,,https://www.screener.in/company/HALEOSLABS/consolidated/
+HESTERBIO,Hester Bios,Pharmaceuticals,NSE,NO,1941.23,37.96,38.65,15.44,,https://www.screener.in/company/HESTERBIO/consolidated/
+HIKAL,Hikal,Pharmaceuticals,NSE,NO,2844.41,36.33,82.52,11.55,,https://www.screener.in/company/HIKAL/consolidated/
+INFINIUM,Infinium Pharma,Pharmaceuticals,NSE,YES,470.77,54.34,59.46,6.9,,https://www.screener.in/company/INFINIUM/consolidated/
+KILITCH,Kilitch Drugs,Pharmaceuticals,NSE,NO,773.53,2.66,-72.77,17.3,,https://www.screener.in/company/KILITCH/consolidated/
+KOPRAN,Kopran,Pharmaceuticals,NSE,NO,1295.16,79.17,144.25,11.64,,https://www.screener.in/company/KOPRAN/consolidated/
+KPL,Kwality Pharma,Pharmaceuticals,NSE,NO,4237.81,63.19,105.59,4.77,,https://www.screener.in/company/KPL/consolidated/
+LAURUSLABS,Laurus Labs,Pharmaceuticals,NSE,NO,135315.79,33.44,126.43,1.09,,https://www.screener.in/company/LAURUSLABS/consolidated/
+MANKIND,Mankind Pharma,Pharmaceuticals,NSE,NO,111204.44,17.33,39.09,0.91,,https://www.screener.in/company/MANKIND/consolidated/
+NEULANDLAB,Neuland Labs.,Pharmaceuticals,NSE,NO,27486.09,-12.56,-46.69,11.55,,https://www.screener.in/company/NEULANDLAB/consolidated/
+ORCHPHARMA,Orchid Pharma,Pharmaceuticals,NSE,NO,5945.44,14.34,3276.67,13.22,,https://www.screener.in/company/ORCHPHARMA/consolidated/
+PGHL,P & G Health Ltd,Pharmaceuticals,NSE,NO,9544.36,17.72,25.94,17.68,,https://www.screener.in/company/PGHL/
+PPLPHARMA,Piramal Pharma,Pharmaceuticals,NSE,NO,30728.05,28.05,105.62,9.02,,https://www.screener.in/company/PPLPHARMA/consolidated/
+RUBICON,Rubicon Research,Pharmaceuticals,NSE,NO,30960.11,39.89,68.02,1.56,,https://www.screener.in/company/RUBICON/consolidated/
+SAILIFE,Sai Life,Pharmaceuticals,NSE,NO,38401.62,22.54,17.27,7.62,,https://www.screener.in/company/SAILIFE/consolidated/
+SGRL,Shree Ganesh Rem,Pharmaceuticals,NSE,NO,850.65,-23.19,-67.14,13.01,,https://www.screener.in/company/SGRL/
+SHUKRAMED,Shukra Medtech,Pharmaceuticals,NSE,NO,3980.93,651.7,434.03,3,,https://www.screener.in/company/SHUKRAMED/consolidated/
+SIGACHI,Sigachi Indust.,Pharmaceuticals,NSE,NO,1172.06,35.19,26.48,25.25,,https://www.screener.in/company/SIGACHI/
+SMSPHARMA,SMS Pharma.,Pharmaceuticals,NSE,NO,4508.79,30.38,57.45,10.25,,https://www.screener.in/company/SMSPHARMA/consolidated/
+SUDEEPPHRM,Sudeep Pharma,Pharmaceuticals,NSE,NO,14664.5,20.92,12.46,6.14,,https://www.screener.in/company/SUDEEPPHRM/consolidated/
+SUNPHARMA,Sun Pharma.Inds.,Pharmaceuticals,NSE,NO,456504.97,11.88,-10.53,7.21,,https://www.screener.in/company/SUNPHARMA/consolidated/
+SYMBIOTEC,Symbiotec Pharma,Pharmaceuticals,NSE,NO,9722.3,43.17,169.15,9.06,,https://www.screener.in/company/SYMBIOTEC/consolidated/
+SYNCOMF,Syncom Formul.,Pharmaceuticals,NSE,NO,2257.93,12.53,50.83,12.82,,https://www.screener.in/company/SYNCOMF/
+TLL.BO,Trident Lifeline,Pharmaceuticals,BSE,YES,467.32,50.22,33.33,11.75,,https://www.screener.in/company/543616/consolidated/
+TORNTPHARM,Torrent Pharma.,Pharmaceuticals,NSE,NO,192035.79,50.79,-10.03,4.11,,https://www.screener.in/company/TORNTPHARM/consolidated/
+TRANSCHEM.BO,Transchem,Pharmaceuticals,BSE,NO,503,,201.47,5.09,,https://www.screener.in/company/500422/consolidated/
+WOCKPHARMA,Wockhardt,Pharmaceuticals,NSE,NO,36456.27,23.91,1.28,7.34,,https://www.screener.in/company/WOCKPHARMA/consolidated/
+ZIMLAB,Zim Laboratories,Pharmaceuticals,NSE,NO,763.89,18.87,-388.1,13.64,,https://www.screener.in/company/ZIMLAB/consolidated/
+ZOTA,Zota Health Care,Pharmaceuticals,NSE,NO,4518.51,54.58,-60.38,23.91,,https://www.screener.in/company/ZOTA/consolidated/
+ENTERO,Entero Healthcar,Pharmacy Retail,NSE,NO,7943.65,32.85,44.11,14.7,,https://www.screener.in/company/ENTERO/consolidated/
+SHAILY,Shaily Engineer.,Plastic Products - Consumer,NSE,NO,15438.55,31.45,63.15,7.32,,https://www.screener.in/company/SHAILY/
+ADVMULT.BO,Advance Multi.,Plastic Products - Industrial,BSE,NO,655.69,-34.21,1541.67,0,,https://www.screener.in/company/526331/
+DHABRIYA,Dhabriya Poly.,Plastic Products - Industrial,NSE,NO,525.65,16.11,21.02,19.83,,https://www.screener.in/company/DHABRIYA/consolidated/
+GRWRHITECH,Garware Hi Tech,Plastic Products - Industrial,NSE,NO,17608.5,22.09,41.88,6.18,,https://www.screener.in/company/GRWRHITECH/consolidated/
+KAKA.BO,Kaka Industries,Plastic Products - Industrial,BSE,YES,301.89,26.09,32.88,17.78,,https://www.screener.in/company/543939/
+PRINCEPIPE,Prince Pipes,Plastic Products - Industrial,NSE,NO,3219.48,38.05,226.45,10.59,,https://www.screener.in/company/PRINCEPIPE/
+TIMETECHNO,Time Technoplast,Plastic Products - Industrial,NSE,NO,9879.12,31.97,26.59,7.9,,https://www.screener.in/company/TIMETECHNO/consolidated/
+RUSHIL,Rushil Decor,Plywood Boards/ Laminates,NSE,NO,578.37,26.47,71.19,21.49,,https://www.screener.in/company/RUSHIL/
+STYLAMIND,Stylam Industrie,Plywood Boards/ Laminates,NSE,NO,5504.75,16.46,13.39,21.91,,https://www.screener.in/company/STYLAMIND/
+ADANIPORTS,Adani Ports,Port & Port services,NSE,NO,432985.73,23.7,17.29,5.05,,https://www.screener.in/company/ADANIPORTS/consolidated/
+GPPL,Guj Pipavav Port,Port & Port services,NSE,NO,8638.13,13.37,18.88,10.79,,https://www.screener.in/company/GPPL/consolidated/
+JSWINFRA,JSW Infrast,Port & Port services,NSE,NO,82854.22,17.01,-11.99,5.33,,https://www.screener.in/company/JSWINFRA/consolidated/
+PGINVIT,Powergrid Infra.,Power - Transmission,NSE,NO,9466.72,-0.71,-23.4,3.2,,https://www.screener.in/company/PGINVIT/consolidated/
+ACMESOLAR,ACME Solar Hold.,Power Generation,NSE,NO,30152.09,89.63,139.77,10.6,,https://www.screener.in/company/ACMESOLAR/consolidated/
+SEITINVIT,Sustainable Ener,Power Generation,NSE,NO,3930.12,8.5,-465.05,6.69,,https://www.screener.in/company/SEITINVIT/consolidated/
+HMVL,Hindustan Media,Print Media,NSE,NO,761.16,11.55,63.02,4.8,,https://www.screener.in/company/HMVL/consolidated/
+HTMEDIA,H T Media,Print Media,NSE,NO,562.04,2.49,41.61,23.42,,https://www.screener.in/company/HTMEDIA/consolidated/
+JAGRAN,Jagran Prakashan,Print Media,NSE,NO,1484.28,5.58,-29.93,14.33,,https://www.screener.in/company/JAGRAN/consolidated/
+AXISBANK,Axis Bank,Private Sector Bank,NSE,NO,429670.5,17.88,39.38,5.4,,https://www.screener.in/company/AXISBANK/consolidated/
+CUB,City Union Bank,Private Sector Bank,NSE,NO,23172.81,26.56,26.57,8.22,,https://www.screener.in/company/CUB/
+DCBBANK,DCB Bank,Private Sector Bank,NSE,NO,7194.29,12.49,28.54,7.96,,https://www.screener.in/company/DCBBANK/
+DHANBANK,Dhanlaxmi Bank,Private Sector Bank,NSE,NO,1535.72,22.82,109.27,12.99,,https://www.screener.in/company/DHANBANK/
+FEDERALBNK,Federal Bank,Private Sector Bank,NSE,NO,88756.89,16.17,51.08,4.31,,https://www.screener.in/company/FEDERALBNK/consolidated/
+HDFCBANK,HDFC Bank,Private Sector Bank,NSE,NO,1315813.83,9.35,5.55,15.78,,https://www.screener.in/company/HDFCBANK/consolidated/
+ICICIBANK,ICICI Bank,Private Sector Bank,NSE,NO,1141662.47,16.21,22.28,3.55,,https://www.screener.in/company/ICICIBANK/consolidated/
+IDFCFIRSTB,IDFC First Bank,Private Sector Bank,NSE,NO,74871.01,19.97,196.5,3.14,,https://www.screener.in/company/IDFCFIRSTB/
+INDUSINDBK,IndusInd Bank,Private Sector Bank,NSE,NO,74793.23,1.61,384.24,11.08,,https://www.screener.in/company/INDUSINDBK/consolidated/
+KARURVYSYA,Karur Vysya Bank,Private Sector Bank,NSE,NO,35937.28,15.22,37.24,6.72,,https://www.screener.in/company/KARURVYSYA/
+KOTAKBANK,Kotak Mah. Bank,Private Sector Bank,NSE,NO,498373.71,15.45,26.34,4.12,,https://www.screener.in/company/KOTAKBANK/consolidated/
+KTKBANK,Karnataka Bank,Private Sector Bank,NSE,NO,12691.11,14.9,36.59,9.62,,https://www.screener.in/company/KTKBANK/
+RBLBANK,RBL Bank,Private Sector Bank,NSE,NO,60654.56,23.23,169.87,9.22,,https://www.screener.in/company/RBLBANK/
+SOUTHBANK,South Ind.Bank,Private Sector Bank,NSE,NO,15241.18,16.15,21.28,7.11,,https://www.screener.in/company/SOUTHBANK/
+BANKBARODA,Bank of Baroda,Public Sector Bank,NSE,NO,142477.24,11.11,31.24,15.56,,https://www.screener.in/company/BANKBARODA/consolidated/
+BANKINDIA,Bank of India,Public Sector Bank,NSE,NO,74114.94,15.38,28.41,8.94,,https://www.screener.in/company/BANKINDIA/consolidated/
+CANBK,Canara Bank,Public Sector Bank,NSE,NO,118835.55,9.63,10.96,19.52,,https://www.screener.in/company/CANBK/consolidated/
+CENTRALBK,Central Bank,Public Sector Bank,NSE,NO,29851.54,18.43,20.64,19.38,,https://www.screener.in/company/CENTRALBK/consolidated/
+INDIANB,Indian Bank,Public Sector Bank,NSE,NO,125496.29,15.16,13.92,7.1,,https://www.screener.in/company/INDIANB/consolidated/
+MAHABANK,Bank of Maha,Public Sector Bank,NSE,NO,73631.26,20.73,28.04,4.94,,https://www.screener.in/company/MAHABANK/consolidated/
+PNB,Punjab Natl.Bank,Public Sector Bank,NSE,NO,168257.54,8.47,15.08,6.38,,https://www.screener.in/company/PNB/consolidated/
+SBIN,SBI,Public Sector Bank,NSE,NO,1036670.65,10.3,6.94,8.98,,https://www.screener.in/company/SBIN/consolidated/
+UNIONBANK,Union Bank (I),Public Sector Bank,NSE,NO,161260.49,8.29,30.62,4.26,,https://www.screener.in/company/UNIONBANK/consolidated/
+TEXRAIL,Texmaco Rail,Railway Wagons,NSE,NO,5077.56,-31.03,-31.33,12.66,,https://www.screener.in/company/TEXRAIL/consolidated/
+MINDSPACE,Mindspace Busine,Real Estate Investment Trusts (REITs),NSE,NO,32836.96,30.28,235.66,5.43,,https://www.screener.in/company/MINDSPACE/consolidated/
+NXST,Nexus Select,Real Estate Investment Trusts (REITs),NSE,NO,24618.7,6.19,106.68,15.28,,https://www.screener.in/company/NXST/consolidated/
+HINDPETRO,H P C L,Refineries & Marketing,NSE,NO,82091.38,33.27,-6.07,24.08,,https://www.screener.in/company/HINDPETRO/consolidated/
+IOC,I O C L,Refineries & Marketing,NSE,NO,203529.63,42.18,173.84,23.68,,https://www.screener.in/company/IOC/consolidated/
+KOTYARK,Kotyark Indust.,Refineries & Marketing,NSE,NO,417.34,-5.53,129.37,19.98,,https://www.screener.in/company/KOTYARK/consolidated/
+RAJSEC.BO,Rajasthan Securities,Refineries & Marketing,BSE,NO,532.35,,-23.45,0.36,,https://www.screener.in/company/526873/
+RELIANCE,Reliance Industries,Refineries & Marketing,NSE,NO,1870070.71,29.84,40.64,14.22,,https://www.screener.in/company/RELIANCE/consolidated/
+AGIIL,AGI Infra,"Residential, Commercial Projects",NSE,NO,4278.1,17.46,39.23,26.99,,https://www.screener.in/company/AGIIL/consolidated/
+AJMERA,Ajmera Realty,"Residential, Commercial Projects",NSE,NO,3164,44.7,48.21,22.35,,https://www.screener.in/company/AJMERA/consolidated/
+ALEMBICLTD,Alembic,"Residential, Commercial Projects",NSE,NO,2650,-45.85,26.76,12.69,,https://www.screener.in/company/ALEMBICLTD/consolidated/
+ARVSMART,Arvind SmartSp.,"Residential, Commercial Projects",NSE,NO,2901.5,11.99,25.95,10.66,,https://www.screener.in/company/ARVSMART/consolidated/
+ASHIANA,Ashiana Housing,"Residential, Commercial Projects",NSE,NO,3640.56,247.7,85.29,19.35,,https://www.screener.in/company/ASHIANA/consolidated/
+BRIGADE,Brigade Enterpr.,"Residential, Commercial Projects",NSE,NO,20153.93,-13.52,19.14,15.94,,https://www.screener.in/company/BRIGADE/consolidated/
+BRRL.BO,B-Right Real,"Residential, Commercial Projects",BSE,YES,971.13,159.28,159.83,7.02,,https://www.screener.in/company/543543/consolidated/
+DLF,DLF,"Residential, Commercial Projects",NSE,NO,199497.46,-23.28,29.22,1.22,,https://www.screener.in/company/DLF/consolidated/
+ELPROINTL,Elpro Internatio,"Residential, Commercial Projects",NSE,NO,2983.85,-111.21,-425.49,3.98,,https://www.screener.in/company/ELPROINTL/consolidated/
+GODREJPROP,Godrej Propert.,"Residential, Commercial Projects",NSE,NO,58570.68,161.38,-61.95,10.87,,https://www.screener.in/company/GODREJPROP/consolidated/
+HUBTOWN,Hubtown,"Residential, Commercial Projects",NSE,NO,3051.32,126.85,-14.31,33.26,,https://www.screener.in/company/HUBTOWN/consolidated/
+KESAR.BO,Kesar India,"Residential, Commercial Projects",BSE,YES,3917.12,553.66,3305.75,10.22,,https://www.screener.in/company/543542/consolidated/
+KOLTEPATIL,Kolte Patil Dev.,"Residential, Commercial Projects",NSE,NO,3982.89,141.14,150.34,19.51,,https://www.screener.in/company/KOLTEPATIL/consolidated/
+LODHA,Lodha Developers,"Residential, Commercial Projects",NSE,NO,125241.38,17.61,28.44,6.93,,https://www.screener.in/company/LODHA/consolidated/
+MARATHON,Marathon Nextgen,"Residential, Commercial Projects",NSE,NO,2988.58,10.36,-33.49,23.96,,https://www.screener.in/company/MARATHON/consolidated/
+MAXESTATES,Max Estates,"Residential, Commercial Projects",NSE,NO,9938.43,8.2,-40.08,6.98,,https://www.screener.in/company/MAXESTATES/consolidated/
+MODIS,Modi's Navnirman,"Residential, Commercial Projects",NSE,NO,891.68,83.3,101.15,8.73,,https://www.screener.in/company/MODIS/consolidated/
+OBEROIRLTY,Oberoi Realty,"Residential, Commercial Projects",NSE,NO,68375.91,-6.08,0.18,4.88,,https://www.screener.in/company/OBEROIRLTY/consolidated/
+PHOENIXLTD,Phoenix Mills,"Residential, Commercial Projects",NSE,NO,79721.99,3.35,7.14,4.22,,https://www.screener.in/company/PHOENIXLTD/consolidated/
+PRABHATAM.BO,Prabhatam Infra Venture Venture,"Residential, Commercial Projects",BSE,NO,644.23,,1140,0,,https://www.screener.in/company/531647/
+PRESTIGE,Prestige Estates,"Residential, Commercial Projects",NSE,NO,77478.11,-15.28,-47.92,3.31,,https://www.screener.in/company/PRESTIGE/consolidated/
+PROZONER,Prozone Realty,"Residential, Commercial Projects",NSE,NO,838.71,7.08,-169.28,19.1,,https://www.screener.in/company/PROZONER/consolidated/
+RAYMONDREL,Raymond Realty,"Residential, Commercial Projects",NSE,NO,4340.18,7.37,-11.83,12.18,,https://www.screener.in/company/RAYMONDREL/consolidated/
+SHRADDHA,Shraddha Prime,"Residential, Commercial Projects",NSE,NO,757.5,-1.72,185.13,27.34,,https://www.screener.in/company/SHRADDHA/consolidated/
+SIGNATURE,SignatureGlobal,"Residential, Commercial Projects",NSE,NO,11915.99,141.49,242.79,26.66,,https://www.screener.in/company/SIGNATURE/consolidated/
+SUNTECK,Sunteck Realty,"Residential, Commercial Projects",NSE,NO,4898.91,27.12,18.79,25.02,,https://www.screener.in/company/SUNTECK/consolidated/
+UNITECH,Unitech,"Residential, Commercial Projects",NSE,NO,1252.73,-20.81,-17.56,27.27,,https://www.screener.in/company/UNITECH/consolidated/
+VEEGALAND,Veegaland Developers,"Residential, Commercial Projects",NSE,NO,704.01,,,6.24,,https://www.screener.in/company/VEEGALAND/
+SPECIALITY,Speciality Rest.,Restaurants,NSE,NO,674.95,18.24,45.8,16.37,,https://www.screener.in/company/SPECIALITY/
+VPAL.BO,Vegorama Punjabi,Restaurants,BSE,YES,565.85,46.52,62.85,1.82,,https://www.screener.in/company/544765/
+WESTLIFE,Westlife Food,Restaurants,NSE,NO,9555.63,16.34,85.75,15.38,,https://www.screener.in/company/WESTLIFE/consolidated/
+HILINFRA,Highway Infra,"Road AssetsToll, Annuity, Hybrid-Annuity",NSE,NO,626.38,129.86,1.46,3.72,,https://www.screener.in/company/HILINFRA/consolidated/
+MAPLE-INFRASTRUCTURE-TRUST.BO,Maple Inf. Trust,"Road AssetsToll, Annuity, Hybrid-Annuity",BSE,NO,9981.19,183.73,-199.17,0.41,,https://www.screener.in/company/543925/consolidated/
+NHIT,National High,"Road AssetsToll, Annuity, Hybrid-Annuity",NSE,NO,32926.46,27.9,189.36,2.3,,https://www.screener.in/company/NHIT/consolidated/
+VOLERCAR,Voler Car,Road Transport,NSE,YES,330.96,18.79,-50,4.19,,https://www.screener.in/company/VOLERCAR/
+SWANDEF,Swan Defence,Ship Building & Allied Services,NSE,NO,14638.77,74,103089.09,7.58,,https://www.screener.in/company/SWANDEF/consolidated/
+GESHIP,GE Shipping Co,Shipping,NSE,NO,22149.77,46.92,118.3,13.76,,https://www.screener.in/company/GESHIP/consolidated/
+SHREEJISPG,Shreeji Ship. Gl,Shipping,NSE,NO,15019.89,39.45,-13.75,1.56,,https://www.screener.in/company/SHREEJISPG/consolidated/
+TRANSWORLD,Transworld Shipp,Shipping,NSE,NO,410.8,-0.98,567.75,24.81,,https://www.screener.in/company/TRANSWORLD/consolidated/
+RAMCOSYS,Ramco Systems,Software Products,NSE,NO,2212.31,3.52,-98.01,39.33,,https://www.screener.in/company/RAMCOSYS/consolidated/
+SUBEXLTD,Subex,Software Products,NSE,NO,1077.71,24.21,399.65,16.16,,https://www.screener.in/company/SUBEXLTD/consolidated/
+TANLA,Tanla Platforms,Software Products,NSE,NO,8180.91,25.34,17.09,16.5,,https://www.screener.in/company/TANLA/consolidated/
+BHATIA.BO,Bhatia Communic.,Speciality Retail,BSE,NO,557.27,51.65,101.34,11.44,,https://www.screener.in/company/540956/
+LENSKART,Lenskart Solut.,Speciality Retail,NSE,NO,124880.35,35.73,122.15,6.39,,https://www.screener.in/company/LENSKART/consolidated/
+STYLEBAAZA,Baazar Style,Speciality Retail,NSE,NO,3936.54,-10,-414.9,6.11,,https://www.screener.in/company/STYLEBAAZA/
+TRENT,Trent,Speciality Retail,NSE,NO,174526.93,21.91,23.06,3.73,,https://www.screener.in/company/TRENT/consolidated/
+AARTISURF,Aarti Surfactant,Specialty Chemicals,NSE,NO,460.06,62.55,887.82,20.4,,https://www.screener.in/company/AARTISURF/consolidated/
+AETHER,Aether Industri.,Specialty Chemicals,NSE,NO,23399.77,23.96,21.62,2.91,,https://www.screener.in/company/AETHER/consolidated/
+ANURAS,Anupam Rasayan,Specialty Chemicals,NSE,NO,15067.45,10.19,12.71,6.56,,https://www.screener.in/company/ANURAS/consolidated/
+CHEMBONDCH,Chembond Chemic.,Specialty Chemicals,NSE,NO,630.39,31.12,-55.03,18.7,,https://www.screener.in/company/CHEMBONDCH/consolidated/
+CHEMPLASTS,Chemplast Sanmar,Specialty Chemicals,NSE,NO,4008.38,28.07,89.32,25.19,,https://www.screener.in/company/CHEMPLASTS/consolidated/
+EXCELINDUS,Excel Industries,Specialty Chemicals,NSE,NO,1235.06,1.65,36.39,14.57,,https://www.screener.in/company/EXCELINDUS/consolidated/
+FINEORG,Fine Organic,Specialty Chemicals,NSE,NO,17493.99,22.12,40.14,0.88,,https://www.screener.in/company/FINEORG/consolidated/
+FLUOROCHEM,Gujarat Fluoroch,Specialty Chemicals,NSE,NO,53008.77,45.45,35.75,3.87,,https://www.screener.in/company/FLUOROCHEM/consolidated/
+JYOTIRES,Jyoti Resins,Specialty Chemicals,NSE,NO,1193.58,31.31,7.69,18.73,,https://www.screener.in/company/JYOTIRES/
+NAVINFLUOR,Navin Fluo.Intl.,Specialty Chemicals,NSE,NO,53707.32,57,81.46,0.52,,https://www.screener.in/company/NAVINFLUOR/consolidated/
+NEOGEN,Neogen Chemicals,Specialty Chemicals,NSE,NO,8613.45,41.84,144.21,3.34,,https://www.screener.in/company/NEOGEN/consolidated/
+PATELCHEM.BO,Patel Chem,Specialty Chemicals,BSE,YES,347.56,25.07,2.28,16.32,,https://www.screener.in/company/544460/
+PIDILITIND,Pidilite Inds.,Specialty Chemicals,NSE,NO,162426.66,20.91,6.09,6.62,,https://www.screener.in/company/PIDILITIND/consolidated/
+PRIVISCL,Privi Speci.,Specialty Chemicals,NSE,NO,14302.73,10.14,18.87,3.15,,https://www.screener.in/company/PRIVISCL/
+SILKFLEX,Silkflex Polymer,Specialty Chemicals,NSE,YES,368.04,52.19,125.73,12.92,,https://www.screener.in/company/SILKFLEX/
+TITANBIO.BO,Titan Biotech,Specialty Chemicals,BSE,NO,2067.73,40.68,61.73,9.94,,https://www.screener.in/company/524717/consolidated/
+SALSTEEL,S.A.L Steel,Sponge Iron,NSE,NO,1240.31,118.93,179.09,16.2,,https://www.screener.in/company/SALSTEEL/
+DOMS,DOMS Industries,Stationary,NSE,NO,13889.57,17.58,-23.61,17.14,,https://www.screener.in/company/DOMS/consolidated/
+360ONE,360 ONE,Stockbroking & Allied,NSE,NO,53162.06,4.17,-4.87,0.5,,https://www.screener.in/company/360ONE/consolidated/
+5PAISA,5paisa Capital,Stockbroking & Allied,NSE,NO,1598.72,11.99,-25.53,17.76,,https://www.screener.in/company/5PAISA/consolidated/
+ALMONDZ,Almondz Global,Stockbroking & Allied,NSE,NO,348.77,16.81,150,17.15,,https://www.screener.in/company/ALMONDZ/consolidated/
+ANGELONE,Angel One,Stockbroking & Allied,NSE,NO,34408.51,18.74,58.21,1.8,,https://www.screener.in/company/ANGELONE/consolidated/
+EMKAY,Emk.Global Fin.,Stockbroking & Allied,NSE,NO,733.03,109.95,6636.96,19.43,,https://www.screener.in/company/EMKAY/consolidated/
+GEOJITFSL,Geojit Fin. Ser.,Stockbroking & Allied,NSE,NO,2177.75,2.56,-26.06,9.57,,https://www.screener.in/company/GEOJITFSL/consolidated/
+GROWW,Billionbrains,Stockbroking & Allied,NSE,NO,139569.13,47.39,53.95,4.73,,https://www.screener.in/company/GROWW/consolidated/
+IIFLCAPS,IIFL Capital,Stockbroking & Allied,NSE,NO,10936.35,24.88,50.34,15.68,,https://www.screener.in/company/IIFLCAPS/consolidated/
+MASTERTR,Master Trust,Stockbroking & Allied,NSE,NO,1125.48,21.14,21.97,29.91,,https://www.screener.in/company/MASTERTR/consolidated/
+MOTILALOFS,Motil.Oswal.Fin.,Stockbroking & Allied,NSE,NO,73636.85,64.43,198.2,4.39,,https://www.screener.in/company/MOTILALOFS/consolidated/
+NUVAMA,Nuvama Wealth,Stockbroking & Allied,NSE,NO,33903.11,20.39,19.43,11.22,,https://www.screener.in/company/NUVAMA/consolidated/
+PESB.BO,Pune e-Stock Broking,Stockbroking & Allied,BSE,YES,605.59,29.59,38,4.05,,https://www.screener.in/company/544141/consolidated/
+AVADHSUGAR,Avadh Sugar,Sugar,NSE,NO,1748.59,-2.48,252.35,14.45,,https://www.screener.in/company/AVADHSUGAR/
+BALRAMCHIN,Balrampur Chini,Sugar,NSE,NO,14294.25,12.3,89.81,13.51,,https://www.screener.in/company/BALRAMCHIN/consolidated/
+CKKRETAIL,C K K Retail,Sugar,NSE,YES,472.58,52.79,-68.87,25.89,,https://www.screener.in/company/CKKRETAIL/
+DALMIASUG,Dalmia Bharat,Sugar,NSE,NO,3926.23,7.29,197.98,6.53,,https://www.screener.in/company/DALMIASUG/consolidated/
+DBOL,Dhampur Bio,Sugar,NSE,NO,1002.55,25.3,432.53,4.06,,https://www.screener.in/company/DBOL/consolidated/
+DCMSRIND,DCM Shriram Inds,Sugar,NSE,NO,515.64,-7.29,275.22,9.49,,https://www.screener.in/company/DCMSRIND/
+DHAMPURSUG,Dhampur Sugar,Sugar,NSE,NO,1255.96,-0.2,259.52,11.03,,https://www.screener.in/company/DHAMPURSUG/consolidated/
+DWARKESH,Dwarikesh Sugar,Sugar,NSE,NO,915.76,4.33,59.78,17.5,,https://www.screener.in/company/DWARKESH/
+KMSUGAR,KM Sugar Mills,Sugar,NSE,NO,303.99,-8.79,-40.37,6.69,,https://www.screener.in/company/KMSUGAR/consolidated/
+MAGADSUGAR,Magadh Sugar,Sugar,NSE,NO,797.78,-10.71,106.76,10.46,,https://www.screener.in/company/MAGADSUGAR/
+MAWANASUG,Mawana Sugars,Sugar,NSE,NO,578.96,3.78,-70.53,22.49,,https://www.screener.in/company/MAWANASUG/consolidated/
+UTTAMSUGAR,Uttam Sug.Mills,Sugar,NSE,NO,1489.28,-18.99,184.46,2.58,,https://www.screener.in/company/UTTAMSUGAR/
+TATACONSUM,Tata Consumer,Tea & Coffee,NSE,NO,114607.07,14,17.39,9.96,,https://www.screener.in/company/TATACONSUM/consolidated/
+BHARTIARTL,Bharti Airtel,Telecom - Cellular & Fixed line services,NSE,NO,1297181.69,16.75,32.29,4.83,,https://www.screener.in/company/BHARTIARTL/consolidated/
+FROG,Frog Innovations,Telecom - Equipment & Accessories,NSE,YES,454.97,17.42,185.29,15.16,,https://www.screener.in/company/FROG/consolidated/
+OPTIEMUS,Optiemus Infra.,Telecom - Equipment & Accessories,NSE,NO,6719.74,135.06,25.21,19.41,,https://www.screener.in/company/OPTIEMUS/consolidated/
+VALIANT.BO,Valiant Commun.,Telecom - Equipment & Accessories,BSE,NO,1830.34,19.34,38.9,19.64,,https://www.screener.in/company/526775/consolidated/
+ALTIUS-TELECOM-INFRASTRUCTURE-TRUST.BO,Altius Telecom,Telecom - Infrastructure,BSE,NO,53710.42,-0.15,-8.11,2.08,,https://www.screener.in/company/543225/consolidated/
+THOMASCOOK,Thomas Cook (I),"Tour, Travel Related Services",NSE,NO,5977.84,-6.25,2.39,17.74,,https://www.screener.in/company/THOMASCOOK/consolidated/
+UNIENTER,Uniphos Enter.,Trading - Chemicals,NSE,NO,730.23,,-4.06,31.39,,https://www.screener.in/company/UNIENTER/
+VINYLINDIA,Vinyl Chemicals,Trading - Chemicals,NSE,NO,442.81,43.9,296.18,18.37,,https://www.screener.in/company/VINYLINDIA/
+AEGISLOG,Aegis Logistics,Trading - Gas,NSE,NO,49328.87,-3.52,45.07,15.1,,https://www.screener.in/company/AEGISLOG/consolidated/
+MWL,Mangalam World.,Trading - Metals,NSE,NO,1286.09,13.65,31.02,10.31,,https://www.screener.in/company/MWL/consolidated/
+NRL,Nupur Recyclers,Trading - Metals,NSE,NO,1188.47,128.81,108.01,13.97,,https://www.screener.in/company/NRL/consolidated/
+SGMART,SG Mart,Trading - Metals,NSE,NO,11524.26,-8.36,103.54,27.2,,https://www.screener.in/company/SGMART/consolidated/
+PDSL,PDS,Trading - Textile Products,NSE,NO,5949.18,29.64,41.16,2.34,,https://www.screener.in/company/PDSL/consolidated/
+CNL,Creative Newtech,Trading & Distributors,NSE,NO,1951.62,14.75,36.89,24.57,,https://www.screener.in/company/CNL/consolidated/
+HPTL,HP Telecom,Trading & Distributors,NSE,YES,803.88,85.3,235.46,0.01,,https://www.screener.in/company/HPTL/
+MSTCLTD,MSTC,Trading & Distributors,NSE,NO,4638.14,29.42,57.73,18.23,,https://www.screener.in/company/MSTCLTD/consolidated/
+PERVASIVE.BO,Pervasive Comm.,Trading & Distributors,BSE,NO,1961.37,310,100.13,0,,https://www.screener.in/company/517172/
+PIPAN.BO,Pipan Oils,Trading & Distributors,BSE,NO,326.11,,-781.82,0,,https://www.screener.in/company/538537/
+SHIVAUM,Shiv Aum Steels,Trading & Distributors,NSE,NO,753.06,46.9,335.44,6.83,,https://www.screener.in/company/SHIVAUM/
+VEGA.BO,Vega Jewellers,Trading & Distributors,BSE,NO,315.21,-2.93,-5.83,4.75,,https://www.screener.in/company/512026/consolidated/
+SUNTV,Sun TV Network,TV Broadcasting & Software Production,NSE,NO,25272.32,-27.66,2.82,10.32,,https://www.screener.in/company/SUNTV/consolidated/
+BALKRISIND,Balkrishna Inds,Tyres & Rubber Products,NSE,NO,45642.33,45.05,7.11,14.94,,https://www.screener.in/company/BALKRISIND/consolidated/
+CEATLTD,CEAT,Tyres & Rubber Products,NSE,NO,14366.25,26.21,-34.95,13.95,,https://www.screener.in/company/CEATLTD/consolidated/
+TVSSRICHAK,TVS Srichakra,Tyres & Rubber Products,NSE,NO,3457.08,37.36,255.49,21.8,,https://www.screener.in/company/TVSSRICHAK/consolidated/
+ORGANICREC.BO,Organic Recyclin,Waste Management,BSE,YES,345.26,151.8,30.58,11.02,,https://www.screener.in/company/543997/consolidated/
+VVIPIL.BO,VVIP Infratech,Waste Management,BSE,YES,372.05,36.22,68.23,9.7,,https://www.screener.in/company/544219/consolidated/
+TECHNOCRAF,Technocraft Ven.,Water Supply & Management,NSE,NO,1987.24,66.26,77.13,11.69,,https://www.screener.in/company/TECHNOCRAF/
+KAYA,Kaya Ltd,Wellness,NSE,NO,587.3,20.74,33.12,21.87,,https://www.screener.in/company/KAYA/
