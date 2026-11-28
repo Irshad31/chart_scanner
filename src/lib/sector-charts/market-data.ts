@@ -145,8 +145,8 @@ export async function fetchYahooChart(symbol: string, exchange: Exchange, timefr
   throw first;
 }
 
-async function fetchTickerChart(symbol: string, ticker: string, timeframe: Timeframe, period: Period, exchange: Exchange = exchangeOf(ticker)): Promise<StockChart> {
-  const json = await yahooChartJson(ticker, timeframe);
+/** Yahoo chart JSON → candles (+ meta). */
+function yahooCandles(json: YahooChart, ticker: string, timeframe: Timeframe) {
   const result = json.chart?.result?.[0];
   if (!result) throw new Error(json.chart?.error?.description || `No data for ${ticker}`);
   const meta: YahooMeta = result.meta ?? {}, q: YahooQuote = result.indicators?.quote?.[0] ?? {};
@@ -161,11 +161,66 @@ async function fetchTickerChart(symbol: string, ticker: string, timeframe: Timef
     const c = q.close?.[i] ?? (!isIntraday(timeframe) && i === ts.length - 1 && livePrice != null && liveTime != null && istDay(liveTime) === istDay(t) ? livePrice : null);
     return o == null || h == null || l == null || c == null ? [] : [{ t, o, h: Math.max(h, c), l: Math.min(l, c), c, v: q.volume?.[i] ?? 0 }];
   });
-  return buildChart(symbol, ticker, exchange, timeframe, period, raw, {
+  return { meta, raw };
+}
+
+async function fetchTickerChart(symbol: string, ticker: string, timeframe: Timeframe, period: Period, exchange: Exchange = exchangeOf(ticker)): Promise<StockChart> {
+  const { meta, raw: own } = yahooCandles(await yahooChartJson(ticker, timeframe), ticker, timeframe);
+  // Recently listed on this exchange but long listed on the other: join the older history.
+  let raw = own, joined: StockChart["joined"];
+  if (!isIntraday(timeframe) && !symbol.startsWith("^") && own.length < SHORT_DAILY_HISTORY && /\.(NS|BO)$/.test(ticker)) {
+    const base = ticker.replace(/\.(NS|BO)$/, "").replace(/-(SM|ST|BE)$/, ""), other = `${base}.${ticker.endsWith(".BO") ? "NS" : "BO"}`;
+    try {
+      const j = joinHistory(own, yahooCandles(await yahooChartJson(other, timeframe), other, timeframe).raw);
+      if (j) { raw = j.bars; joined = { from: exchangeOf(other), until: j.until }; }
+    } catch { /* the other exchange has no data: keep this one's */ }
+  }
+  const range = joined ? range52(raw) : null;
+  const chart = buildChart(symbol, ticker, exchange, timeframe, period, raw, {
     price: num(meta.regularMarketPrice), previousClose: num(meta.previousClose), chartPreviousClose: num(meta.chartPreviousClose),
-    dayHigh: num(meta.regularMarketDayHigh), dayLow: num(meta.regularMarketDayLow), high52: num(meta.fiftyTwoWeekHigh), low52: num(meta.fiftyTwoWeekLow),
+    dayHigh: num(meta.regularMarketDayHigh), dayLow: num(meta.regularMarketDayLow),
+    // with a joined history, Yahoo's 52-week range only covers this exchange's trading
+    high52: range ? Math.max(range.hi, num(meta.fiftyTwoWeekHigh) ?? 0) : num(meta.fiftyTwoWeekHigh),
+    low52: range ? Math.min(range.lo, num(meta.fiftyTwoWeekLow) ?? Infinity) : num(meta.fiftyTwoWeekLow),
     volume: num(meta.regularMarketVolume), asOf: num(meta.regularMarketTime), source: "Yahoo",
   });
+  return joined ? { ...chart, joined } : chart;
+}
+
+// ---------------------------------------------------------------- joining exchange histories
+
+/** Daily history shorter than this (~14 months) is treated as a recent listing. */
+export const SHORT_DAILY_HISTORY = 300;
+
+/** 52-week high / low from the last 250 daily candles. */
+export function range52(bars: RawBar[]) {
+  const last = bars.slice(-250);
+  return { hi: Math.max(...last.map(b => b.h)), lo: Math.min(...last.map(b => b.l)) };
+}
+
+/**
+ * A stock recently listed on one exchange (`primary`) but long listed on the other:
+ * put the other exchange's candles before the primary's first day. Volume is scaled
+ * by the two exchanges' volume ratio on the days both traded (BSE volume is often a
+ * fraction of NSE's). Returns null when there is nothing to add or the prices do not
+ * agree within 5% (so two different companies sharing a symbol are never merged).
+ */
+export function joinHistory(primary: RawBar[], other: RawBar[]): { bars: RawBar[]; until: string } | null {
+  if (!primary.length || !other.length) return null;
+  const first = istDay(primary[0]!.t), before = other.filter(b => istDay(b.t) < first);
+  if (before.length < 20) return null;
+  const byDay = new Map(primary.map(b => [istDay(b.t), b]));
+  const overlap = other.filter(b => byDay.has(istDay(b.t)) && b.c > 0);
+  if (overlap.length >= 3) {
+    const ratios = overlap.map(b => byDay.get(istDay(b.t))!.c / b.c).sort((a, b) => a - b), med = ratios[ratios.length >> 1]!;
+    if (med < 0.95 || med > 1.05) return null;
+  } else {
+    const step = primary[0]!.o / before.at(-1)!.c;
+    if (step < 0.85 || step > 1.15) return null;
+  }
+  const pv = overlap.reduce((a, b) => a + byDay.get(istDay(b.t))!.v, 0), ov = overlap.reduce((a, b) => a + b.v, 0);
+  const factor = overlap.length >= 5 && pv > 0 && ov > 0 ? pv / ov : 1;
+  return { bars: [...before.map(b => ({ ...b, v: Math.round(b.v * factor) })), ...primary], until: istDay(before.at(-1)!.t) };
 }
 
 // ---------------------------------------------------------------- chart building (any source)

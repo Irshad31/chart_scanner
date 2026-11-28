@@ -1,5 +1,5 @@
 // Charts from Zerodha candles (server-side only), built the same way as Yahoo's.
-import { buildChart, type RawBar } from "@/lib/sector-charts/market-data";
+import { SHORT_DAILY_HISTORY, buildChart, joinHistory, type RawBar } from "@/lib/sector-charts/market-data";
 import { isIntraday, type Exchange, type Period, type StockChart, type Timeframe } from "@/lib/sector-charts/types";
 import { kiteCandles, kiteInstrument } from "./kite";
 
@@ -23,14 +23,27 @@ async function yearRange(token: string) {
 
 export async function fetchZerodhaChart(symbol: string, exchange: Exchange, timeframe: Timeframe, period: Period): Promise<StockChart> {
   const inst = await kiteInstrument(symbol, exchange);
-  const candles = await kiteCandles(inst.token, timeframe);
+  let candles: RawBar[] = await kiteCandles(inst.token, timeframe);
   if (!candles.length) throw new Error(`Zerodha has no ${timeframe} candles for ${inst.exchange}:${inst.symbol}`);
   const intraday = isIntraday(timeframe);
+  // Recently listed on this exchange but long listed on the other: join the older daily history.
+  let joined: StockChart["joined"];
+  if (!intraday && inst.segment !== "INDICES" && candles.length < SHORT_DAILY_HISTORY) {
+    const otherEx = inst.exchange === "NSE" ? "BSE" : "NSE";
+    try {
+      const other = await kiteInstrument(symbol.replace(/\.(NS|BO)$/, ""), otherEx);
+      if (other.exchange === otherEx) {
+        const j = joinHistory(candles, await kiteCandles(other.token, timeframe));
+        if (j) { candles = j.bars; joined = { from: otherEx, until: j.until }; }
+      }
+    } catch { /* not listed on the other exchange */ }
+  }
   const { hi, lo } = intraday ? await yearRange(inst.token).catch(() => ({ hi: null, lo: null })) : range52(candles);
   const lastDay = istDay(candles.at(-1)!.t), today = intraday ? candles.filter(b => istDay(b.t) === lastDay) : [candles.at(-1)!];
-  return buildChart(symbol, `${inst.exchange}:${inst.symbol}`, inst.exchange, timeframe, period, candles, {
+  const chart = buildChart(symbol, `${inst.exchange}:${inst.symbol}`, inst.exchange, timeframe, period, candles, {
     price: candles.at(-1)!.c, previousClose: null, chartPreviousClose: null, // previous close comes from the candles
     dayHigh: Math.max(...today.map(b => b.h)), dayLow: Math.min(...today.map(b => b.l)),
     high52: hi, low52: lo, volume: null, asOf: candles.at(-1)!.t, source: "Zerodha",
   });
+  return joined ? { ...chart, joined } : chart;
 }

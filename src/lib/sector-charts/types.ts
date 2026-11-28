@@ -89,6 +89,8 @@ export type StockChart = {
   /** % change of the last price over the visible period. */
   periodChangePct: number | null;
   quote: Quote;
+  /** Daily history before `until` came from the other exchange (stock listed recently on this one). */
+  joined?: { from: Exchange; until: string } | undefined;
 };
 
 /**

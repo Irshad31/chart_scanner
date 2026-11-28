@@ -402,6 +402,13 @@ function ExLabel({ d, ex }: { d: StockChart | undefined; ex: Exchange }) {
   return <span className="text-watch" title={`No data for ${plain} on ${zerodha ? "Zerodha" : "Yahoo Finance"}, showing ${d.ticker}`}>{d.ticker}</span>;
 }
 
+/** "History before 17 Aug 2026 from BSE": the stock listed recently on this exchange, so older daily candles come from the other one. */
+function JoinedNote({ d }: { d: StockChart | undefined }) {
+  if (!d?.joined) return null;
+  const until = new Date(`${d.joined.until}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return <span className="text-watch" title={`${d.symbol} was listed recently on ${d.exchange}. Daily candles up to ${until} are from ${d.joined.from} (volume scaled to ${d.exchange}'s), so EMAs, the 52-week high, RS and the Leadership score use the full history.`}>History before {until} from {d.joined.from}</span>;
+}
+
 /** ₹ crore, shortened past 1 lakh crore: "₹734 Cr", "₹18.6L Cr". */
 const capCr = (v: number | null | undefined) =>
   v == null ? "–" : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L Cr` : `₹${Math.round(v).toLocaleString("en-IN")} Cr`;
@@ -455,7 +462,7 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
       {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={chartH} onRetry={onRetry} />}
       <div className="flex justify-between gap-2 font-mono text-[10px] text-muted-foreground">
-        {d ? <><span>H {money(Math.max(...d.bars.map(b => b.h)))} · L {money(Math.min(...d.bars.map(b => b.l)))}</span><span>Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"} · <ExLabel d={d} ex={ex} /></span></> : <span>{ex}</span>}
+        {d ? <><span>H {money(Math.max(...d.bars.map(b => b.h)))} · L {money(Math.min(...d.bars.map(b => b.l)))}</span><span className="flex items-center gap-2"><JoinedNote d={d} /><span>Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"} · <ExLabel d={d} ex={ex} /></span></span></> : <span>{ex}</span>}
       </div>
     </article>
   );
@@ -469,6 +476,7 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
         <RankBadge lead={row.lead} />
         <button type="button" onClick={onOpen} className="font-mono text-[15px] font-semibold hover:text-primary">{row.symbol}</button>
         <span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span>
+        <span className="text-xs"><JoinedNote d={d} /></span>
         <InfoLine info={row.info} />
         {d && <span className="ml-auto flex items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><span className={cn("font-mono text-xs", tone(row.chg))}>{pct(row.chg)}</span><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
       </div>
@@ -510,7 +518,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
       <div className="flex flex-col gap-3 xl:flex-row">
         <section className="min-w-0 flex-1 rounded-md border border-border bg-card p-4">
           <div className="mb-2 flex flex-wrap items-center gap-3">
-            <div><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span></div>
+            <div><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span><span className="block text-[11px]"><JoinedNote d={d} /></span></div>
             {d && <div className="flex items-baseline gap-2"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><span className={cn("font-mono text-sm font-semibold", tone(row.chg))}>{pct(row.chg)}</span><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
             <div className="ml-auto flex items-center gap-2">
               <Button variant="outline" onClick={() => onStep(-1)}><ChevronLeft size={16} />Prev stock</Button>
