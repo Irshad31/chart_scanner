@@ -9,7 +9,8 @@ import { ScreenerSync } from "@/components/ScreenerSync";
 import { DataSourcePicker, useDataSource } from "@/components/DataSource";
 import { useLocalState } from "@/hooks/use-local-state";
 import { marketPhase } from "@/lib/display";
-import { listSectors, loadSectorStats, loadStockChart, type StockStat } from "@/lib/sector-charts/sector.functions";
+import { listSectors, loadSectorStats, loadSectorStrength, loadStockChart, type SectorStrength, type StockStat } from "@/lib/sector-charts/sector.functions";
+import { SectorStrengthSection } from "@/components/sector-charts/SectorStrength";
 import { BENCHMARKS, BENCH_KEYS, DAILY_PERIODS, EXCHANGES, PERIOD_LABEL, relativeStrength, type BenchKey, type Exchange } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +48,8 @@ function SectorOverview() {
   const sectors = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/sector-overview" });
-  const runStats = useServerFn(loadSectorStats), runChart = useServerFn(loadStockChart);
-  const [prefs, setPrefs] = useLocalState("sector-overview-prefs", { hideSmall: false });
+  const runStats = useServerFn(loadSectorStats), runChart = useServerFn(loadStockChart), runStrength = useServerFn(loadSectorStrength);
+  const [prefs, setPrefs] = useLocalState("sector-overview-prefs", { hideSmall: false, strengthOpen: true });
   const [q, setQ] = useState("");
 
   const period = s.period ?? "1Y", ex: Exchange = s.ex ?? "NSE", bm: BenchKey = s.bm ?? "500";
@@ -132,6 +133,21 @@ function SectorOverview() {
       </button>
     </th>
   );
+  // ---- sector strength: loads once the table's data is in (shares the daily chart cache)
+  const [strength, setStrength] = useState<{ key: string; state: "loading" | "ready" | "error"; data: { sectors: SectorStrength[]; index: string; asOf: string | null } | null; error?: string }>({ key: "", state: "loading", data: null });
+  const strengthKey = `${ex}|${source}`;
+  const tableDone = progress.total > 0 && progress.done >= progress.total;
+  useEffect(() => {
+    if (!tableDone || strength.key === strengthKey) return;
+    let on = true;
+    setStrength({ key: strengthKey, state: "loading", data: null });
+    runStrength({ data: { exchange: ex, source } })
+      .then(d => on && setStrength({ key: strengthKey, state: "ready", data: d }))
+      .catch(e => on && setStrength({ key: strengthKey, state: "error", data: null, error: e instanceof Error ? e.message : "Could not work out sector strength" }));
+    return () => { on = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tableDone, strengthKey]);
+
   const openSector = (sector: string) => void navigate({ to: "/sector-charts", search: { sector, tf: "1d", period, ex, bm } });
 
   return (
@@ -169,6 +185,9 @@ function SectorOverview() {
           </Field>
           <label className="flex h-8 items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
         </section>
+
+        <SectorStrengthSection data={strength.key === strengthKey ? strength.data : null} state={strength.key === strengthKey ? strength.state : "loading"} error={strength.error}
+          open={prefs.strengthOpen ?? true} onToggle={() => setPrefs({ ...prefs, strengthOpen: !(prefs.strengthOpen ?? true) })} onPick={openSector} />
 
         {/* Market breadth */}
         <section aria-label="Market breadth" className="flex flex-wrap items-center gap-x-7 gap-y-3 rounded-md border border-border bg-card px-4 py-3">

@@ -206,7 +206,6 @@ function SectorCharts() {
   const dayAvg = dayVals.length ? dayVals.reduce((a, v) => a + v, 0) / dayVals.length : null;
   const up = loaded.filter(r => (r.chg ?? 0) > 0).length, down = loaded.filter(r => (r.chg ?? 0) < 0).length;
   const dayUp = dayVals.filter(v => v > 0).length, dayDown = dayVals.filter(v => v < 0).length;
-  const byRs = [...loaded].filter(r => r.rs != null).sort((a, b) => b.rs! - a.rs!);
   const sectorAvg = useCallback((sector: string) => {
     const g = sectorsAll.find(x => x.sector === sector);
     const vals = g?.stocks.map(st => entries[keyOf(st.symbol)]?.data?.periodChangePct).filter((v): v is number => v != null) ?? [];
@@ -314,9 +313,6 @@ function SectorCharts() {
           <Stat label="Up / down today" value={`${dayUp} / ${dayDown}`} />
           <Stat label={`Avg change · ${PERIOD_LABEL[period]}`} value={pct(avg)} className={tone(avg)} />
           <Stat label={`Up / down · ${PERIOD_LABEL[period]}`} value={`${up} / ${down}`} />
-          <Stat label={`vs ${bench.name}`} value={avg != null && benchPct != null ? pct(relativeStrength(avg, benchPct)) : "–"} className={tone(avg != null ? relativeStrength(avg, benchPct) : null)} />
-          <Stat label="Strongest RS" value={byRs[0] ? `${byRs[0].symbol} ${pct(byRs[0].rs)}` : "–"} className={tone(byRs[0]?.rs)} />
-          <Stat label="Weakest RS" value={byRs.length > 1 ? `${byRs.at(-1)!.symbol} ${pct(byRs.at(-1)!.rs)}` : "–"} className={tone(byRs.at(-1)?.rs)} />
           <div className="ml-auto flex min-w-[240px] flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>{busy ? <span className="flex items-center gap-1"><LoaderCircle size={12} className="animate-spin" />Loading charts one by one</span> : "Charts loaded"} · <b className="text-foreground">{loaded.length} of {total}</b>{failed > 0 && <span className="text-failed"> · {failed} failed</span>}</span>
@@ -428,6 +424,17 @@ function InfoLine({ info }: { info?: StockInfo | undefined }) {
   );
 }
 
+/** Today's change vs the previous close, e.g. "1D +1.25%". */
+function DayChange({ v, className }: { v: number | null | undefined; className?: string }) {
+  if (v == null) return null;
+  return <span className={cn("font-mono", tone(v), className)} title="Today's change vs the previous close">1D {pct(v)}</span>;
+}
+
+/** Change over the selected period, labelled with it, e.g. "1Y +88.84%". */
+function PeriodChange({ v, period, className }: { v: number | null; period: Period; className?: string }) {
+  return <span className={cn("font-mono", tone(v), className)} title={`Change over ${PERIOD_LABEL[period]}`}>{PERIOD_LABEL[period]} {pct(v)}</span>;
+}
+
 function HighBadge({ off }: { off: number | null }) {
   if (off == null) return null;
   return <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground" title="Distance below the 52-week high">52W H {off === 0 ? "at high" : `${off.toFixed(1)}%`}</span>;
@@ -453,8 +460,8 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
         </div>
         {d && (
           <div className="flex shrink-0 flex-col items-end gap-0.5">
-            <b className="font-mono text-[13px]">{money(d.quote.price)}</b>
-            <span className="flex items-center gap-1.5"><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className={cn("font-mono text-[11px]", tone(row.chg))}>{pct(row.chg)}</span></span>
+            <span className="flex items-baseline gap-2"><b className="font-mono text-[13px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-[12px] font-semibold" /></span>
+            <span className="flex items-center gap-1.5"><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><PeriodChange v={row.chg} period={period} className="text-[11px]" /></span>
           </div>
         )}
       </div>
@@ -478,7 +485,7 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
         <span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span>
         <span className="text-xs"><JoinedNote d={d} /></span>
         <InfoLine info={row.info} />
-        {d && <span className="ml-auto flex items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><span className={cn("font-mono text-xs", tone(row.chg))}>{pct(row.chg)}</span><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
+        {d && <span className="ml-auto flex items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-xs font-semibold" /><PeriodChange v={row.chg} period={period} className="text-xs" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
       </div>
       <ScoreStrip lead={row.lead} />
       {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={500} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
@@ -519,7 +526,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
         <section className="min-w-0 flex-1 rounded-md border border-border bg-card p-4">
           <div className="mb-2 flex flex-wrap items-center gap-3">
             <div><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span><span className="block text-[11px]"><JoinedNote d={d} /></span></div>
-            {d && <div className="flex items-baseline gap-2"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><span className={cn("font-mono text-sm font-semibold", tone(row.chg))}>{pct(row.chg)}</span><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
+            {d && <div className="flex items-baseline gap-2"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><DayChange v={q?.changePct ?? d.quote.changePct} className="text-sm font-semibold" /><PeriodChange v={row.chg} period={period} className="text-sm" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
             <div className="ml-auto flex items-center gap-2">
               <Button variant="outline" onClick={() => onStep(-1)}><ChevronLeft size={16} />Prev stock</Button>
               <span className="text-xs text-muted-foreground">Stock {pos + 1} of {rows.length}</span>
