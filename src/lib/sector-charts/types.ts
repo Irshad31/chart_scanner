@@ -42,9 +42,10 @@ export const BENCHMARKS: Record<Exchange, Record<BenchKey, { symbol: string; nam
 export const BENCHMARK_SYMBOLS =new Set(Object.values(BENCHMARKS).flatMap(b => Object.values(b).map(x => x.symbol)));
 export const LAYOUTS = ["grid", "focus", "list"] as const;
 export type Layout = (typeof LAYOUTS)[number];
-export const SORTS = ["rs", "rsWeak", "gain", "loss", "nearHigh", "offHigh", "az"] as const;
+export const SORTS = ["leader", "rs", "rsWeak", "gain", "loss", "nearHigh", "offHigh", "az"] as const;
 export type Sort = (typeof SORTS)[number];
 export const SORT_LABEL: Record<Sort, string> = {
+  leader: "Leadership score: highest first",
   rs: "Relative strength: strongest", rsWeak: "Relative strength: weakest", gain: "% change: top gainers", loss: "% change: top losers",
   nearHigh: "Down from 52W high: least", offHigh: "Down from 52W high: most", az: "Symbol A–Z",
 };

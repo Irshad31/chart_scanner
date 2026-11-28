@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LeadershipBoardRouteImport } from './routes/leadership-board'
 import { Route as SectorChartsRouteImport } from './routes/sector-charts'
 import { Route as SectorOverviewRouteImport } from './routes/sector-overview'
 import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
@@ -17,6 +18,11 @@ import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeadershipBoardRoute = LeadershipBoardRouteImport.update({
+  id: '/leadership-board',
+  path: '/leadership-board',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SectorChartsRoute = SectorChartsRouteImport.update({
@@ -37,12 +43,14 @@ const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/leadership-board': typeof LeadershipBoardRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/leadership-board': typeof LeadershipBoardRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
@@ -50,18 +58,30 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/leadership-board': typeof LeadershipBoardRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sector-charts' | '/sector-overview' | '/zerodha/callback'
+  fullPaths:
+    | '/'
+    | '/leadership-board'
+    | '/sector-charts'
+    | '/sector-overview'
+    | '/zerodha/callback'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sector-charts' | '/sector-overview' | '/zerodha/callback'
+  to:
+    | '/'
+    | '/leadership-board'
+    | '/sector-charts'
+    | '/sector-overview'
+    | '/zerodha/callback'
   id:
     | '__root__'
     | '/'
+    | '/leadership-board'
     | '/sector-charts'
     | '/sector-overview'
     | '/zerodha/callback'
@@ -69,6 +89,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LeadershipBoardRoute: typeof LeadershipBoardRoute
   SectorChartsRoute: typeof SectorChartsRoute
   SectorOverviewRoute: typeof SectorOverviewRoute
   ZerodhaCallbackRoute: typeof ZerodhaCallbackRoute
@@ -81,6 +102,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leadership-board': {
+      id: '/leadership-board'
+      path: '/leadership-board'
+      fullPath: '/leadership-board'
+      preLoaderRoute: typeof LeadershipBoardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sector-charts': {
@@ -109,6 +137,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LeadershipBoardRoute: LeadershipBoardRoute,
   SectorChartsRoute: SectorChartsRoute,
   SectorOverviewRoute: SectorOverviewRoute,
   ZerodhaCallbackRoute: ZerodhaCallbackRoute,

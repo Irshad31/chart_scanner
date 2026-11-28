@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { isKnownStock, sectorGroups } from "@/lib/stock-list";
+import { getStocks, isKnownStock, sectorGroups } from "@/lib/stock-list";
+import { scoreLeadership, type Leadership, type LeadershipInput, type LeadershipParams } from "./leadership";
 import { fetchLiveQuote, fetchYahooChart } from "./market-data";
 import { fetchZerodhaChart } from "@/lib/zerodha/chart";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
@@ -65,4 +66,98 @@ export const loadSectorStats = createServerFn({ method: "POST" })
     };
     await Promise.all(Array.from({ length: 8 }, worker)); // 8 Yahoo requests at a time
     return out;
+  });
+
+// Leadership settings from the page; ranges checked again by normalizeLeadershipParams.
+const paramsSchema = z.object({
+  weights: z.record(z.string(), z.number().min(0).max(100)).optional(), rsPeriods: z.record(z.string(), z.number().min(0).max(100)).optional(),
+  rsPeerShare: z.number().optional(), highFull: z.number().optional(), highZero: z.number().optional(), accVolX: z.number().optional(), accDays: z.number().optional(),
+  earnFull: z.number().optional(), extOk: z.number().optional(), extZero: z.number().optional(), strong: z.number().optional(), average: z.number().optional(),
+}).partial().optional();
+
+// Leadership score for one sector's stocks: daily 1Y candles (shared chart cache) +
+// Screener fundamentals, ranked within the list given.
+export const loadLeadership = createServerFn({ method: "POST" })
+  .inputValidator((input: { symbols: string[]; exchange?: string; source?: string; params?: Partial<LeadershipParams> }) =>
+    z.object({
+      symbols: z.array(symbol).min(1).max(150), exchange: z.enum(EXCHANGES).default("NSE"), source: z.enum(DATA_SOURCES).default("yahoo"),
+      params: paramsSchema,
+    }).parse(input))
+  .handler(async ({ data }): Promise<{ scores: Leadership[]; index: string }> => {
+    const indexSymbol = data.exchange === "BSE" ? "BSE-500.BO" : "^CRSLDX"; // RS vs the broad market
+    const index = await getChart(indexSymbol, data.exchange, "1d", "1Y", false, data.source);
+    const info = new Map(getStocks().map(s => [s.symbol, s.info]));
+    const todo = data.symbols.filter(isKnownStock);
+    const inputs: Parameters<typeof scoreLeadership>[0] = [];
+    let next = 0;
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      while (next < todo.length) {
+        const sym = todo[next++]!;
+        try {
+          const c = await getChart(sym, data.exchange, "1d", "1Y", false, data.source);
+          inputs.push({ symbol: sym, bars: c.bars, price: c.quote.price, high52: c.quote.high52, info: info.get(sym) });
+        } catch { /* no data: left out of the ranking */ }
+      }
+    }));
+    return { scores: scoreLeadership(inputs, index.bars.map(b => b.c), data.params as Partial<LeadershipParams> | undefined), index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500" };
+  });
+
+/** One stock on the Leadership board: shared facts plus both scorings. */
+export type BoardScore = Pick<Leadership, "score" | "tier" | "parts" | "max"> & { rank: number; place: number };
+export type BoardRow = {
+  symbol: string; name: string; sector: string; sectorSize: number;
+  sector_: BoardScore; // scored within its sector (same as Sector charts)
+  market: BoardScore; // scored against every stock
+  good: string[]; bad: string[]; rsVsIndex: number;
+  chg1y: number | null; off52: number | null; mcap: number | null;
+};
+
+// Every stock, scored both ways. The page warms the daily 1Y cache first (loadSectorStats
+// with period 1Y uses the same cache entries), so this is quick.
+export const loadLeadershipBoard = createServerFn({ method: "POST" })
+  .inputValidator((input: { exchange?: string; source?: string; params?: Partial<LeadershipParams> }) =>
+    z.object({ exchange: z.enum(EXCHANGES).default("NSE"), source: z.enum(DATA_SOURCES).default("yahoo"), params: paramsSchema }).parse(input))
+  .handler(async ({ data }): Promise<{ rows: BoardRow[]; index: string; missing: number }> => {
+    const params = data.params as Partial<LeadershipParams> | undefined;
+    const index = await getChart(data.exchange === "BSE" ? "BSE-500.BO" : "^CRSLDX", data.exchange, "1d", "1Y", false, data.source);
+    const idxCloses = index.bars.map(b => b.c);
+    const stocks = getStocks();
+    const got = new Map<string, { input: LeadershipInput; chart: StockChart }>();
+    let next = 0;
+    await Promise.all(Array.from({ length: 16 }, async () => {
+      while (next < stocks.length) {
+        const st = stocks[next++]!;
+        try {
+          const c = await getChart(st.symbol, data.exchange, "1d", "1Y", false, data.source);
+          got.set(st.symbol, { chart: c, input: { symbol: st.symbol, bars: c.bars, price: c.quote.price, high52: c.quote.high52, info: st.info } });
+        } catch { /* no data: left out */ }
+      }
+    }));
+    // stocks with too little history to score (under 2 daily candles) are left out
+    const listed = stocks.filter(s => (got.get(s.symbol)?.input.bars.length ?? 0) >= 2);
+    const bySector = new Map<string, typeof listed>();
+    for (const s of listed) (bySector.get(s.sector) ?? bySector.set(s.sector, []).get(s.sector)!).push(s);
+    // (a) within each sector
+    const sec = new Map<string, Leadership>();
+    for (const list of bySector.values()) for (const l of scoreLeadership(list.map(s => got.get(s.symbol)!.input), idxCloses, params)) sec.set(l.symbol, l);
+    // (b) against every stock
+    const mkt = new Map(scoreLeadership(listed.map(s => got.get(s.symbol)!.input), idxCloses, params).map(l => [l.symbol, l]));
+    // overall rank and place within the sector, for each scoring
+    const order = (m: Map<string, Leadership>) => {
+      const rank = new Map([...m.values()].sort((a, b) => b.score - a.score || b.rsVsIndex - a.rsVsIndex).map((l, i) => [l.symbol, i + 1]));
+      const place = new Map<string, number>();
+      for (const list of bySector.values()) list.map(s => m.get(s.symbol)!).sort((a, b) => b.score - a.score || b.rsVsIndex - a.rsVsIndex).forEach((l, i) => place.set(l.symbol, i + 1));
+      return { rank, place };
+    };
+    const oa = order(sec), ob = order(mkt);
+    const pick = (l: Leadership, o: ReturnType<typeof order>): BoardScore => ({ score: l.score, tier: l.tier, parts: l.parts, max: l.max, rank: o.rank.get(l.symbol)!, place: o.place.get(l.symbol)! });
+    const rows: BoardRow[] = listed.map(s => {
+      const a = sec.get(s.symbol)!, b = mkt.get(s.symbol)!, c = got.get(s.symbol)!.chart;
+      return {
+        symbol: s.symbol, name: s.name, sector: s.sector, sectorSize: bySector.get(s.sector)!.length,
+        sector_: pick(a, oa), market: pick(b, ob), good: a.good, bad: a.bad, rsVsIndex: a.rsVsIndex,
+        chg1y: c.periodChangePct, off52: downFromHigh(c.quote.price, c.quote.high52), mcap: s.info?.marketCapCr ?? null,
+      };
+    });
+    return { rows, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", missing: stocks.length - listed.length };
   });

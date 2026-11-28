@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { ArrowDownRight, ArrowUpRight, Boxes, Table2, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Boxes, Star, Table2, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { DataSourcePicker, useDataSource } from "@/components/DataSource";
@@ -12,7 +12,9 @@ import { SectorPicker } from "@/components/sector-charts/SectorPicker";
 import { StockSearch } from "@/components/sector-charts/StockSearch";
 import { useLocalState } from "@/hooks/use-local-state";
 import { marketPhase, money } from "@/lib/display";
-import { listSectors, loadLiveQuote, loadStockChart } from "@/lib/sector-charts/sector.functions";
+import { listSectors, loadLeadership, loadLiveQuote, loadStockChart } from "@/lib/sector-charts/sector.functions";
+import { DEFAULT_LEADERSHIP_PARAMS, normalizeLeadershipParams, type Leadership, type LeadershipParams } from "@/lib/sector-charts/leadership";
+import { LeadershipPanel, RankBadge, ScoreStrip } from "@/components/sector-charts/Leadership";
 import {
   BENCHMARKS, BENCH_KEYS, EXCHANGES, LAYOUTS, PERIODS, PERIOD_LABEL, SORTS, SORT_LABEL, TIMEFRAMES, TIMEFRAME_LABEL,
   downFromHigh, fitPeriod, isIntraday, periodsFor, relativeStrength,
@@ -90,9 +92,9 @@ function SectorCharts() {
   const sectorsAll = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/sector-charts" });
-  const runChart = useServerFn(loadStockChart), runQuote = useServerFn(loadLiveQuote);
+  const runChart = useServerFn(loadStockChart), runQuote = useServerFn(loadLiveQuote), runLead = useServerFn(loadLeadership);
 
-  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility });
+  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false });
   const cols: GridCols = GRID_COLS.includes(prefs.cols) ? prefs.cols : "1"; // older saved prefs may have no cols or "auto"
   // Default: EMA 10 off, EMA 21 and 50 on. (Saved as "emaLines": an earlier version saved all-on as "emas".)
   const emas: EmaVisibility = useMemo(() => ({ e10: prefs.emaLines?.e10 ?? false, e21: prefs.emaLines?.e21 ?? true, e50: prefs.emaLines?.e50 ?? true }), [prefs.emaLines]);
@@ -107,7 +109,7 @@ function SectorCharts() {
   const dailyDefault: Period = layout === "grid" ? GRID_PERIOD[cols] : "1Y";
   const period: Period = fitPeriod(tf, s.period ?? (isIntraday(tf) ? "1S" : dailyDefault));
   const ex: Exchange = s.ex ?? "NSE";
-  const sort: Sort = s.sort ?? "nearHigh";
+  const sort: Sort = s.sort ?? "leader";
   const index = Math.max(0, sectors.findIndex(g => g.sector === s.sector));
   const group: SectorGroup | undefined = sectors[index];
   const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
@@ -160,6 +162,23 @@ function SectorCharts() {
     return () => clearInterval(t);
   }, [prefs.auto, tf]);
 
+  // ---- leadership score: daily data for the whole sector, scored on the server with the user's settings
+  const [savedParams, setSavedParams] = useLocalState("leadership-params", DEFAULT_LEADERSHIP_PARAMS as LeadershipParams);
+  const leadParams = useMemo(() => normalizeLeadershipParams(savedParams), [savedParams]);
+  const leadKey = `${source}|${ex}|${symbols.join(",")}|${JSON.stringify(leadParams)}`;
+  const [lead, setLead] = useState<{ key: string; state: "loading" | "ready" | "error"; scores: Leadership[]; index: string; error?: string }>({ key: "", state: "loading", scores: [], index: "Nifty 500" });
+  useEffect(() => {
+    if (!symbols.length) return;
+    let on = true;
+    setLead(l => ({ key: leadKey, state: "loading", scores: l.key === leadKey ? l.scores : [], index: l.index }));
+    runLead({ data: { symbols, exchange: ex, source, params: leadParams } })
+      .then(r => on && setLead({ key: leadKey, state: "ready", scores: r.scores, index: r.index }))
+      .catch(e => on && setLead({ key: leadKey, state: "error", scores: [], index: "Nifty 500", error: e instanceof Error ? e.message : "Could not score the sector" }));
+    return () => { on = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leadKey]);
+  const leadBySymbol = useMemo(() => new Map((lead.key === leadKey ? lead.scores : []).map(x => [x.symbol, x])), [lead, leadKey]);
+
   // ---- derived rows
   const benchEntry = entries[keyOf(bench.symbol)];
   const benchPct = benchEntry?.data?.periodChangePct ?? null;
@@ -167,9 +186,10 @@ function SectorCharts() {
     const base = (group?.stocks ?? []).map(st => {
       const e = entries[keyOf(st.symbol)];
       const chg = e?.data?.periodChangePct ?? null;
-      return { ...st, entry: e, chg, rs: relativeStrength(chg, benchPct), off52: downFromHigh(e?.data?.quote.price, e?.data?.quote.high52) };
+      return { ...st, entry: e, chg, rs: relativeStrength(chg, benchPct), off52: downFromHigh(e?.data?.quote.price, e?.data?.quote.high52), lead: leadBySymbol.get(st.symbol) };
     });
     const nullLast = (a: number | null, b: number | null, dir: 1 | -1) => (a == null ? (b == null ? 0 : 1) : b == null ? -1 : (b - a) * dir);
+    if (sort === "leader") base.sort((a, b) => nullLast(a.lead?.score ?? null, b.lead?.score ?? null, 1));
     if (sort === "rs") base.sort((a, b) => nullLast(a.rs, b.rs, 1));
     if (sort === "rsWeak") base.sort((a, b) => nullLast(a.rs, b.rs, -1));
     if (sort === "gain") base.sort((a, b) => nullLast(a.chg, b.chg, 1));
@@ -177,7 +197,7 @@ function SectorCharts() {
     if (sort === "nearHigh") base.sort((a, b) => nullLast(a.off52, b.off52, 1));
     if (sort === "offHigh") base.sort((a, b) => nullLast(a.off52, b.off52, -1));
     return base;
-  }, [group, entries, keyOf, benchPct, sort]);
+  }, [group, entries, keyOf, benchPct, sort, leadBySymbol]);
   const loaded = rows.filter(r => r.entry?.state === "ready");
   const failed = rows.filter(r => r.entry?.state === "error").length;
   const avg = loaded.length ? loaded.reduce((a, r) => a + (r.chg ?? 0), 0) / loaded.length : null;
@@ -246,6 +266,7 @@ function SectorCharts() {
         <nav>
           <Button size="sm" variant="active" aria-current="page"><LayoutList size={14} />Sector charts</Button>
           <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
+          <Button asChild size="sm" variant="ghost"><Link to="/leadership-board"><Star size={14} />Leadership board</Link></Button>
         </nav>
         <div className="market-pill">
           {benchEntry?.data && <span className="hidden items-center gap-1 lg:flex">{bench.name} <b className={tone(benchPct)}>{pct(benchPct)}</b><small>{PERIOD_LABEL[period].toLowerCase()}</small></span>}
@@ -308,6 +329,10 @@ function SectorCharts() {
           </div>
         </section>
 
+        {group && <LeadershipPanel scores={lead.key === leadKey ? lead.scores : []} state={lead.key === leadKey ? lead.state : "loading"} error={lead.error} indexName={lead.index}
+          open={prefs.rankingTable ?? false} onToggle={() => setPrefs({ ...prefs, rankingTable: !(prefs.rankingTable ?? false) })} onPick={openFocus}
+          params={leadParams} onParams={setSavedParams} />}
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setPrefs({ ...prefs, emaLines: { ...emas, [k]: on } })} />
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
@@ -356,7 +381,7 @@ function Stat({ label, value, className }: { label: string; value: string; class
   );
 }
 
-type Row = { symbol: string; name: string; info?: StockInfo | undefined; entry: Entry | undefined; chg: number | null; rs: number | null; off52: number | null };
+type Row = { symbol: string; name: string; info?: StockInfo | undefined; entry: Entry | undefined; chg: number | null; rs: number | null; off52: number | null; lead?: Leadership | undefined };
 type ViewProps = { row: Row; tf: Timeframe; period: Period; ex: Exchange };
 
 function Placeholder({ entry, height, onRetry }: { entry: Entry | undefined; height: number; onRetry: () => void }) {
@@ -411,11 +436,14 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
   return (
     <article className={cn("flex min-w-0 flex-col gap-2 rounded-md border bg-card p-3", d ? "border-border" : "border-dashed border-border")}>
       <div className="flex items-start justify-between gap-2">
-        <button type="button" onClick={onOpen} className="min-w-0 text-left hover:text-primary" title="Open in Focus view">
-          <b className="block font-mono text-[13px]">{row.symbol}</b>
-          <span className="block truncate text-[11px] text-muted-foreground">{row.name}</span>
-          <InfoLine info={row.info} />
-        </button>
+        <div className="flex min-w-0 items-start gap-2">
+          <RankBadge lead={row.lead} className="mt-0.5" />
+          <button type="button" onClick={onOpen} className="min-w-0 text-left hover:text-primary" title="Open in Focus view">
+            <b className="block font-mono text-[13px]">{row.symbol}</b>
+            <span className="block truncate text-[11px] text-muted-foreground">{row.name}</span>
+            <InfoLine info={row.info} />
+          </button>
+        </div>
         {d && (
           <div className="flex shrink-0 flex-col items-end gap-0.5">
             <b className="font-mono text-[13px]">{money(d.quote.price)}</b>
@@ -423,6 +451,7 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
           </div>
         )}
       </div>
+      <ScoreStrip lead={row.lead} />
       {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={chartH} onRetry={onRetry} />}
       <div className="flex justify-between gap-2 font-mono text-[10px] text-muted-foreground">
@@ -437,11 +466,13 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
   return (
     <article className="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <RankBadge lead={row.lead} />
         <button type="button" onClick={onOpen} className="font-mono text-[15px] font-semibold hover:text-primary">{row.symbol}</button>
         <span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span>
         <InfoLine info={row.info} />
         {d && <span className="ml-auto flex items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><span className={cn("font-mono text-xs", tone(row.chg))}>{pct(row.chg)}</span><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
       </div>
+      <ScoreStrip lead={row.lead} />
       {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={500} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={500} onRetry={onRetry} />}
     </article>
@@ -501,6 +532,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
             {kv("PAT growth (qtr, YoY)", pct(row.info.profitQtrVarPct, 1))}
             {kv("Upcoming result", row.info.upcomingResult || "Not announced")}
           </>}
+          {row.lead && kv("Leadership", `#${row.lead.rank} · ${row.lead.score}/100`)}
           {kv("52-week high", m(q?.high52))}{kv("52-week low", m(q?.low52))}
           {kv("Volume", q?.volume != null ? compactVol(q.volume) : "–")}
           {kv(`RS vs ${benchName}`, pct(row.rs))}
