@@ -150,14 +150,44 @@ async function fetchTickerChart(symbol: string, ticker: string, timeframe: Timef
   const result = json.chart?.result?.[0];
   if (!result) throw new Error(json.chart?.error?.description || `No data for ${ticker}`);
   const meta: YahooMeta = result.meta ?? {}, q: YahooQuote = result.indicators?.quote?.[0] ?? {};
+  const ts = result.timestamp ?? [];
+  // Yahoo often leaves the latest daily candle's close empty until it is finalised
+  // (open/high/low/volume are there). Fill it with Yahoo's last price when that price
+  // is from the same day, so daily charts do not stop a day early. (Intraday candles
+  // are complete; the empty one there is an extra closing tick, so it is skipped.)
+  const livePrice = num(meta.regularMarketPrice), liveTime = num(meta.regularMarketTime);
+  const raw = ts.flatMap((t, i) => {
+    const o = q.open?.[i], h = q.high?.[i], l = q.low?.[i];
+    const c = q.close?.[i] ?? (!isIntraday(timeframe) && i === ts.length - 1 && livePrice != null && liveTime != null && istDay(liveTime) === istDay(t) ? livePrice : null);
+    return o == null || h == null || l == null || c == null ? [] : [{ t, o, h: Math.max(h, c), l: Math.min(l, c), c, v: q.volume?.[i] ?? 0 }];
+  });
+  return buildChart(symbol, ticker, exchange, timeframe, period, raw, {
+    price: num(meta.regularMarketPrice), previousClose: num(meta.previousClose), chartPreviousClose: num(meta.chartPreviousClose),
+    dayHigh: num(meta.regularMarketDayHigh), dayLow: num(meta.regularMarketDayLow), high52: num(meta.fiftyTwoWeekHigh), low52: num(meta.fiftyTwoWeekLow),
+    volume: num(meta.regularMarketVolume), asOf: num(meta.regularMarketTime), source: "Yahoo",
+  });
+}
+
+// ---------------------------------------------------------------- chart building (any source)
+
+/** One OHLCV candle as a data source returns it; t is unix seconds. */
+export type RawBar = { t: number; o: number; h: number; l: number; c: number; v: number };
+/** What a source knows beyond the candles (null where it does not say). */
+export type ChartMeta = {
+  price: number | null; previousClose: number | null; chartPreviousClose: number | null;
+  dayHigh: number | null; dayLow: number | null; high52: number | null; low52: number | null;
+  volume: number | null; asOf: number | null; source: Quote["source"];
+};
+
+/** Candles → chart: session filter, EMAs on the whole download, cut to the period, quote and % changes. */
+export function buildChart(symbol: string, ticker: string, exchange: Exchange, timeframe: Timeframe, period: Period, candles: RawBar[], meta: ChartMeta): StockChart {
   const intraday = isIntraday(timeframe);
   const seen = new Set<number>();
-  const raw = (result.timestamp ?? []).flatMap((t, i) => {
-    const o = q.open?.[i], h = q.high?.[i], l = q.low?.[i], c = q.close?.[i];
-    if (o == null || h == null || l == null || c == null || seen.has(t)) return [];
-    if (intraday) { const m = minutesIst(t); if (m < SESSION_OPEN || m >= SESSION_CLOSE) return []; }
-    seen.add(t);
-    return [{ t, o: round2(o), h: round2(h), l: round2(l), c: round2(c), v: q.volume?.[i] ?? 0 }];
+  const raw = candles.flatMap(b => {
+    if (seen.has(b.t)) return [];
+    if (intraday) { const m = minutesIst(b.t); if (m < SESSION_OPEN || m >= SESSION_CLOSE) return []; }
+    seen.add(b.t);
+    return [{ t: b.t, o: round2(b.o), h: round2(b.h), l: round2(b.l), c: round2(b.c), v: b.v }];
   });
   if (!raw.length) throw new Error(`No ${timeframe} bars for ${ticker}`);
 
@@ -167,30 +197,35 @@ async function fetchTickerChart(symbol: string, ticker: string, timeframe: Timef
   const start = windowStart(raw, timeframe, period);
   const bars: Bar[] = raw.map((b, i) => ({ ...b, e10: e10[i] ?? null, e21: e21[i] ?? null, e50: e50[i] ?? null })).slice(start);
 
-  const price = num(meta.regularMarketPrice) ?? bars.at(-1)!.c;
+  const price = meta.price ?? bars.at(-1)!.c;
   // Close just before the window is the base of the period % change. Yesterday's
   // close comes from the last bar of the previous session (intraday) or the
   // previous daily bar.
   const before = start > 0 ? raw[start - 1]?.c ?? null : null;
-  // For "Today" use Yahoo's official previous close: the last intraday bar can
+  // For "Today" use the source's official previous close: the last intraday bar can
   // differ from it (for indices by a lot).
-  const baseClose = (period === "1S" ? num(meta.previousClose) : null) ?? before ?? num(meta.chartPreviousClose);
+  const baseClose = (period === "1S" ? meta.previousClose : null) ?? before ?? meta.chartPreviousClose;
   const today = bars.filter(b => istDay(b.t) === istDay(bars.at(-1)!.t));
   const firstToday = raw.findIndex(b => istDay(b.t) === istDay(bars.at(-1)!.t));
-  const prevClose = num(meta.previousClose) ?? (intraday ? (firstToday > 0 ? raw[firstToday - 1]?.c ?? null : null) : raw.at(-2)?.c ?? null);
+  // Daily: the close of the last bar before the day of the current price. (Yahoo can
+  // leave today's daily bar empty until it is final, so "the bar before the last" would
+  // be two days back.)
+  const priceDay = istDay(meta.asOf ?? raw.at(-1)!.t);
+  const dailyPrev = [...raw].reverse().find(b => istDay(b.t) < priceDay)?.c ?? null;
+  const prevClose = meta.previousClose ?? (intraday ? (firstToday > 0 ? raw[firstToday - 1]?.c ?? null : null) : dailyPrev);
   const quote: Quote = {
     price,
     prevClose,
     change: prevClose ? round2(price - prevClose) : null,
     changePct: prevClose ? round2(((price - prevClose) / prevClose) * 100) : null,
     open: intraday ? today[0]?.o ?? null : null,
-    dayHigh: num(meta.regularMarketDayHigh),
-    dayLow: num(meta.regularMarketDayLow),
-    high52: num(meta.fiftyTwoWeekHigh),
-    low52: num(meta.fiftyTwoWeekLow),
-    volume: num(meta.regularMarketVolume) ?? (intraday ? today.reduce((a, b) => a + b.v, 0) : bars.at(-1)!.v),
-    asOf: num(meta.regularMarketTime),
-    source: "Yahoo",
+    dayHigh: meta.dayHigh,
+    dayLow: meta.dayLow,
+    high52: meta.high52,
+    low52: meta.low52,
+    volume: meta.volume ?? (intraday ? today.reduce((a, b) => a + b.v, 0) : bars.at(-1)!.v),
+    asOf: meta.asOf,
+    source: meta.source,
   };
   return {
     symbol, ticker, exchange, timeframe, period, bars, baseClose,

@@ -1,9 +1,9 @@
 // The stock list (src/data/nse-stocks.csv: symbol,name,sector[,extra columns]),
-// shared by the base scanner and the sector charts screen. The "Sync from
+// shared by the Sector charts and Sector overview pages. The "Sync from
 // Screener" button rewrites the file and swaps the list in with setStocks(), so
 // the running server uses it at once.
 import stockCsv from "@/data/nse-stocks.csv?raw";
-import type { StockInfo, StockSource } from "@/lib/intraday/types";
+import type { StockInfo, StockSource } from "@/lib/stock-types";
 
 // Split one CSV line, honouring quoted fields such as "Gems, Jewellery And Watches".
 export function csvFields(line: string) {

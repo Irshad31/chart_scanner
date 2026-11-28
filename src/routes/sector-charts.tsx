@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { ArrowDownRight, ArrowUpRight, Boxes, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Boxes, Table2, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
+import { DataSourcePicker, useDataSource } from "@/components/DataSource";
 import { Button } from "@/components/ui/button";
-import { CandleChart, ChartKey, compactVol } from "@/components/sector-charts/CandleChart";
+import { CandleChart, ChartKey, EmaVisibilityContext, compactVol, type EmaVisibility } from "@/components/sector-charts/CandleChart";
 import { SectorPicker } from "@/components/sector-charts/SectorPicker";
 import { StockSearch } from "@/components/sector-charts/StockSearch";
 import { useLocalState } from "@/hooks/use-local-state";
@@ -18,7 +19,7 @@ import {
   type BenchKey, type Exchange, type Layout, type Period, type Quote, type Sort, type StockChart, type Timeframe,
 } from "@/lib/sector-charts/types";
 import type { SectorGroup } from "@/lib/stock-list";
-import type { StockInfo } from "@/lib/intraday/types";
+import type { StockInfo } from "@/lib/stock-types";
 import { cn } from "@/lib/utils";
 
 const search = z.object({
@@ -35,7 +36,7 @@ const search = z.object({
 export const Route = createFileRoute("/sector-charts")({
   validateSearch: search,
   loader: () => listSectors(),
-  head: () => ({ meta: [{ title: "Sector charts · NSE Intraday Base Scanner" }, { name: "description", content: "Every stock in an NSE sector on one page, with 10/21/50 EMAs and volume." }] }),
+  head: () => ({ meta: [{ title: "Sector charts · NSE Sector Charts" }, { name: "description", content: "Every stock in an NSE sector on one page, with 10/21/50 EMAs and volume." }] }),
   component: SectorCharts,
 });
 
@@ -91,8 +92,10 @@ function SectorCharts() {
   const navigate = useNavigate({ from: "/sector-charts" });
   const runChart = useServerFn(loadStockChart), runQuote = useServerFn(loadLiveQuote);
 
-  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols });
+  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility });
   const cols: GridCols = GRID_COLS.includes(prefs.cols) ? prefs.cols : "1"; // older saved prefs may have no cols or "auto"
+  // Default: EMA 10 off, EMA 21 and 50 on. (Saved as "emaLines": an earlier version saved all-on as "emas".)
+  const emas: EmaVisibility = useMemo(() => ({ e10: prefs.emaLines?.e10 ?? false, e21: prefs.emaLines?.e21 ?? true, e50: prefs.emaLines?.e50 ?? true }), [prefs.emaLines]);
   const sectors = useMemo(() => {
     const list = sectorsAll.filter(g => !prefs.hideSmall || g.stocks.length >= 3);
     return prefs.order === "size" ? [...list].sort((a, b) => b.stocks.length - a.stocks.length || a.sector.localeCompare(b.sector)) : list;
@@ -116,7 +119,8 @@ function SectorCharts() {
   // ---- data: one entry per symbol|exchange|timeframe|period, filled one by one
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const entriesRef = useRef(entries); entriesRef.current = entries;
-  const keyOf = useCallback((sym: string) => `${sym}|${ex}|${tf}|${period}`, [ex, tf, period]);
+  const [source, setSource] = useDataSource(); // Yahoo or Zerodha
+  const keyOf = useCallback((sym: string) => `${source}|${sym}|${ex}|${tf}|${period}`, [source, ex, tf, period]);
   const gen = useRef(0);
   const bm: BenchKey = s.bm ?? "500";
   const bench = BENCHMARKS[ex][bm];
@@ -131,7 +135,7 @@ function SectorCharts() {
         const key = keyOf(sym);
         setEntries(m => (m[key]?.state === "ready" && refresh ? m : { ...m, [key]: { ...m[key], state: m[key]?.data ? "ready" : "loading" } }));
         try {
-          const data = await runChart({ data: { symbol: sym, exchange: ex, timeframe: tf, period, refresh } });
+          const data = await runChart({ data: { symbol: sym, exchange: ex, timeframe: tf, period, refresh, source } });
           setEntries(m => ({ ...m, [key]: { state: "ready", data } }));
         } catch (e) {
           const error = e instanceof Error ? e.message : "Could not load";
@@ -140,12 +144,12 @@ function SectorCharts() {
       }
     };
     void Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  }, [keyOf, runChart, ex, tf, period]);
+  }, [keyOf, runChart, ex, tf, period, source]);
 
   const symbols = useMemo(() => group?.stocks.map(x => x.symbol) ?? [], [group]);
   // Focus view loads the open stock first.
   const focusFirst = layout === "focus" && s.stock && symbols.includes(s.stock) ? [s.stock, ...symbols.filter(x => x !== s.stock)] : symbols;
-  const queueKey = `${bench.symbol}|${focusFirst.join(",")}|${ex}|${tf}|${period}`;
+  const queueKey = `${source}|${bench.symbol}|${focusFirst.join(",")}|${ex}|${tf}|${period}`;
   useEffect(() => { loadQueue([bench.symbol, ...focusFirst]); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queueKey]);
   const refreshAll = () => loadQueue([bench.symbol, ...symbols], true);
@@ -181,6 +185,7 @@ function SectorCharts() {
   const dayVals = loaded.map(r => r.entry?.data?.quote.changePct).filter((v): v is number => v != null);
   const dayAvg = dayVals.length ? dayVals.reduce((a, v) => a + v, 0) / dayVals.length : null;
   const up = loaded.filter(r => (r.chg ?? 0) > 0).length, down = loaded.filter(r => (r.chg ?? 0) < 0).length;
+  const dayUp = dayVals.filter(v => v > 0).length, dayDown = dayVals.filter(v => v < 0).length;
   const byRs = [...loaded].filter(r => r.rs != null).sort((a, b) => b.rs! - a.rs!);
   const sectorAvg = useCallback((sector: string) => {
     const g = sectorsAll.find(x => x.sector === sector);
@@ -198,6 +203,7 @@ function SectorCharts() {
     else set({ stock: rows[i]?.symbol });
   };
   const openFocus = (sym: string) => set({ layout: "focus", stock: sym });
+  const runQuoteSrc = useCallback((a: { data: { symbol: string; exchange: Exchange } }) => runQuote({ data: { ...a.data, source } }), [runQuote, source]);
   // Search result: jump to the stock's sector and show it in Focus view. If that
   // sector is hidden by "Skip sectors with 1–2 stocks", show small sectors again.
   const pickStock = (symbol: string, sector: string) => {
@@ -232,13 +238,14 @@ function SectorCharts() {
   const busy = rows.some(r => r.entry?.state === "loading");
 
   return (
+    <EmaVisibilityContext.Provider value={emas}>
     <div className="min-h-screen">
       <header className="app-header">
         <div className="brand-mark"><Boxes size={17} /></div>
-        <div><b>NSE Intraday Base Scanner</b><span>Sector charts</span></div>
+        <div><b>NSE Sector Charts</b><span>Sector charts</span></div>
         <nav>
-          <Button asChild size="sm" variant="ghost"><Link to="/">Scanner</Link></Button>
           <Button size="sm" variant="active" aria-current="page"><LayoutList size={14} />Sector charts</Button>
+          <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
         </nav>
         <div className="market-pill">
           {benchEntry?.data && <span className="hidden items-center gap-1 lg:flex">{bench.name} <b className={tone(benchPct)}>{pct(benchPct)}</b><small>{PERIOD_LABEL[period].toLowerCase()}</small></span>}
@@ -262,6 +269,7 @@ function SectorCharts() {
             <div className="w-full sm:ml-auto sm:w-auto"><StockSearch sectors={sectorsAll} onPick={pickStock} /></div>
           </div>
           <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-border px-3 py-3">
+            <DataSourcePicker value={source} onChange={setSource} />
             <Field label="Exchange"><Segmented value={ex} options={EXCHANGES} label="Exchange" onChange={v => set({ ex: v })} /></Field>
             <Field label="Timeframe"><Segmented value={tf} options={TIMEFRAMES} label="Timeframe" render={v => TIMEFRAME_LABEL[v]} onChange={v => set({ tf: v, period: !isIntraday(v) && isIntraday(tf) ? dailyDefault : fitPeriod(v, period) })} /></Field>
             <Field label="Period"><Segmented value={period} options={periodsFor(tf)} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => set({ period: v })} /></Field>
@@ -281,9 +289,10 @@ function SectorCharts() {
 
         {/* Summary */}
         <section aria-label="Sector summary" className="flex flex-wrap items-center gap-x-7 gap-y-3 rounded-md border border-border bg-card px-4 py-3">
-          <Stat label={`Avg change · ${PERIOD_LABEL[period]}`} value={pct(avg)} className={tone(avg)} />
           <Stat label="Avg day change" value={pct(dayAvg)} className={tone(dayAvg)} />
-          <Stat label="Up / down" value={`${up} / ${down}`} />
+          <Stat label="Up / down today" value={`${dayUp} / ${dayDown}`} />
+          <Stat label={`Avg change · ${PERIOD_LABEL[period]}`} value={pct(avg)} className={tone(avg)} />
+          <Stat label={`Up / down · ${PERIOD_LABEL[period]}`} value={`${up} / ${down}`} />
           <Stat label={`vs ${bench.name}`} value={avg != null && benchPct != null ? pct(relativeStrength(avg, benchPct)) : "–"} className={tone(avg != null ? relativeStrength(avg, benchPct) : null)} />
           <Stat label="Strongest RS" value={byRs[0] ? `${byRs[0].symbol} ${pct(byRs[0].rs)}` : "–"} className={tone(byRs[0]?.rs)} />
           <Stat label="Weakest RS" value={byRs.length > 1 ? `${byRs.at(-1)!.symbol} ${pct(byRs.at(-1)!.rs)}` : "–"} className={tone(byRs.at(-1)?.rs)} />
@@ -300,7 +309,7 @@ function SectorCharts() {
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ChartKey intraday={isIntraday(tf)} />
+          <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setPrefs({ ...prefs, emaLines: { ...emas, [k]: on } })} />
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
             <span>RS = % change vs {bench.name} over the same period</span>
             <label className="flex items-center gap-1"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
@@ -319,7 +328,7 @@ function SectorCharts() {
             {rows.map(r => <StockCard key={r.symbol} row={r} tf={tf} period={period} ex={ex} chartH={GRID_CHART_H[cols]} onOpen={() => openFocus(r.symbol)} onRetry={() => loadQueue([r.symbol], true)} />)}
           </div>
         ) : layout === "focus" && focus ? (
-          <FocusView row={focus} rows={rows} pos={focusIdx} tf={tf} period={period} ex={ex} benchName={bench.name} runQuote={runQuote}
+          <FocusView row={focus} rows={rows} pos={focusIdx} tf={tf} period={period} ex={ex} benchName={bench.name} runQuote={runQuoteSrc}
             onStep={stepStock} onPick={sym => set({ stock: sym })} lastSector={index === sectors.length - 1} />
         ) : (
           <div className="flex min-w-0 flex-col gap-3">
@@ -332,8 +341,9 @@ function SectorCharts() {
           <Button variant="primary" onClick={() => { goSector(index + 1); window.scrollTo({ top: 0 }); }}>Next: {sectors[(index + 1) % sectors.length]?.sector}<ChevronRight size={16} /></Button>
         </div>
       </main>
-      <footer>Bars: Yahoo Finance ({ex === "NSE" ? ".NS" : ".BO"} tickers). Live quote in Focus view: {ex === "NSE" ? "nseindia.com" : "bseindia.com"}, falling back to Yahoo. Free data can be delayed. Not financial advice.</footer>
+      <footer>Bars: {source === "zerodha" ? "Zerodha (Kite Connect)" : `Yahoo Finance (${ex === "NSE" ? ".NS" : ".BO"} tickers)`}. Live quote in Focus view: {ex === "NSE" ? "nseindia.com" : "bseindia.com"}, falling back to the chart's data. Data can be delayed. Not financial advice.</footer>
     </div>
+    </EmaVisibilityContext.Provider>
   );
 }
 
@@ -359,10 +369,12 @@ function Placeholder({ entry, height, onRetry }: { entry: Entry | undefined; hei
   );
 }
 
-/** Exchange the bars came from; flagged when Yahoo had no data under the plain ticker (e.g. NSE → BSE, or an SME "-SM.NS" listing). */
+/** Exchange the bars came from; flagged when the source had no data under the plain ticker (e.g. NSE → BSE, or an SME listing). */
 function ExLabel({ d, ex }: { d: StockChart | undefined; ex: Exchange }) {
-  if (!d || d.ticker === `${d.symbol}.${ex === "BSE" ? "BO" : "NS"}` || d.symbol.startsWith("^")) return <>{ex}</>;
-  return <span className="text-watch" title={`No data for ${d.symbol}.${ex === "BSE" ? "BO" : "NS"} on Yahoo Finance, showing ${d.ticker}`}>{d.ticker}</span>;
+  const zerodha = d?.quote.source === "Zerodha";
+  const plain = d ? (zerodha ? `${ex}:${d.symbol}` : `${d.symbol}.${ex === "BSE" ? "BO" : "NS"}`) : "";
+  if (!d || d.ticker === plain || d.symbol.startsWith("^")) return <>{ex}</>;
+  return <span className="text-watch" title={`No data for ${plain} on ${zerodha ? "Zerodha" : "Yahoo Finance"}, showing ${d.ticker}`}>{d.ticker}</span>;
 }
 
 /** ₹ crore, shortened past 1 lakh crore: "₹734 Cr", "₹18.6L Cr". */
@@ -411,7 +423,7 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
           </div>
         )}
       </div>
-      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={chartH} onRetry={onRetry} />}
       <div className="flex justify-between gap-2 font-mono text-[10px] text-muted-foreground">
         {d ? <><span>H {money(Math.max(...d.bars.map(b => b.h)))} · L {money(Math.min(...d.bars.map(b => b.l)))}</span><span>Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"} · <ExLabel d={d} ex={ex} /></span></> : <span>{ex}</span>}
@@ -493,7 +505,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
           {kv("Volume", q?.volume != null ? compactVol(q.volume) : "–")}
           {kv(`RS vs ${benchName}`, pct(row.rs))}
           <p className="mt-2 text-[11px] text-muted-foreground">
-            Source: {q?.source === "Yahoo" ? "Yahoo Finance" : q?.source === "NSE" ? "NSE (nseindia.com)" : q?.source === "BSE" ? "BSE (bseindia.com)" : "–"}
+            Source: {q?.source === "Yahoo" ? "Yahoo Finance" : q?.source === "Zerodha" ? "Zerodha (Kite Connect)" : q?.source === "NSE" ? "NSE (nseindia.com)" : q?.source === "BSE" ? "BSE (bseindia.com)" : "–"}
             {live.key === key && live.note ? <><br />{live.note}</> : null}
           </p>
           <p className="mt-auto pt-3 text-[11px] text-muted-foreground">← → stock · [ ] sector · Esc grid</p>

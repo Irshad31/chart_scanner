@@ -5,7 +5,7 @@
 //
 // Writes files, so it works where the app runs as a local Node server
 // (npm run dev / a Node build), not on a serverless host.
-import type { StockSource } from "@/lib/intraday/types";
+import type { StockSource } from "@/lib/stock-types";
 import { setStocks } from "@/lib/stock-list";
 import { parseCompany, parseScreen, type Company, type Row } from "./parse";
 

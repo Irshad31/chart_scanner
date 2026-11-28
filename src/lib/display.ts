@@ -1,27 +1,13 @@
-// Formatting and session-phase helpers shared by the UI.
-import type { Outcome } from "@/lib/intraday/types";
+// Formatting and market-status helpers shared by the UI.
 
 export const money = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-export const rupees0 = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
-export const signed = (n: number, suffix = "%") => `${n > 0 ? "+" : ""}${n.toFixed(2)}${suffix}`;
 
-export const outcomeLabel: Record<Outcome, string> = { OPEN: "Open", TARGET: "Target hit", STOP: "Stopped", CLOSED: "Squared off" };
-
-// NSE session phase from the current time in IST (exchange holidays are not modelled).
+// NSE session status from the current time in IST (exchange holidays are not modelled).
 export function marketPhase(now = new Date()) {
   const ist = new Date(now.getTime() + 5.5 * 3600 * 1000), dow = ist.getUTCDay(), m = ist.getUTCHours() * 60 + ist.getUTCMinutes();
   const at = (h: number, min: number) => h * 60 + min;
-  if (dow === 0 || dow === 6) return { label: "Market closed (weekend)", tone: "neutral", open: false };
-  if (m < at(8, 45)) return { label: "Market closed", tone: "neutral", open: false };
-  if (m < at(9, 15)) return { label: "Pre-market", tone: "watch", open: false };
-  if (m < at(9, 20)) return { label: "First 5 min: choppy, wait", tone: "failed", open: true };
-  if (m < at(9, 30)) return { label: "Early session: bases still forming", tone: "watch", open: true };
-  if (m < at(11, 30)) return { label: "Prime window 9:30–11:30", tone: "positive", open: true };
-  if (m < at(12, 0)) return { label: "Late morning", tone: "neutral", open: true };
-  if (m < at(13, 30)) return { label: "Midday: often sideways", tone: "watch", open: true };
-  if (m < at(15, 0)) return { label: "Afternoon session", tone: "neutral", open: true };
-  if (m < at(15, 15)) return { label: "No new entries after 3:00", tone: "failed", open: true };
-  if (m < at(15, 30)) return { label: "MIS square-off (3:15–3:20)", tone: "failed", open: true };
-  return { label: "Market closed", tone: "neutral", open: false };
+  if (dow === 0 || dow === 6) return { label: "Market closed (weekend)", open: false };
+  if (m >= at(9, 0) && m < at(9, 15)) return { label: "Pre-market", open: false };
+  if (m >= at(9, 15) && m < at(15, 30)) return { label: "Market open", open: true };
+  return { label: "Market closed", open: false };
 }
-

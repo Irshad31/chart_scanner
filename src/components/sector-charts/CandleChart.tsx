@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { EMA_COLORS, PERIOD_SPAN, isIntraday, type Bar, type Period, type Timeframe } from "@/lib/sector-charts/types";
 
 const UP = "var(--signal-positive)", DOWN = "var(--signal-failed)", VWAP = "#2563eb";
@@ -7,6 +7,11 @@ const VOL_STYLE = { fillOpacity: "var(--chart-vol-opacity, 0.6)" } as const;
 const IST = 5.5 * 3600 * 1000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const EMAS = ["e10", "e21", "e50"] as const;
+export type EmaKey = (typeof EMAS)[number];
+export type EmaVisibility = Record<EmaKey, boolean>;
+/** Which EMAs every chart on the page draws (set from the chart key's checkboxes). */
+export const EmaVisibilityContext = createContext<EmaVisibility>({ e10: false, e21: true, e50: true });
+const EMA_LABEL: Record<EmaKey, string> = { e10: "EMA10", e21: "EMA21", e50: "EMA50" };
 
 const ist = (t: number) => new Date(t * 1000 + IST);
 const dayKey = (t: number) => ist(t).toISOString().slice(0, 10);
@@ -35,6 +40,13 @@ function timeTicks(bars: Bar[], tf: Timeframe, period: Period) {
   return out;
 }
 const price = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Round price-axis step (1, 2, 2.5 or 5 × 10ⁿ) giving about `count` levels over the range. */
+function niceStep(range: number, count: number) {
+  const raw = range / Math.max(1, count), mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+}
+/** Axis label: one decimal for steps of 1 or more (3,250.0), two below that. */
+const axisPrice = (n: number, step: number) => n.toLocaleString("en-IN", { minimumFractionDigits: step >= 1 ? 1 : 2, maximumFractionDigits: step >= 1 ? 1 : 2 });
 export const compactVol = (n: number) => new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
 // Width of the element, kept current with a ResizeObserver.
@@ -77,6 +89,8 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
   const plotW = Math.max(10, width - right), plotH = height - bottom;
   const volH = Math.round(plotH * 0.2), priceH = plotH - volH - 3;
   const intraday = isIntraday(timeframe);
+  const show = useContext(EmaVisibilityContext);
+  const shownEmas = useMemo(() => EMAS.filter(k => show[k]), [show]);
 
   const g = useMemo(() => {
     if (!bars.length || width === 0) return null;
@@ -84,7 +98,7 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
     let lo = Math.min(...vals), hi = Math.max(...vals);
     // Let EMAs and the base line widen the scale a little, not squash the candles.
     const span0 = hi - lo || hi * 0.01 || 1;
-    for (const b of bars) for (const k of EMAS) { const v = b[k]; if (v != null && v > lo - span0 * 0.35 && v < hi + span0 * 0.35) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+    for (const b of bars) for (const k of shownEmas) { const v = b[k]; if (v != null && v > lo - span0 * 0.35 && v < hi + span0 * 0.35) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
     if (baseLine != null && baseLine > lo - span0 * 0.35 && baseLine < hi + span0 * 0.35) { lo = Math.min(lo, baseLine); hi = Math.max(hi, baseLine); }
     const pad = (hi - lo || 1) * 0.05; lo -= pad; hi += pad;
     const y = (v: number) => ((hi - v) / (hi - lo)) * priceH;
@@ -124,7 +138,10 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
     }
     const seps: number[] = [];
     if (intraday && period !== "1S") bars.forEach((b, i) => { const p = bars[i - 1]; if (p && dayKey(b.t) !== dayKey(p.t)) seps.push((i + offset) * step); });
-    const ticks = [0, 1, 2, 3].map(k => lo + ((hi - lo) * (k + 0.5)) / 4);
+    // Price levels at round numbers, about one every 50px (TradingView-style).
+    const tickStep = niceStep(hi - lo, Math.floor(priceH / 50));
+    const ticks: number[] = [];
+    for (let t = Math.ceil(lo / tickStep) * tickStep; t <= hi; t += tickStep) if (y(t) > 6 && y(t) < priceH - 4) ticks.push(Math.round(t / tickStep) * tickStep);
     // Keep labels at least 56px apart and clear of the edges.
     const xTicks: Array<{ i: number; label: string }> = [];
     if (showTime) {
@@ -135,8 +152,8 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
         xTicks.push(t); last = px;
       }
     }
-    return { y, x, step, offset, wu, wd, bu, bd, vu, vd, emas, vwapD, seps, ticks, xTicks };
-  }, [bars, width, plotW, priceH, plotH, volH, baseLine, intraday, period, timeframe, showTime]);
+    return { y, x, step, offset, wu, wd, bu, bd, vu, vd, emas, vwapD, seps, ticks, tickStep, vmax, xTicks };
+  }, [bars, width, plotW, priceH, plotH, volH, baseLine, intraday, period, timeframe, showTime, shownEmas]);
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!g) return;
@@ -164,9 +181,14 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
           <path d={g.wd} stroke={DOWN} strokeWidth={1} />
           <path d={g.bu} fill={UP} />
           <path d={g.bd} fill={DOWN} />
-          {EMAS.map(k => <path key={k} d={g.emas[k]} fill="none" stroke={EMA_COLORS[k]} strokeWidth={thin} strokeLinejoin="round" />)}
+          {shownEmas.map(k => <path key={k} d={g.emas[k]} fill="none" stroke={EMA_COLORS[k]} strokeWidth={thin} strokeLinejoin="round" />)}
+          {axes && <>
+            {/* Volume scale: separator at the top of the volume bars, labelled with the largest volume in view. */}
+            <line x1={0} x2={plotW + right} y1={plotH - volH} y2={plotH - volH} stroke="var(--chart-grid)" strokeWidth={1} />
+            <text x={plotW + 6} y={plotH - volH + 11} fontSize={10} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">{compactVol(g.vmax)}</text>
+          </>}
           {axes && g.ticks.map(t => (
-            <text key={`t${t}`} x={plotW + 6} y={g.y(t) + 3} fontSize={10} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">{price(t)}</text>
+            <text key={`t${t}`} x={plotW + 6} y={g.y(t) + 3} fontSize={10} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">{axisPrice(t, g.tickStep)}</text>
           ))}
           {g.xTicks.map(t => (
             <text key={`x${t.i}`} x={g.x(t.i)} y={height - 4} fontSize={10} textAnchor="middle" fill="var(--muted-foreground)" fontFamily="var(--font-sans)">{t.label}</text>
@@ -188,9 +210,11 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
           <b>{barLabel(hb.t, timeframe, period, true)}{intraday ? " IST" : ""}</b>
           <span>O {price(hb.o)} · H {price(hb.h)} · L {price(hb.l)} · C {price(hb.c)}</span>
           <span>Vol {compactVol(hb.v)}</span>
-          {axes && (
+          {axes && shownEmas.length > 0 && (
             <span>
-              <span style={{ color: EMA_COLORS.e10 }}>EMA10 {hb.e10 != null ? price(hb.e10) : "–"}</span> · <span style={{ color: EMA_COLORS.e21 }}>EMA21 {hb.e21 != null ? price(hb.e21) : "–"}</span> · <span style={{ color: EMA_COLORS.e50 }}>EMA50 {hb.e50 != null ? price(hb.e50) : "–"}</span>
+              {shownEmas.map((k, i) => (
+                <span key={k}>{i > 0 && " · "}<span style={{ color: EMA_COLORS[k] }}>{EMA_LABEL[k]} {hb[k] != null ? price(hb[k]) : "–"}</span></span>
+              ))}
             </span>
           )}
         </div>
@@ -199,14 +223,20 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
   );
 }
 
-/** Key for the lines drawn on every chart. */
-export function ChartKey({ intraday }: { intraday: boolean }) {
+/** Key for the lines drawn on every chart; each EMA has a checkbox to show or hide it. */
+export function ChartKey({ intraday, emas, onToggleEma }: { intraday: boolean; emas: EmaVisibility; onToggleEma: (k: EmaKey, on: boolean) => void }) {
   const sw = (color: string, text: string, dashed = false) => (
     <span className="flex items-center gap-1"><i className="block w-3.5" style={{ borderTop: `2px ${dashed ? "dashed" : "solid"} ${color}` }} />{text}</span>
   );
   return (
     <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-      {sw(EMA_COLORS.e10, "EMA 10")}{sw(EMA_COLORS.e21, "EMA 21")}{sw(EMA_COLORS.e50, "EMA 50")}
+      {EMAS.map(k => (
+        <label key={k} className="flex cursor-pointer items-center gap-1 hover:text-foreground" title={`Show or hide the ${k.slice(1)}-period EMA`}>
+          <input type="checkbox" checked={emas[k]} onChange={e => onToggleEma(k, e.target.checked)} className="size-3 cursor-pointer" style={{ accentColor: EMA_COLORS[k] }} />
+          <i className="block w-3.5" style={{ borderTop: `2px solid ${EMA_COLORS[k]}`, opacity: emas[k] ? 1 : 0.35 }} />
+          <span className={emas[k] ? "" : "line-through opacity-60"}>EMA {k.slice(1)}</span>
+        </label>
+      ))}
       {intraday && sw(VWAP, "VWAP", true)}
       {sw("var(--muted-foreground)", "Prev. close / period start", true)}
       <span className="flex items-center gap-1"><i className="block h-2.5 w-1.5 bg-positive/60" /><i className="block h-2.5 w-1.5 bg-failed/60" />Volume</span>

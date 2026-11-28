@@ -24,6 +24,11 @@ export const fitPeriod = (tf: Timeframe, p: Period): Period =>
 // for the last 7 days, 5/15/30-min for the last 60 days.
 export const YAHOO_FETCH: Record<Timeframe, string> = { "1m": "5d", "5m": "1mo", "15m": "1mo", "30m": "1mo", "1d": "2y" };
 
+/** Where candles come from. Zerodha needs KITE_* settings in .env and a daily login. */
+export const DATA_SOURCES = ["yahoo", "zerodha"] as const;
+export type DataSource = (typeof DATA_SOURCES)[number];
+export const DATA_SOURCE_LABEL: Record<DataSource, string> = { yahoo: "Yahoo", zerodha: "Zerodha" };
+
 export const EXCHANGES = ["NSE", "BSE"] as const;
 export type Exchange = (typeof EXCHANGES)[number];
 /** Benchmark used for relative strength. */
@@ -68,7 +73,7 @@ export type Quote = {
   low52: number | null;
   volume: number | null;
   asOf: number | null; // unix seconds
-  source: "NSE" | "BSE" | "Yahoo";
+  source: "NSE" | "BSE" | "Yahoo" | "Zerodha";
 };
 
 export type StockChart = {

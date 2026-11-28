@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SectorChartsRouteImport } from './routes/sector-charts'
+import { Route as SectorOverviewRouteImport } from './routes/sector-overview'
+import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,54 @@ const SectorChartsRoute = SectorChartsRouteImport.update({
   path: '/sector-charts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SectorOverviewRoute = SectorOverviewRouteImport.update({
+  id: '/sector-overview',
+  path: '/sector-overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
+  id: '/zerodha/callback',
+  path: '/zerodha/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sector-charts': typeof SectorChartsRoute
+  '/sector-overview': typeof SectorOverviewRoute
+  '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sector-charts': typeof SectorChartsRoute
+  '/sector-overview': typeof SectorOverviewRoute
+  '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/sector-charts': typeof SectorChartsRoute
+  '/sector-overview': typeof SectorOverviewRoute
+  '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sector-charts'
+  fullPaths: '/' | '/sector-charts' | '/sector-overview' | '/zerodha/callback'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sector-charts'
-  id: '__root__' | '/' | '/sector-charts'
+  to: '/' | '/sector-charts' | '/sector-overview' | '/zerodha/callback'
+  id:
+    | '__root__'
+    | '/'
+    | '/sector-charts'
+    | '/sector-overview'
+    | '/zerodha/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SectorChartsRoute: typeof SectorChartsRoute
+  SectorOverviewRoute: typeof SectorOverviewRoute
+  ZerodhaCallbackRoute: typeof ZerodhaCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +90,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SectorChartsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sector-overview': {
+      id: '/sector-overview'
+      path: '/sector-overview'
+      fullPath: '/sector-overview'
+      preLoaderRoute: typeof SectorOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zerodha/callback': {
+      id: '/zerodha/callback'
+      path: '/zerodha/callback'
+      fullPath: '/zerodha/callback'
+      preLoaderRoute: typeof ZerodhaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SectorChartsRoute: SectorChartsRoute,
+  SectorOverviewRoute: SectorOverviewRoute,
+  ZerodhaCallbackRoute: ZerodhaCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,9 @@
-# NSE Intraday Base Scanner
+# NSE Sector Charts
 
-Finds **flat bases** and **tight consolidations** on **1-minute and 5-minute** charts of NSE stocks, using free Yahoo Finance data. Both setups are detected long (a base near the session's highs, breaking out upward) and short (a base near the lows, breaking down).
+Two pages for following Indian stocks sector by sector, using free Yahoo Finance data:
+
+- **Sector charts** (`/sector-charts`, also opens at `/`): every stock of one sector on a single page.
+- **Sector overview** (`/sector-overview`): every sector in one table.
 
 ## Run it
 
@@ -9,47 +12,44 @@ npm install
 npm run dev
 ```
 
-Open the address it prints (usually http://localhost:8080). The stock list has about 1,650 NSE stocks; the first scan downloads them in batches of 25 and takes a couple of minutes (a 1-min scan of the full list then takes about 5–10 seconds to analyse). Use the **1-min / 5-min** switch to change timeframe.
+Open the address it prints (usually http://localhost:8080).
 
-## The setups
+## Sector charts
 
-Every base must form inside a single session. Distances are measured in ATR (the stock's normal bar size), so the rules work the same for cheap and expensive stocks.
+- **Pick a sector** from the searchable dropdown, step with **Prev / Next sector** (keys `[` `]`), or use **Find a stock** to search all sectors (key `/`). Charts load a few at a time with a progress bar.
+- **Timeframe:** 1, 5, 15 or 30 min, or daily (default). **Period:** Today / 2 days / 5 days intraday (30 min also has 10 days); 1M / 3M / 6M / 1Y daily.
+- **Every chart:** candles, volume, EMA 10 / 21 / 50 (tick or untick each in the key; EMA 10 is off by default), VWAP on intraday bars, a dashed line at the close before the period, and month/day/hour labels along the bottom. Newly listed stocks keep normal candle widths on daily charts.
+- **Exchange:** NSE or BSE. If Yahoo has no data under the usual ticker, the app tries the other exchange, then Yahoo's search (e.g. NSE SME stocks are `SYMBOL-SM.NS`).
+- **RS vs:** Nifty 500 (default) or Nifty 50 (Sensex / BSE 500 on BSE). RS = (1 + stock %) ÷ (1 + index %) − 1 over the same period.
+- **Sort:** down from 52-week high (default, least first), relative strength, % change, or A–Z.
+- **Layouts:** *Grid* (1–6 stocks per row; on daily bars the period follows: 1 → 1Y, 2 → 6M, 3 → 3M, 4–6 → 1M), *Focus* (one large chart with a live quote panel; keys ← →) and *List*. Keys `g` `f` `l`.
+- **Sector summary:** average change over the period and today, up/down count, sector vs index, strongest and weakest RS.
+- Intraday charts refresh during market hours while *Auto* is ticked. The page address keeps the view, so it can be bookmarked.
 
-| | 5-min | 1-min |
-|---|---|---|
-| Flat base length | 20–60 bars (1 h 40 min – 5 h) | 30–120 bars (30 min – 2 h) |
-| Tight consolidation length | 5–15 bars (25–75 min) | 10–30 bars (10–30 min) |
+## Sector overview
 
-**Flat base (long):** range at most 5× ATR (and tighter for shorter bases), after a rise of at least 4× ATR, sitting near the recent highs, with at least 70% of closes above a rising 50 EMA and volume at or below normal. Trigger: a close above the base high.
+One row per sector: stocks, average day %, up/down today, average % and up/down over the period, sector vs index, strongest and weakest RS. Click a column heading to sort; click a row to open that sector in Sector charts. Above the table: market breadth across all stocks.
 
-**Tight consolidation (long):** range at most 1.5× ATR, near the highs after a rise of at least 3× ATR, riding a rising 21 EMA that is above a rising 50 EMA. Trigger: a close above the range high.
+## Data source: Yahoo or Zerodha
 
-**Shorts** are the exact mirror image (the scanner runs the same rules on an upside-down chart).
+The **Data** switch on both pages picks where candles come from (remembered in your browser). Yahoo needs no setup. For Zerodha (Kite Connect):
 
-For every setup: stop = the other side of the base, target = 2× risk. Breakouts are tracked to the target, the stop, or the 3:15 MIS square-off.
+1. Create an app at https://developers.kite.trade/apps and set its **Redirect URL** to `http://localhost:8080/zerodha/callback` (use the port your dev server prints).
+2. Copy `.env.example` to `.env` (already done once) and fill in `KITE_API_KEY` and `KITE_API_SECRET`. Restart `npm run dev`.
+3. Choose **Data: Zerodha** and click **Connect Zerodha**. Zerodha tokens expire around 6 AM, so connect once a day.
 
-## Screens
+Historical candles need a Kite Connect plan with historical data. Zerodha allows 3 historical requests a second, so the Sector overview loads more slowly on Zerodha. `.env` and the saved daily session (`.zerodha-session.json`) are git-ignored.
 
-- **Setups → Forming:** bases still building at the latest bar, with the trigger price, stop, target and distance to trigger.
-- **Setups → Breakouts:** every breakout in the session, with entry, result and whether volume confirmed it (≥ 1.5× normal for that time of day).
-- **Filters and grade:** Nifty direction and VWAP, sector peers, strength vs Nifty, breakout volume, time of day, room to the 2R target, liquidity (≥ ₹50 crore traded a day) and circuit risk. Grade A = no filter failed.
-- **Sectors:** every sector ranked by the average % change of its stocks, best at the top, for today or the last hour. Chart A shows the ranking with Nifty 50 as a dashed reference line; chart B adds how many stocks are up vs down and how many setups each sector has, and tapping a sector filters the setup list to it. Sectors with only 1–2 stocks are hidden unless you tick the box.
-- **Sector charts** (`/sector-charts`, or the *Sector charts* button in the header): every stock of one sector on a single page. Pick a sector from the searchable dropdown or step through them with **Prev / Next sector** (keys `[` and `]`). Charts load one by one, four at a time, with a progress bar.
-  - **Timeframe:** 1 min, 5 min, 15 min, 30 min or daily bars. **Period:** Today / 2 days / 5 days for intraday bars, 1M / 3M / 6M / 1Y for daily bars.
-  - **Every chart** shows candles, volume, EMA 10, EMA 21, EMA 50 and, on intraday bars, VWAP, plus a dashed line at the previous close (or the close before the period). The EMAs are worked out on extra history before the window, so they are already settled on the first bar shown.
-  - **Exchange:** NSE (Yahoo `.NS` tickers) or BSE (Yahoo `.BO` tickers).
-  - **Sort:** relative strength (strongest or weakest first), % change (gainers or losers), or A–Z. Relative strength is the stock's % change against Nifty 50 (Sensex for BSE) over the same period: (1 + stock %) ÷ (1 + index %) − 1.
-  - **Layouts:** *Grid* (cards, the default), *Focus* (one large chart with Prev / Next stock, a live quote panel and a strip of the sector's other stocks; keys ← →; the last stock moves on to the next sector) and *List* (sector list on the left, full-width charts on the right). Keys `g`, `f`, `l` switch layouts.
-  - **Live quote** (Focus view): taken from NSE's own quote API (nseindia.com) or BSE's (bseindia.com), with Yahoo Finance as the fallback. Both exchanges block many cloud servers, so this works best when you run the app on your own computer. The panel shows which source it used.
-  - Intraday charts refresh themselves during market hours (every minute on 1-min bars, every 2 minutes otherwise) while *Auto* is ticked. The page address keeps the sector, timeframe, period, exchange, sort and layout, so you can bookmark or share a view.
-- **Stats:** win rate and average R for each setup and side over the loaded sessions (about 3 on 1-min, 10 on 5-min).
-- **Journal** (saved in your browser, CSV export) and **Risk & rules** (1% position sizing, daily loss limit).
+## Sync from Screener
+
+The **Sync from Screener** button (in the header) replaces the stock list with the stocks of a public Screener screen. Each sync reads every page of the screen and every company page (about 1 minute per 75 stocks), then shows market cap, quarterly sales and PAT growth, and the upcoming result date on each stock. The original list is kept once in `src/data/nse-stocks.backup.csv`. The sync writes files, so it works when the app runs on your own computer.
 
 ## Changing things
 
-- Stock list: `src/data/nse-stocks.csv` (`symbol,name,sector`).
-- Rules: `RULES` and `TF_RULES` at the top of `src/lib/intraday/engine.ts`.
-- Data download: `src/lib/intraday/yahoo.ts` (scanner) and `src/lib/sector-charts/market-data.ts` (sector charts: Yahoo, NSE and BSE).
-- Sector charts: timeframes, periods and EMA colours in `src/lib/sector-charts/types.ts`; the page is `src/routes/sector-charts.tsx`.
+- Stock list: `src/data/nse-stocks.csv` (`symbol,name,sector`, then the Screener columns after a sync).
+- Screener screen address: `SCREENER_SCREEN_URL` in `src/lib/screener/sync.ts`.
+- Data download: `src/lib/sector-charts/market-data.ts` (Yahoo, plus NSE / BSE live quotes).
+- Timeframes, periods, indices and EMA colours: `src/lib/sector-charts/types.ts`.
+- Pages: `src/routes/sector-charts.tsx` and `src/routes/sector-overview.tsx`.
 
-Yahoo Finance data is free but can be delayed or have gaps. For education and paper trading, not financial advice.
+Yahoo Finance data is free but can be delayed or have gaps. Not financial advice.
