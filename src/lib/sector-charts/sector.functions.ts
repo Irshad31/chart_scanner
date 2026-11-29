@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getStocks, isKnownStock, sectorGroups } from "@/lib/stock-list";
-import { scoreLeadership, type Leadership, type LeadershipInput, type LeadershipParams } from "./leadership";
+import { rsBySpans, scoreLeadership, type Leadership, type LeadershipInput, type LeadershipParams, type RsSpan } from "./leadership";
 import { fetchLiveQuote, fetchYahooChart } from "./market-data";
 import { fetchZerodhaChart } from "@/lib/zerodha/chart";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
@@ -160,6 +160,49 @@ export const loadLeadershipBoard = createServerFn({ method: "POST" })
       };
     });
     return { rows, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", missing: stocks.length - listed.length };
+  });
+
+/** One stock on the "Near 52W high" page. */
+export type NearHighRow = {
+  symbol: string; name: string; sector: string; sme: boolean;
+  price: number; high52: number; down: number; // % below the 52-week high (0 = at the high)
+  highDate: string | null; // day of the highest daily candle of the last 250 (YYYY-MM-DD, IST)
+  newHigh: boolean; // that candle is the latest one
+  d1: number | null; chg1y: number | null; rsBy: Record<RsSpan, number | null>; mcap: number | null;
+};
+
+// Every stock's distance from its 52-week high, from the shared daily 1Y chart cache
+// (the page warms it in batches first, like the Leadership board).
+export const loadNearHighs = createServerFn({ method: "POST" })
+  .inputValidator((input: { exchange?: string; source?: string }) =>
+    z.object({ exchange: z.enum(EXCHANGES).default("NSE"), source: z.enum(DATA_SOURCES).default("yahoo") }).parse(input))
+  .handler(async ({ data }): Promise<{ rows: NearHighRow[]; index: string; asOf: string | null; missing: number }> => {
+    const IST = 5.5 * 3600, day = (t: number) => new Date((t + IST) * 1000).toISOString().slice(0, 10);
+    const index = await getChart(data.exchange === "BSE" ? "BSE-500.BO" : "^CRSLDX", data.exchange, "1d", "1Y", false, data.source);
+    const idxCloses = index.bars.map(b => b.c);
+    const stocks = getStocks(), rows: NearHighRow[] = [];
+    let next = 0;
+    await Promise.all(Array.from({ length: 16 }, async () => {
+      while (next < stocks.length) {
+        const st = stocks[next++]!;
+        try {
+          const c = await getChart(st.symbol, data.exchange, "1d", "1Y", false, data.source);
+          const last = c.bars.slice(-250);
+          if (!last.length) continue;
+          let hi = 0;
+          last.forEach((b, i) => { if (b.h >= last[hi]!.h) hi = i; });
+          const high52 = Math.max(c.quote.high52 ?? 0, last[hi]!.h), price = c.quote.price;
+          rows.push({
+            symbol: st.symbol, name: st.name, sector: st.sector, sme: st.info?.sme ?? false,
+            price, high52, down: -(downFromHigh(price, high52) ?? 0),
+            highDate: day(last[hi]!.t), newHigh: hi === last.length - 1,
+            d1: c.quote.changePct, chg1y: c.periodChangePct, rsBy: rsBySpans(c.bars.map(b => b.c), idxCloses), mcap: st.info?.marketCapCr ?? null,
+          });
+        } catch { /* no data: left out */ }
+      }
+    }));
+    rows.sort((a, b) => a.down - b.down || a.symbol.localeCompare(b.symbol));
+    return { rows, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", asOf: index.bars.length ? day(index.bars.at(-1)!.t) : null, missing: stocks.length - rows.length };
   });
 
 /** One sector in the "Sector strength" section. */

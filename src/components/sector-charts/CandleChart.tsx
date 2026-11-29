@@ -71,6 +71,8 @@ type Props = {
   height: number;
   /** Dashed line at this price (close before the period). */
   baseLine?: number | null;
+  /** Green dashed "52W high" line at this price (Near 52W high page). */
+  highLine?: number | null;
   /** Price axis, time axis and the full hover readout. */
   axes?: boolean;
   label: string;
@@ -80,7 +82,7 @@ type Props = {
  * Lightweight SVG candlestick chart with volume, 10/21/50 EMAs and (intraday)
  * VWAP. Plain paths, so a hundred of them on one page stay fast.
  */
-export function CandleChart({ bars, timeframe, period, height, baseLine, axes = false, label }: Props) {
+export function CandleChart({ bars, timeframe, period, height, baseLine, highLine, axes = false, label }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   // Time axis on every chart tall enough for it (not the small Focus-view strip).
@@ -99,7 +101,7 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
     // Let EMAs and the base line widen the scale a little, not squash the candles.
     const span0 = hi - lo || hi * 0.01 || 1;
     for (const b of bars) for (const k of shownEmas) { const v = b[k]; if (v != null && v > lo - span0 * 0.35 && v < hi + span0 * 0.35) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
-    if (baseLine != null && baseLine > lo - span0 * 0.35 && baseLine < hi + span0 * 0.35) { lo = Math.min(lo, baseLine); hi = Math.max(hi, baseLine); }
+    for (const v of [baseLine, highLine]) if (v != null && v > lo - span0 * 0.35 && v < hi + span0 * 0.35) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
     const pad = (hi - lo || 1) * 0.05; lo -= pad; hi += pad;
     const y = (v: number) => ((hi - v) / (hi - lo)) * priceH;
     // Daily: room for the whole period (20 trading days a month, a little under the
@@ -153,7 +155,7 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
       }
     }
     return { y, x, step, offset, wu, wd, bu, bd, vu, vd, emas, vwapD, seps, ticks, tickStep, vmax, xTicks };
-  }, [bars, width, plotW, priceH, plotH, volH, baseLine, intraday, period, timeframe, showTime, shownEmas]);
+  }, [bars, width, plotW, priceH, plotH, volH, baseLine, highLine, intraday, period, timeframe, showTime, shownEmas]);
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!g) return;
@@ -176,6 +178,10 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, axes = 
           {baseLine != null && g.y(baseLine) >= 0 && g.y(baseLine) <= priceH && (
             <line x1={0} x2={plotW} y1={g.y(baseLine)} y2={g.y(baseLine)} stroke="var(--muted-foreground)" strokeDasharray="4 4" strokeWidth={1} strokeOpacity={0.6} />
           )}
+          {highLine != null && g.y(highLine) >= 0 && g.y(highLine) <= priceH && <>
+            <line x1={0} x2={plotW} y1={g.y(highLine)} y2={g.y(highLine)} stroke="var(--signal-positive)" strokeDasharray="5 4" strokeWidth={1} />
+            {axes && <text x={4} y={g.y(highLine) + (g.y(highLine) < 14 ? 12 : -4)} fontSize={10} fill="var(--signal-positive)" fontFamily="var(--font-mono)">52W high {price(highLine)}</text>}
+          </>}
           {g.vwapD && <path d={g.vwapD} fill="none" stroke={VWAP} strokeWidth={thin} strokeDasharray="5 3" strokeOpacity={0.85} />}
           <path d={g.wu} stroke={UP} strokeWidth={1} />
           <path d={g.wd} stroke={DOWN} strokeWidth={1} />
