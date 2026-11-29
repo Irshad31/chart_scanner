@@ -5,7 +5,7 @@
 //
 // Every number below is a setting (LeadershipParams); the defaults are the
 // original rules: RS 30 · Near 52W high 15 · Trend 15 · Accumulation 15 · Earnings 15 · Not overextended 10.
-import type { Bar } from "./types";
+import { relativeStrength, type Bar } from "./types";
 import type { StockInfo } from "@/lib/stock-types";
 
 export const LEADERSHIP_PARTS = [
@@ -83,6 +83,7 @@ export type Leadership = {
   parts: Record<LeadershipPart, number>; // points earned per part
   max: Record<LeadershipPart, number>; // points available per part (sum 100)
   rsVsIndex: number; // weighted RS vs the index, %
+  rsBy: Record<RsSpan, number | null>; // plain RS vs the index over 1W / 1M / 3M of daily closes, % (null = not enough history)
   good: string[]; // plain-language reasons for
   bad: string[]; // and against
 };
@@ -91,6 +92,11 @@ export type LeadershipInput = { symbol: string; bars: Bar[]; price: number; high
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(0)}%`;
 const ret = (c: number[], n: number) => (c.length > n ? (c.at(-1)! / c.at(-1 - n)! - 1) * 100 : null);
+
+/** Trading days in each span of the 1W / 1M / 3M RS line on the chart cards. */
+export const RS_SPANS = { w1: 5, m1: 21, m3: 63 } as const;
+export type RsSpan = keyof typeof RS_SPANS;
+const RS_KEYS = Object.keys(RS_SPANS) as RsSpan[];
 
 /** Weighted return over 1W / 1M / 3M / 6M (mix from the settings). Missing periods
  *  (recent listings) borrow the nearest one available. */
@@ -107,6 +113,7 @@ export function scoreLeadership(stocks: LeadershipInput[], indexCloses: number[]
   const wSum = Object.values(P.weights).reduce((a, v) => a + v, 0);
   const max = Object.fromEntries(LEADERSHIP_PARTS.map(p => [p.k, (P.weights[p.k] / wSum) * 100])) as Record<LeadershipPart, number>;
   const idxW = weightedReturn(indexCloses, P.rsPeriods);
+  const idxBy = Object.fromEntries(RS_KEYS.map(k => [k, ret(indexCloses, RS_SPANS[k])])) as Record<RsSpan, number | null>;
   const feats = stocks.filter(s => s.bars.length >= 2).map(s => {
     const b = s.bars, last = b.at(-1)!, w = weightedReturn(b.map(x => x.c), P.rsPeriods);
     // heavy-volume up / down days and up/down volume over the last accDays days
@@ -157,7 +164,9 @@ export function scoreLeadership(stocks: LeadershipInput[], indexCloses: number[]
     if (f.short) bad.push("short history (listed recently)");
     const score = Math.round(Object.values(parts).reduce((a, v) => a + v, 0));
     const tier: Leadership["tier"] = score >= P.strong ? "Strong" : score >= P.average ? "Average" : "Weak";
-    return { symbol: f.s.symbol, score, rank: 0, tier, parts, max, rsVsIndex: Math.round(f.rsIdx * 100) / 100, good, bad };
+    const closes = f.s.bars.map(x => x.c);
+    const rsBy = Object.fromEntries(RS_KEYS.map(k => [k, relativeStrength(ret(closes, RS_SPANS[k]), idxBy[k])])) as Record<RsSpan, number | null>;
+    return { symbol: f.s.symbol, score, rank: 0, tier, parts, max, rsVsIndex: Math.round(f.rsIdx * 100) / 100, rsBy, good, bad };
   });
   out.sort((a, b) => b.score - a.score).forEach((x, i) => (x.rank = i + 1));
   return out;

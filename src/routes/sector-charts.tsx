@@ -13,7 +13,7 @@ import { StockSearch } from "@/components/sector-charts/StockSearch";
 import { useLocalState } from "@/hooks/use-local-state";
 import { marketPhase, money } from "@/lib/display";
 import { listSectors, loadLeadership, loadLiveQuote, loadStockChart } from "@/lib/sector-charts/sector.functions";
-import { DEFAULT_LEADERSHIP_PARAMS, normalizeLeadershipParams, type Leadership, type LeadershipParams } from "@/lib/sector-charts/leadership";
+import { DEFAULT_LEADERSHIP_PARAMS, RS_SPANS, normalizeLeadershipParams, type Leadership, type LeadershipParams, type RsSpan } from "@/lib/sector-charts/leadership";
 import { LeadershipPanel, RankBadge, ScoreStrip } from "@/components/sector-charts/Leadership";
 import {
   BENCHMARKS, BENCH_KEYS, EXCHANGES, LAYOUTS, PERIODS, PERIOD_LABEL, SORTS, SORT_LABEL, TIMEFRAMES, TIMEFRAME_LABEL,
@@ -445,6 +445,27 @@ function RsBadge({ rs }: { rs: number | null }) {
   return <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px]", rs >= 0 ? "bg-positive/10 text-positive" : "bg-failed/10 text-failed")} title="Relative strength vs the index over this period">RS {pct(rs)}</span>;
 }
 
+/** "RS vs N500  1W +2.4%  1M +7.8%  3M +18.6%": fixed spans of daily closes vs the broad index, whatever the chart shows. */
+function RsSpans({ lead, ex, className }: { lead: Leadership | undefined; ex: Exchange; className?: string }) {
+  if (!lead) return null;
+  const idx = ex === "BSE" ? "BSE 500" : "Nifty 500";
+  return (
+    <span className={cn("flex flex-wrap items-center gap-1 font-mono text-[10px] text-muted-foreground", className)}>
+      RS vs {ex === "BSE" ? "BSE500" : "N500"}
+      {(Object.keys(RS_SPANS) as RsSpan[]).map(k => {
+        const v = lead.rsBy[k];
+        return (
+          <span key={k} className={cn("rounded px-1", v == null ? "bg-muted" : v >= 0 ? "bg-positive/10 text-positive" : "bg-failed/10 text-failed")}
+            title={v == null ? `Not enough daily history for ${RS_LABEL[k]}` : `Relative strength vs ${idx} over the last ${RS_SPANS[k]} trading days (daily closes)`}>
+            {RS_LABEL[k]} {v == null ? "–" : pct(v, 1)}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+const RS_LABEL: Record<RsSpan, string> = { w1: "1W", m1: "1M", m3: "3M" };
+
 function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewProps & { chartH?: number; onOpen: () => void; onRetry: () => void }) {
   const d = row.entry?.data;
   return (
@@ -456,6 +477,7 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
             <b className="block font-mono text-[13px]">{row.symbol}</b>
             <span className="block truncate text-[11px] text-muted-foreground">{row.name}</span>
             <InfoLine info={row.info} />
+            <RsSpans lead={row.lead} ex={ex} className="mt-0.5" />
           </button>
         </div>
         {d && (
@@ -485,6 +507,7 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
         <span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span>
         <span className="text-xs"><JoinedNote d={d} /></span>
         <InfoLine info={row.info} />
+        <RsSpans lead={row.lead} ex={ex} />
         {d && <span className="ml-auto flex items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-xs font-semibold" /><PeriodChange v={row.chg} period={period} className="text-xs" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
       </div>
       <ScoreStrip lead={row.lead} />
@@ -525,7 +548,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
       <div className="flex flex-col gap-3 xl:flex-row">
         <section className="min-w-0 flex-1 rounded-md border border-border bg-card p-4">
           <div className="mb-2 flex flex-wrap items-center gap-3">
-            <div><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span><span className="block text-[11px]"><JoinedNote d={d} /></span></div>
+            <div><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span><span className="block text-[11px]"><JoinedNote d={d} /></span><RsSpans lead={row.lead} ex={ex} className="mt-1" /></div>
             {d && <div className="flex items-baseline gap-2"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><DayChange v={q?.changePct ?? d.quote.changePct} className="text-sm font-semibold" /><PeriodChange v={row.chg} period={period} className="text-sm" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
             <div className="ml-auto flex items-center gap-2">
               <Button variant="outline" onClick={() => onStep(-1)}><ChevronLeft size={16} />Prev stock</Button>
