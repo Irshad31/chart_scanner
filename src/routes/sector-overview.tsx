@@ -57,7 +57,7 @@ function SectorOverview() {
   const sort: SortKey = s.sort ?? "day", dir = s.dir ?? (sort === "sector" ? "asc" : "desc");
   const bench = BENCHMARKS[ex][bm];
   const [source, setSource] = useDataSource(); // Yahoo or Zerodha
-  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
+  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true, resetScroll: false }), [navigate]);
 
   // ---- data: every stock's period and day change, loaded in batches
   const [stats, setStats] = useState<Record<string, StockStat>>({});

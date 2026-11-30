@@ -89,7 +89,7 @@ function NearHighs() {
   const sectors = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/near-highs" });
-  const set = useCallback((patch: Partial<Search>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
+  const set = useCallback((patch: Partial<Search>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true, resetScroll: "view" in patch }), [navigate]); // keep the scroll position, except entering/leaving the scan
   const runStats = useServerFn(loadSectorStats), runNear = useServerFn(loadNearHighs);
   const [source, setSource] = useDataSource();
 

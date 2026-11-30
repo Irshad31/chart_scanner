@@ -62,7 +62,7 @@ function Delta({ now, ago, what }: { now: number | null | undefined; ago: number
 function MarketBreadth() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/market-breadth" });
-  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
+  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true, resetScroll: false }), [navigate]);
   const runPlan = useServerFn(breadthPlan), runFetch = useServerFn(fetchBhavDays), runLoad = useServerFn(loadBreadth);
   const universe: Universe = s.universe ?? "all", hist: History = s.hist ?? "1Y", bench = s.bench ?? "500";
 

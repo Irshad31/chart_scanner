@@ -118,6 +118,7 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
 
   const quote = (r: ScanItem) => entries[keyOf(r.symbol)]?.data?.quote;
   const priceOf = (r: ScanItem) => r.price ?? quote(r)?.price ?? null, d1Of = (r: ScanItem) => r.d1 ?? quote(r)?.changePct ?? null;
+  const focusH = useFocusChartHeight();
 
   return (
     <EmaVisibilityContext.Provider value={emas}>
@@ -125,13 +126,7 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
         <ToolbarRow className="items-center gap-x-3">
           <Button size="sm" variant="outline" onClick={() => onChange({ view: undefined })}><ChevronLeft size={14} />Back to list</Button>
           <span className="min-w-0 flex-1 text-xs"><b className="font-semibold">Scanning {scope}</b> <span className="text-muted-foreground">· {sortNote}</span></span>
-          {layout === "focus" ? (
-            <span className="flex w-full items-center justify-between gap-2 sm:w-auto">
-              <Button variant="outline" className="px-2.5" onClick={() => step(-1)} aria-label="Previous stock"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
-              <span className="whitespace-nowrap text-xs text-muted-foreground"><b className="font-mono text-foreground">{items.length ? idx + 1 : 0}</b> of {items.length}</span>
-              <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => step(1)}>Next stock<ChevronRight size={16} /></Button>
-            </span>
-          ) : (
+          {layout === "focus" ? null : (
             <span className="flex w-full items-center justify-between gap-2 sm:w-auto">
               <Button variant="outline" className="px-2.5" disabled={gridPage === 0} onClick={() => onChange({ page: gridPage - 1 || undefined })} aria-label="Previous page"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
               <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{items.length ? gridPage * GRID_PAGE + 1 : 0}–{Math.min(items.length, (gridPage + 1) * GRID_PAGE)} <span className="font-sans">of</span> {items.length}</span>
@@ -169,8 +164,14 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
                 <span className={cn("font-mono text-sm font-semibold", tone(d1Of(cur)))}>1D {pct(d1Of(cur))}</span>
                 {cur.chg1y !== undefined && <span className={cn("font-mono text-sm", tone(cur.chg1y))}>1Y {pct(cur.chg1y)}</span>}
                 {cur.badge && <span className={cn("rounded px-2 py-0.5 font-mono text-xs font-bold", BADGE[cur.badge.tone])}>{cur.badge.text}</span>}
+                {/* Prev / Next sit on the card so they stay next to the chart wherever the page is scrolled. */}
+                <span className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto">
+                  <Button variant="outline" className="px-2.5" onClick={() => step(-1)} aria-label="Previous stock" title="Previous stock ( ← )"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
+                  <span className="whitespace-nowrap text-xs text-muted-foreground"><b className="font-mono text-foreground">{idx + 1}</b> of {items.length}</span>
+                  <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => step(1)} title="Next stock ( → )">Next stock<ChevronRight size={16} /></Button>
+                </span>
               </div>
-              <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={480} high={cur.highLine ?? null} label={cur.symbol} rs={rsFor(cur)} onRetry={() => want([cur.symbol])} />
+              <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={focusH} high={cur.highLine ?? null} label={cur.symbol} rs={rsFor(cur)} onRetry={() => want([cur.symbol])} />
             </section>
             <aside className="flex w-full shrink-0 flex-col rounded-lg border border-border bg-card p-4 xl:w-72">
               <h2 className="mb-2 text-sm font-semibold">{detailsTitle}</h2>
@@ -215,6 +216,23 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
       )}
     </EmaVisibilityContext.Provider>
   );
+}
+
+/**
+ * Focus chart height that fits the stock card (its header plus the chart) in the window
+ * below the page header, so the whole chart shows without scrolling. 480 before the window
+ * is known (server render); never below 320 or above 760.
+ */
+function useFocusChartHeight() {
+  const [h, setH] = useState(480);
+  useEffect(() => {
+    // 56 page header + 12 gap + 32 card padding + ~110 card header (name, price, Prev/Next) + 16 spare
+    const fit = () => setH(Math.round(Math.min(760, Math.max(320, window.innerHeight - 226))));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return h;
 }
 
 function ChartBox({ entry, tf, period, height, high, label, onRetry, rs }: { entry: Entry | undefined; tf: Timeframe; period: Period; height: number; high: number | null; label: string; onRetry: () => void; rs: RsLine | null }) {

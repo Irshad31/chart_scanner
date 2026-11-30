@@ -49,7 +49,7 @@ function LeadershipBoard() {
   const sectors = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/leadership-board" });
-  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
+  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true, resetScroll: "view" in patch }), [navigate]); // keep the scroll position, except entering/leaving the scan
   const runStats = useServerFn(loadSectorStats), runBoard = useServerFn(loadLeadershipBoard);
   const [source, setSource] = useDataSource();
   const [savedParams, setSavedParams] = useLocalState("leadership-params", DEFAULT_LEADERSHIP_PARAMS as LeadershipParams);

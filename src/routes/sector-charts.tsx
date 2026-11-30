@@ -91,7 +91,7 @@ function SectorCharts() {
   const sort: Sort = s.sort ?? "leader";
   const index = Math.max(0, sectors.findIndex(g => g.sector === s.sector));
   const group: SectorGroup | undefined = sectors[index];
-  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
+  const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true, resetScroll: "sector" in patch && (patch.layout ?? layout) !== "focus" }), [navigate, layout]);
   const goSector = useCallback((i: number, stock?: string) => {
     const g = sectors[(i + sectors.length) % sectors.length];
     if (g) set({ sector: g.sector, stock });
