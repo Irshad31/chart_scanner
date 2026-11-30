@@ -42,7 +42,8 @@ export const loadLiveQuote = createServerFn({ method: "GET" })
   });
 
 /** Per-stock figures for the Sector overview page. */
-export type StockStat = { symbol: string; chg: number | null; day: number | null; off52: number | null };
+/** w1: % change over the last 5 trading days (daily closes). */
+export type StockStat = { symbol: string; chg: number | null; day: number | null; off52: number | null; w1: number | null };
 
 // Daily period change and today's change for up to 50 stocks per call (the page
 // sends batches). Uses the same cache as the charts, so opening a sector after is instant.
@@ -58,9 +59,10 @@ export const loadSectorStats = createServerFn({ method: "POST" })
         const sym = todo[next++]!;
         try {
           const c = await getChart(sym, data.exchange, "1d", data.period, false, data.source);
-          out.push({ symbol: sym, chg: c.periodChangePct, day: c.quote.changePct, off52: downFromHigh(c.quote.price, c.quote.high52) });
+          const b = c.bars, w1 = b.length > 5 ? Math.round((b[b.length - 1]!.c / b[b.length - 6]!.c - 1) * 10000) / 100 : null;
+          out.push({ symbol: sym, chg: c.periodChangePct, day: c.quote.changePct, off52: downFromHigh(c.quote.price, c.quote.high52), w1 });
         } catch {
-          out.push({ symbol: sym, chg: null, day: null, off52: null });
+          out.push({ symbol: sym, chg: null, day: null, off52: null, w1: null });
         }
       }
     };

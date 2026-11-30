@@ -14,7 +14,7 @@ import { SectorStrengthSection } from "@/components/sector-charts/SectorStrength
 import { BENCHMARKS, BENCH_KEYS, DAILY_PERIODS, EXCHANGES, PERIOD_LABEL, relativeStrength, type BenchKey, type Exchange } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 
-const SORT_KEYS = ["sector", "stocks", "day", "dayBreadth", "chg", "breadth", "rs"] as const;
+const SORT_KEYS = ["sector", "stocks", "day", "dayBreadth", "w1", "w1Breadth", "chg", "breadth", "rs"] as const;
 type SortKey = (typeof SORT_KEYS)[number];
 
 const search = z.object({
@@ -40,8 +40,9 @@ const avgOf = (vals: number[]) => (vals.length ? vals.reduce((a, v) => a + v, 0)
 type SectorRow = {
   sector: string; stocks: number; loaded: number;
   day: number | null; dayUp: number; dayDown: number;
+  w1: number | null; w1Up: number; w1Down: number; // last 5 trading days
   chg: number | null; up: number; down: number;
-  rs: number | null; best: { symbol: string; rs: number } | null; worst: { symbol: string; rs: number } | null;
+  rs: number | null;
 };
 
 function SectorOverview() {
@@ -94,19 +95,21 @@ function SectorOverview() {
       const st = g.stocks.map(x => stats[x.symbol]).filter((x): x is StockStat => !!x);
       const days = st.map(x => x.day).filter((v): v is number => v != null);
       const chgs = st.map(x => x.chg).filter((v): v is number => v != null);
+      const w1s = st.map(x => x.w1).filter((v): v is number => v != null);
       const chg = avgOf(chgs);
-      const byRs = st.flatMap(x => { const r = relativeStrength(x.chg, benchPct); return r == null ? [] : [{ symbol: x.symbol, rs: r }]; }).sort((a, b) => b.rs - a.rs);
       return {
         sector: g.sector, stocks: g.stocks.length, loaded: st.length,
         day: avgOf(days), dayUp: days.filter(v => v > 0).length, dayDown: days.filter(v => v < 0).length,
+        w1: avgOf(w1s), w1Up: w1s.filter(v => v > 0).length, w1Down: w1s.filter(v => v < 0).length,
         chg, up: chgs.filter(v => v > 0).length, down: chgs.filter(v => v < 0).length,
-        rs: relativeStrength(chg, benchPct), best: byRs[0] ?? null, worst: byRs.length > 1 ? byRs.at(-1)! : null,
+        rs: relativeStrength(chg, benchPct),
       };
     });
     const ql = q.trim().toLowerCase();
     const shown = ql ? list.filter(r => r.sector.toLowerCase().includes(ql)) : list;
     const val = (r: SectorRow): number | string | null =>
-      sort === "sector" ? r.sector : sort === "stocks" ? r.stocks : sort === "day" ? r.day : sort === "chg" ? r.chg : sort === "rs" ? r.rs
+      sort === "sector" ? r.sector : sort === "stocks" ? r.stocks : sort === "day" ? r.day : sort === "w1" ? r.w1 : sort === "chg" ? r.chg : sort === "rs" ? r.rs
+      : sort === "w1Breadth" ? (r.w1Up + r.w1Down ? r.w1Up / (r.w1Up + r.w1Down) : null)
       : sort === "dayBreadth" ? (r.dayUp + r.dayDown ? r.dayUp / (r.dayUp + r.dayDown) : null) : (r.up + r.down ? r.up / (r.up + r.down) : null);
     const m = dir === "asc" ? 1 : -1;
     return shown.sort((a, b) => {
@@ -218,11 +221,11 @@ function SectorOverview() {
                   {head("stocks", "Stocks")}
                   {head("day", "Avg day %", "Average of each stock's change today vs previous close")}
                   {head("dayBreadth", "Up / down today", "Stocks up and down today (sorts by share of advancers)")}
+                  {head("w1", "Avg % · 1W", "Average of each stock's % change over the last 5 trading days")}
+                  {head("w1Breadth", "Up / down · 1W", "Stocks up and down over the last 5 trading days (sorts by share of advancers)")}
                   {head("chg", `Avg % · ${PERIOD_LABEL[period]}`, "Average of each stock's % change over the period")}
                   {head("breadth", `Up / down · ${PERIOD_LABEL[period]}`, "Stocks up and down over the period (sorts by share of advancers)")}
                   {head("rs", `vs ${bench.name}`, "Relative strength of the sector average vs the index over the period")}
-                  <th className="whitespace-nowrap px-3 py-2 text-left font-medium">Strongest RS</th>
-                  <th className="whitespace-nowrap px-3 py-2 text-left font-medium">Weakest RS</th>
                 </tr>
               </thead>
               <tbody>
@@ -232,11 +235,11 @@ function SectorOverview() {
                     <td className="px-3 py-2 text-right font-mono text-muted-foreground">{r.loaded < r.stocks ? `${r.loaded}/${r.stocks}` : r.stocks}</td>
                     <td className={cn("px-3 py-2 text-right font-mono", tone(r.day))}>{pct(r.day)}</td>
                     <td className="px-3 py-2"><Breadth up={r.dayUp} down={r.dayDown} /></td>
+                    <td className={cn("px-3 py-2 text-right font-mono", tone(r.w1))}>{pct(r.w1)}</td>
+                    <td className="px-3 py-2"><Breadth up={r.w1Up} down={r.w1Down} /></td>
                     <td className={cn("px-3 py-2 text-right font-mono font-semibold", tone(r.chg))}>{pct(r.chg)}</td>
                     <td className="px-3 py-2"><Breadth up={r.up} down={r.down} /></td>
                     <td className={cn("px-3 py-2 text-right font-mono", tone(r.rs))}>{pct(r.rs)}</td>
-                    <td className="px-3 py-2 font-mono">{r.best ? <span>{r.best.symbol} <span className={tone(r.best.rs)}>{pct(r.best.rs, 1)}</span></span> : "–"}</td>
-                    <td className="px-3 py-2 font-mono">{r.worst ? <span>{r.worst.symbol} <span className={tone(r.worst.rs)}>{pct(r.worst.rs, 1)}</span></span> : "–"}</td>
                   </tr>
                 ))}
                 {!rows.length && <tr><td colSpan={9} className="px-3 py-10 text-center text-muted-foreground">No sector matches “{q}”.</td></tr>}
