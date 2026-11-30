@@ -50,11 +50,12 @@ function SectorOverview() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/sector-overview" });
   const runStats = useServerFn(loadSectorStats), runChart = useServerFn(loadStockChart), runStrength = useServerFn(loadSectorStrength);
-  const [prefs, setPrefs] = useLocalState("sector-overview-prefs", { hideSmall: false, strengthOpen: true });
+  // strengthShown: Sector strength section starts hidden (replaces the older "strengthOpen", which defaulted to shown)
+  const [prefs, setPrefs] = useLocalState("sector-overview-prefs", { hideSmall: false, strengthShown: false });
   const [q, setQ] = useState("");
 
   const period = s.period ?? "1Y", ex: Exchange = s.ex ?? "NSE", bm: BenchKey = s.bm ?? "500";
-  const sort: SortKey = s.sort ?? "chg", dir = s.dir ?? (sort === "sector" ? "asc" : "desc");
+  const sort: SortKey = s.sort ?? "day", dir = s.dir ?? (sort === "sector" ? "asc" : "desc");
   const bench = BENCHMARKS[ex][bm];
   const [source, setSource] = useDataSource(); // Yahoo or Zerodha
   const set = useCallback((patch: Partial<z.infer<typeof search>>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
@@ -192,7 +193,7 @@ function SectorOverview() {
         </section>
 
         <SectorStrengthSection data={strength.key === strengthKey ? strength.data : null} state={strength.key === strengthKey ? strength.state : "loading"} error={strength.error}
-          open={prefs.strengthOpen ?? true} onToggle={() => setPrefs({ ...prefs, strengthOpen: !(prefs.strengthOpen ?? true) })} onPick={openSector} />
+          open={prefs.strengthShown ?? false} onToggle={() => setPrefs({ ...prefs, strengthShown: !(prefs.strengthShown ?? false) })} onPick={openSector} />
 
         {/* Market breadth */}
         <section aria-label="Market breadth" className="flex flex-wrap items-center gap-x-7 gap-y-3 rounded-md border border-border bg-card px-4 py-3">
