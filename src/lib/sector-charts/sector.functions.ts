@@ -96,6 +96,20 @@ function rsHighDays(bars: StockChart["bars"], bench: StockChart["bars"]): string
   return out;
 }
 
+/**
+ * Where the RS line (stock ÷ benchmark, daily closes matched by day) stands against its own
+ * high over the last 250 sessions: % below it (0 = at the high) and whether the latest
+ * session set a new high. Null with under 20 matched sessions.
+ */
+function rsVsHigh(bars: StockChart["bars"], bench: StockChart["bars"]): { rsDown: number; rsNewHigh: boolean } | null {
+  const IST = 5.5 * 3600, day = (t: number) => new Date((t + IST) * 1000).toISOString().slice(0, 10);
+  const idx = new Map(bench.map(b => [day(b.t), b.c]));
+  const rs = bars.slice(-250).flatMap(b => { const ic = idx.get(day(b.t)); return ic ? [b.c / ic] : []; });
+  if (rs.length < 20) return null;
+  const last = rs[rs.length - 1]!, max = Math.max(...rs), priorMax = Math.max(...rs.slice(0, -1));
+  return { rsDown: Math.round(Math.max(0, (1 - last / max) * 100) * 100) / 100, rsNewHigh: rs.length >= 60 && last >= priorMax };
+}
+
 export const loadLeadership = createServerFn({ method: "POST" })
   .inputValidator((input: { symbols: string[]; exchange?: string; source?: string; params?: Partial<LeadershipParams>; rsBench?: string }) =>
     z.object({
@@ -193,6 +207,8 @@ export type NearHighRow = {
   newHigh: boolean; // that candle is the latest one
   d1: number | null; chg1y: number | null; rsBy: Record<RsSpan, number | null>; mcap: number | null;
   rsHighs: string[]; // days of new 52-week RS highs vs the index (blue dots on daily charts)
+  rsDown: number | null; // % the RS line (÷ index) is below its 52-week high (0 = at it)
+  rsNewHigh: boolean; // the RS line set a new 52-week high on the latest session
 };
 
 // Every stock's distance from its 52-week high, from the shared daily 1Y chart cache
@@ -215,13 +231,14 @@ export const loadNearHighs = createServerFn({ method: "POST" })
           if (!last.length) continue;
           let hi = 0;
           last.forEach((b, i) => { if (b.h >= last[hi]!.h) hi = i; });
-          const high52 = Math.max(c.quote.high52 ?? 0, last[hi]!.h), price = c.quote.price;
+          const high52 = Math.max(c.quote.high52 ?? 0, last[hi]!.h), price = c.quote.price, rv = rsVsHigh(c.bars, index.bars);
           rows.push({
             symbol: st.symbol, name: st.name, sector: st.sector, sme: st.info?.sme ?? false,
             price, high52, down: -(downFromHigh(price, high52) ?? 0),
             highDate: day(last[hi]!.t), newHigh: hi === last.length - 1,
             d1: c.quote.changePct, chg1y: c.periodChangePct, rsBy: rsBySpans(c.bars.map(b => b.c), idxCloses), mcap: st.info?.marketCapCr ?? null,
             rsHighs: rsHighDays(c.bars, index.bars),
+            rsDown: rv?.rsDown ?? null, rsNewHigh: rv?.rsNewHigh ?? false,
           });
         } catch { /* no data: left out */ }
       }

@@ -22,8 +22,19 @@ const MCAP_LABEL: Record<Mcap, string> = { any: "Any", "500cr": "₹500 Cr+", "2
 const MCAP_MIN: Record<Mcap, number> = { any: 0, "500cr": 500, "2kcr": 2000, "10kcr": 10000 };
 const QUICK = [5, 10, 15, 20, 25] as const;
 const DEFAULT_WITHIN = 15;
+// "Based on RS line": the RS line (stock ÷ Nifty 500) against its own 52-week high.
+const RS_QUICK = [2, 5, 10, 15] as const;
+const DEFAULT_RS_WITHIN = 10;
+const SHOWS = ["all", "leads", "newhigh"] as const;
+type Show = (typeof SHOWS)[number];
+const SHOW_LABEL: Record<Show, string> = { all: "All", leads: "RS leads price", newhigh: "RS new high" };
+const LEADS_RS = 2, LEADS_PRICE = 5; // RS within 2% of its high while price is 5%+ below its high
+const leads = (r: NearHighRow) => r.rsDown != null && r.rsDown <= LEADS_RS && r.down >= LEADS_PRICE;
 
 const search = z.object({
+  basis: z.enum(["price", "rs"]).optional().catch(undefined),
+  rsWithin: z.number().min(0.1).max(100).optional().catch(undefined),
+  show: z.enum(SHOWS).optional().catch(undefined),
   within: z.number().min(0.1).max(100).optional().catch(undefined),
   sector: z.string().max(120).optional().catch(undefined),
   mcap: z.enum(MCAPS).optional().catch(undefined),
@@ -79,13 +90,13 @@ function RsChips({ rs, idx }: { rs: NearHighRow["rsBy"]; idx: string }) {
   );
 }
 
-/** Bar filling up to the chosen % (empty = at the high). */
-function DownBar({ down, within }: { down: number; within: number }) {
+/** Bar filling up to the chosen % (empty = at the high). `rs`: the RS-line version, in the RS line's blue. */
+function DownBar({ down, within, rs = false }: { down: number; within: number; rs?: boolean }) {
   const at = down < 0.05;
   return (
     <span className="flex items-center gap-2">
       <span className="relative h-1.5 min-w-[60px] flex-1 overflow-hidden rounded-full bg-muted">
-        <i className={cn("absolute inset-y-0 left-0 rounded-full", down <= 5 ? "bg-positive/70" : "bg-watch/70")} style={{ width: `${Math.min(100, (down / within) * 100)}%` }} />
+        <i className={cn("absolute inset-y-0 left-0 rounded-full", rs ? "bg-[#2563eb]/80" : down <= 5 ? "bg-positive/70" : "bg-watch/70")} style={{ width: `${Math.min(100, (down / within) * 100)}%` }} />
       </span>
       <b className={cn("w-16 text-right font-mono", at && "text-positive")}>{downText(down)}</b>
     </span>
@@ -104,7 +115,11 @@ function NearHighs() {
   const [chartPrefs, setChartPrefs] = useLocalState("sector-charts-prefs", { emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rsLine: true });
   const emas: EmaVisibility = useMemo(() => ({ e10: chartPrefs.emaLines?.e10 ?? false, e21: chartPrefs.emaLines?.e21 ?? true, e50: chartPrefs.emaLines?.e50 ?? true }), [chartPrefs.emaLines]);
 
-  const within = s.within ?? DEFAULT_WITHIN, mcap: Mcap = s.mcap ?? "any", sectorFilter = s.sector ?? "", view = s.view ?? "list", layout = s.layout ?? "focus";
+  const isRs = s.basis === "rs", show: Show = isRs ? (s.show ?? "all") : "all";
+  const within = isRs ? (s.rsWithin ?? DEFAULT_RS_WITHIN) : (s.within ?? DEFAULT_WITHIN);
+  /** Distance from the 52-week high for the chosen basis (price, or the RS line). */
+  const dist = useCallback((r: NearHighRow) => (isRs ? (r.rsDown ?? Infinity) : r.down), [isRs]);
+  const mcap: Mcap = s.mcap ?? "any", sectorFilter = s.sector ?? "", view = s.view ?? "list", layout = s.layout ?? "focus";
   const tf: Timeframe = s.tf ?? "1d", period: Period = fitPeriod(tf, s.period ?? (isIntraday(tf) ? "1S" : "1Y"));
   const [withinText, setWithinText] = useState(String(within));
   useEffect(() => setWithinText(String(within)), [within]);
@@ -144,23 +159,25 @@ function NearHighs() {
 
   // ---- filters: market cap sets the universe; the % sets "near"; sector + search narrow the list
   const universe = useMemo(() => rows.filter(r => mcap === "any" || (r.mcap ?? 0) >= MCAP_MIN[mcap]), [rows, mcap]);
-  const near = useMemo(() => universe.filter(r => r.down <= within), [universe, within]);
+  const near = useMemo(() => universe.filter(r => dist(r) <= within).sort((a, b) => dist(a) - dist(b) || a.down - b.down || a.symbol.localeCompare(b.symbol)), [universe, within, dist]);
   const list = useMemo(() => {
     const ql = q.trim().toUpperCase();
-    return near.filter(r => !sectorFilter || r.sector === sectorFilter).filter(r => !ql || r.symbol.includes(ql) || r.name.toUpperCase().includes(ql));
-  }, [near, sectorFilter, q]);
-  useEffect(() => setShown(PAGE), [within, mcap, sectorFilter, q]);
+    return near.filter(r => !sectorFilter || r.sector === sectorFilter).filter(r => !ql || r.symbol.includes(ql) || r.name.toUpperCase().includes(ql))
+      .filter(r => show === "all" || (show === "leads" ? leads(r) : r.rsNewHigh));
+  }, [near, sectorFilter, q, show]);
+  useEffect(() => setShown(PAGE), [within, mcap, sectorFilter, q, isRs, show]);
 
   const sectorStats = useMemo(() => {
     const m = new Map<string, { sector: string; near: number; total: number }>();
-    for (const r of universe) { const x = m.get(r.sector) ?? m.set(r.sector, { sector: r.sector, near: 0, total: 0 }).get(r.sector)!; x.total++; if (r.down <= within) x.near++; }
+    for (const r of universe) { const x = m.get(r.sector) ?? m.set(r.sector, { sector: r.sector, near: 0, total: 0 }).get(r.sector)!; x.total++; if (dist(r) <= within) x.near++; }
     const share = (x: { near: number; total: number }) => x.near / x.total;
     // by share: sectors with 1–2 stocks go last (1 of 1 = 100% says little)
     const small = (x: { total: number }) => (x.total < 3 ? 1 : 0);
     return [...m.values()].filter(x => x.near > 0).sort((a, b) => statSort === "count" ? b.near - a.near || share(b) - share(a) : small(a) - small(b) || share(b) - share(a) || b.near - a.near || a.sector.localeCompare(b.sector));
-  }, [universe, within, statSort]);
+  }, [universe, within, statSort, dist]);
   const statFor = useMemo(() => new Map(sectorStats.map(x => [x.sector, x])), [sectorStats]);
   const newHighs = universe.filter(r => r.newHigh).length, within5 = universe.filter(r => r.down <= 5).length;
+  const rsNewHighs = universe.filter(r => r.rsNewHigh).length, rsLeads = universe.filter(leads).length;
   const strongSectors = sectorStats.filter(x => x.total >= 3 && x.near / x.total >= 0.5).length;
   const sectorCount = new Set(universe.map(r => r.sector)).size;
   const busy = state.phase === "loading" || state.phase === "working";
@@ -223,8 +240,10 @@ function NearHighs() {
   };
   useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
 
-  const commitWithin = (text: string) => { const v = Number(text); if (Number.isFinite(v) && v >= 0.1 && v <= 100) set({ within: v === DEFAULT_WITHIN ? undefined : v }); else setWithinText(String(within)); };
-  const scope = `within ${within}% of 52W high${sectorFilter ? ` · ${sectorFilter}` : " · all sectors"}${mcap !== "any" ? ` · MCap ${MCAP_LABEL[mcap]}` : ""}`;
+  const setWithin = (v: number) => set(isRs ? { rsWithin: v === DEFAULT_RS_WITHIN ? undefined : v } : { within: v === DEFAULT_WITHIN ? undefined : v });
+  const commitWithin = (text: string) => { const v = Number(text); if (Number.isFinite(v) && v >= 0.1 && v <= 100) setWithin(v); else setWithinText(String(within)); };
+  const quick: readonly number[] = isRs ? RS_QUICK : QUICK;
+  const scope = `${isRs ? `RS line within ${within}% of its 52W high` : `within ${within}% of 52W high`}${show !== "all" ? ` · ${SHOW_LABEL[show]}` : ""}${sectorFilter ? ` · ${sectorFilter}` : " · all sectors"}${mcap !== "any" ? ` · MCap ${MCAP_LABEL[mcap]}` : ""}`;
 
   return (
     <EmaVisibilityContext.Provider value={emas}>
@@ -250,15 +269,21 @@ function NearHighs() {
         {view === "list" ? <>
           {/* Controls */}
           <section aria-label="Filters" className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-md border border-border bg-card p-3">
-            <Field label="Within % of 52W high">
+            <Field label="Based on">
+              <Seg value={isRs ? "rs" : "price"} options={["price", "rs"] as const} label="Based on"
+                render={v => (v === "price" ? "Price" : <span className={isRs ? "text-[#2563eb]" : ""}>RS line (÷ {state.index})</span>)}
+                onChange={v => set({ basis: v === "rs" ? "rs" : undefined, show: undefined })} />
+            </Field>
+            <Field label={isRs ? "RS within % of its 52W high" : "Within % of 52W high"}>
               <span className="flex items-center gap-2">
                 <label className="flex h-8 w-20 items-center gap-1 rounded-md border border-input bg-card px-2">
-                  <input value={withinText} inputMode="decimal" aria-label="Within % of 52-week high" onChange={e => setWithinText(e.target.value)} onBlur={e => commitWithin(e.target.value)}
+                  <input value={withinText} inputMode="decimal" aria-label={isRs ? "RS line within % of its 52-week high" : "Within % of 52-week high"} onChange={e => setWithinText(e.target.value)} onBlur={e => commitWithin(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") commitWithin((e.target as HTMLInputElement).value); }} className="w-full min-w-0 bg-transparent font-mono text-xs font-bold outline-none" />%
                 </label>
-                <Seg value={QUICK.includes(within as (typeof QUICK)[number]) ? (within as (typeof QUICK)[number]) : null} options={QUICK} label="Quick %" render={v => `${v}%`} onChange={v => set({ within: v === DEFAULT_WITHIN ? undefined : v })} />
+                <Seg value={quick.includes(within) ? within : null} options={quick} label="Quick %" render={v => `${v}%`} onChange={setWithin} />
               </span>
             </Field>
+            {isRs && <Field label="Show"><Seg value={show} options={SHOWS} label="Show" render={v => SHOW_LABEL[v]} onChange={v => set({ show: v === "all" ? undefined : v })} /></Field>}
             <Field label="Search">
               <label className="flex h-8 w-48 items-center gap-2 rounded-md border border-input bg-card px-2 text-muted-foreground">
                 <Search size={13} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Symbol or company" className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none" />
@@ -281,15 +306,22 @@ function NearHighs() {
 
           {/* Summary */}
           <section aria-label="Summary" className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-md border border-border bg-card px-4 py-3">
-            <Kpi label={`Stocks within ${within}%`} value={near.length} sub={`of ${universe.length.toLocaleString("en-IN")}`} />
-            <Kpi label="New 52W high" value={newHighs} sub="last session" className="text-positive" />
-            <Kpi label="Within 5%" value={within5} sub="very close" />
-            <Kpi label="Sectors ≥ 50% near high" value={strongSectors} sub={`of ${sectorCount} · 3+ stocks`} className="text-primary" />
+            {isRs ? <>
+              <Kpi label={`RS within ${within}% of its high`} value={near.length} sub={`of ${universe.length.toLocaleString("en-IN")}`} />
+              <Kpi label="RS new 52W high" value={rsNewHighs} sub="last session" className="text-[#2563eb]" />
+              <Kpi label="RS leads price" value={rsLeads} sub={`RS ≤ ${LEADS_RS}% from high, price ≥ ${LEADS_PRICE}% below`} className="text-positive" />
+              <Kpi label={`Sectors ≥ 50% RS within ${within}%`} value={strongSectors} sub={`of ${sectorCount} · 3+ stocks`} className="text-primary" />
+            </> : <>
+              <Kpi label={`Stocks within ${within}%`} value={near.length} sub={`of ${universe.length.toLocaleString("en-IN")}`} />
+              <Kpi label="New 52W high" value={newHighs} sub="last session" className="text-positive" />
+              <Kpi label="Within 5%" value={within5} sub="very close" />
+              <Kpi label="Sectors ≥ 50% near high" value={strongSectors} sub={`of ${sectorCount} · 3+ stocks`} className="text-primary" />
+            </>}
             <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
               {state.phase === "loading" && <><LoaderCircle size={12} className="animate-spin" />Loading daily data · {state.done} of {state.total}</>}
               {state.phase === "working" && <><LoaderCircle size={12} className="animate-spin" />Finding 52W highs…</>}
               {state.phase === "error" && <span className="flex items-center gap-1 text-failed"><TriangleAlert size={12} />{state.error}</span>}
-              {state.phase === "ready" && <>Daily data{state.asOf ? ` · to ${dateText(state.asOf)}` : ""}{state.missing > 0 ? ` · ${state.missing} without data` : ""} · sorted by distance from high</>}
+              {state.phase === "ready" && <>{isRs ? `RS = stock ÷ ${state.index}, daily closes` : "Daily data"}{state.asOf ? ` · to ${dateText(state.asOf)}` : ""}{state.missing > 0 ? ` · ${state.missing} without data` : ""} · sorted by {isRs ? "RS distance from its high" : "distance from high"}</>}
             </span>
           </section>
           {busy && <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width]" style={{ width: `${state.total ? (state.done / state.total) * 100 : 0}%` }} /></div>}
@@ -300,14 +332,38 @@ function NearHighs() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead className="bg-muted text-left text-[11px] text-muted-foreground">
-                    <tr>
-                      <th className="px-2 py-2">#</th><th className="px-2 py-2">Stock</th><th className="px-2 py-2">Sector</th><th className="px-2 py-2 text-right">Price</th>
-                      <th className="px-2 py-2 text-right">52W high</th><th className="px-2 py-2">Down from high ↑</th><th className="px-2 py-2 text-right">1D</th><th className="px-2 py-2 text-right">1Y</th>
-                      <th className="px-2 py-2">RS vs {state.index === "Nifty 500" ? "N500" : state.index}</th><th className="px-2 py-2 text-right">MCap</th>
-                    </tr>
+                    {isRs ? (
+                      <tr>
+                        <th className="px-2 py-2">#</th><th className="px-2 py-2">Stock</th><th className="px-2 py-2">Sector</th>
+                        <th className="px-2 py-2 text-[#2563eb]">RS line vs its 52W high ↑</th><th className="px-2 py-2">Price vs 52W high</th>
+                        <th className="px-2 py-2 text-right">1D</th><th className="px-2 py-2 text-right" title={`RS vs ${state.index} over the last 63 trading days`}>3M RS</th><th className="px-2 py-2 text-right">1Y</th><th className="px-2 py-2 text-right">MCap</th>
+                      </tr>
+                    ) : (
+                      <tr>
+                        <th className="px-2 py-2">#</th><th className="px-2 py-2">Stock</th><th className="px-2 py-2">Sector</th><th className="px-2 py-2 text-right">Price</th>
+                        <th className="px-2 py-2 text-right">52W high</th><th className="px-2 py-2">Down from high ↑</th><th className="px-2 py-2 text-right">1D</th><th className="px-2 py-2 text-right">1Y</th>
+                        <th className="px-2 py-2">RS vs {state.index === "Nifty 500" ? "N500" : state.index}</th><th className="px-2 py-2 text-right">MCap</th>
+                      </tr>
+                    )}
                   </thead>
                   <tbody>
-                    {list.slice(0, shown).map((r, i) => (
+                    {isRs ? list.slice(0, shown).map((r, i) => (
+                      <tr key={r.symbol} onClick={() => startScan(r.symbol)} className="cursor-pointer border-t border-border hover:bg-accent/60" title={`Open ${r.symbol} chart (scan from here)`}>
+                        <td className="px-2 py-1.5 font-mono font-bold text-muted-foreground">{i + 1}</td>
+                        <td className="px-2 py-1.5"><b className="font-mono">{r.symbol}</b>
+                          {r.rsNewHigh && <span className="ml-1.5 whitespace-nowrap rounded bg-[#2563eb]/10 px-1 text-[9px] font-bold text-[#2563eb]" title={`RS line (÷ ${state.index}) set a new 52-week high on the latest session`}>● RS NEW HIGH</span>}
+                          {leads(r) && <span className="ml-1.5 whitespace-nowrap rounded bg-positive/10 px-1 text-[9px] font-bold text-positive" title={`RS line within ${LEADS_RS}% of its high while the price is ${r.down.toFixed(1)}% below its own high`}>RS LEADS</span>}
+                          {r.sme && <span className="ml-1.5 rounded bg-muted px-1 text-[9px]">SME</span>}
+                          <div className="max-w-[160px] truncate font-sans text-[11px] text-muted-foreground">{r.name}</div></td>
+                        <td className="px-2 py-1.5"><div className="max-w-[150px] truncate" title={r.sector}>{r.sector}</div></td>
+                        <td className="w-[190px] px-2 py-1.5"><DownBar down={r.rsDown ?? 0} within={within} rs /></td>
+                        <td className="w-[170px] px-2 py-1.5" title={`52W high ${money(r.high52)} on ${dateText(r.highDate)}`}><DownBar down={r.down} within={DEFAULT_WITHIN} /></td>
+                        <td className={cn("px-2 py-1.5 text-right font-mono", tone(r.d1))}>{pct(r.d1)}</td>
+                        <td className={cn("px-2 py-1.5 text-right font-mono", tone(r.rsBy.m3))}>{pct(r.rsBy.m3)}</td>
+                        <td className={cn("px-2 py-1.5 text-right font-mono", tone(r.chg1y))}>{pct(r.chg1y)}</td>
+                        <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-muted-foreground">{capCr(r.mcap)}</td>
+                      </tr>
+                    )) : list.slice(0, shown).map((r, i) => (
                       <tr key={r.symbol} onClick={() => startScan(r.symbol)} className="cursor-pointer border-t border-border hover:bg-accent/60" title={`Open ${r.symbol} chart (scan from here)`}>
                         <td className="px-2 py-1.5 font-mono font-bold text-muted-foreground">{i + 1}</td>
                         <td className="px-2 py-1.5"><b className="font-mono">{r.symbol}</b>{r.newHigh && <span className="ml-1.5 whitespace-nowrap rounded bg-positive/10 px-1 text-[9px] font-bold text-positive" title={`New 52-week high on ${dateText(r.highDate)}`}>NEW HIGH</span>}{r.sme && <span className="ml-1.5 rounded bg-muted px-1 text-[9px]">SME</span>}
@@ -322,18 +378,18 @@ function NearHighs() {
                         <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-muted-foreground">{capCr(r.mcap)}</td>
                       </tr>
                     ))}
-                    {state.phase === "ready" && !list.length && <tr><td colSpan={10} className="px-3 py-10 text-center text-muted-foreground">No stock is within {within}% of its 52-week high with these filters.</td></tr>}
+                    {state.phase === "ready" && !list.length && <tr><td colSpan={10} className="px-3 py-10 text-center text-muted-foreground">{isRs ? `No stock's RS line is within ${within}% of its 52-week high with these filters.` : `No stock is within ${within}% of its 52-week high with these filters.`}</td></tr>}
                     {busy && !rows.length && <tr><td colSpan={10} className="px-3 py-10 text-center text-muted-foreground"><LoaderCircle size={14} className="mr-1 inline animate-spin" />Loading every stock's daily data (first time takes a while; then it is cached)…</td></tr>}
                   </tbody>
                 </table>
               </div>
               {list.length > shown && <div className="border-t border-border p-2 text-center"><Button size="sm" variant="outline" onClick={() => setShown(n => n + PAGE)}>Show {Math.min(PAGE, list.length - shown)} more</Button></div>}
-              <div className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">52W high = highest daily high of the last year. Click a row to scan charts from that stock.</div>
+              <div className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">{isRs ? `RS line = stock ÷ ${state.index} on daily closes; its 52W high is the highest RS of the last year. RS leads = RS within ${LEADS_RS}% of its high while price is ${LEADS_PRICE}%+ below its own high. ` : "52W high = highest daily high of the last year. "}Click a row to scan charts from that stock.</div>
             </section>
 
             {/* Sector stats */}
             <section aria-label="Sectors near highs" className="w-full shrink-0 self-start overflow-hidden rounded-md border border-border bg-card xl:w-[360px]">
-              <div className="border-b border-border px-3 py-2 text-sm font-semibold">Sectors near highs <span className="text-[11px] font-normal text-muted-foreground">stocks within {within}% of high</span></div>
+              <div className="border-b border-border px-3 py-2 text-sm font-semibold">{isRs ? "Sectors with RS near highs" : "Sectors near highs"} <span className="text-[11px] font-normal text-muted-foreground">{isRs ? `RS within ${within}% of its high` : `stocks within ${within}% of high`}</span></div>
               <div className="flex items-center gap-2 border-b border-border px-3 py-2">
                 <Seg value={statSort} options={["share", "count"] as const} label="Sort sectors" render={v => (v === "share" ? "By share" : "By count")} onChange={setStatSort} />
                 {sectorFilter ? <button type="button" onClick={() => set({ sector: undefined })} className="ml-auto flex items-center gap-1 text-[11px] text-primary hover:underline"><X size={12} />Clear sector</button>
@@ -345,11 +401,11 @@ function NearHighs() {
                   {(allSectors ? sectorStats : sectorStats.slice(0, 15)).map(x => {
                     const sh = (x.near / x.total) * 100, on = x.sector === sectorFilter;
                     return (
-                      <tr key={x.sector} onClick={() => set({ sector: on ? undefined : x.sector })} className={cn("cursor-pointer border-t border-border hover:bg-accent/60", on && "bg-primary/10")} title={`${x.near} of ${x.total} ${x.sector} stocks are within ${within}% of their 52W high`}>
+                      <tr key={x.sector} onClick={() => set({ sector: on ? undefined : x.sector })} className={cn("cursor-pointer border-t border-border hover:bg-accent/60", on && "bg-primary/10")} title={`${x.near} of ${x.total} ${x.sector} stocks ${isRs ? "have their RS line within" : "are within"} ${within}% of ${isRs ? "its" : "their"} 52W high`}>
                         <td className="px-3 py-1.5"><div className="max-w-[170px] truncate">{x.sector}</div></td>
                         <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono"><b>{x.near}</b> / {x.total}</td>
                         <td className="px-3 py-1.5"><span className="flex items-center gap-1.5">
-                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><i className={cn("block h-full", sh >= 50 ? "bg-positive" : sh >= 25 ? "bg-watch" : "bg-failed")} style={{ width: `${sh}%` }} /></span>
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><i className={cn("block h-full", isRs ? "bg-[#2563eb]" : sh >= 50 ? "bg-positive" : sh >= 25 ? "bg-watch" : "bg-failed")} style={{ width: `${sh}%` }} /></span>
                           <span className="w-8 text-right font-mono text-[10px]">{sh.toFixed(0)}%</span></span></td>
                       </tr>
                     );
@@ -416,6 +472,7 @@ function NearHighs() {
                     <Kv k="High made on" v={`${dateText(cur.highDate)}${cur.newHigh ? " (latest)" : ""}`} />
                     <Kv k="Down from high" v={cur.down < 0.05 ? "at high" : `−${cur.down.toFixed(2)}%`} />
                     <Kv k="To reach high" v={cur.down < 0.05 ? "–" : `+${((cur.high52 / cur.price - 1) * 100).toFixed(2)}%`} />
+                    <Kv k={`RS line vs its 52W high`} v={cur.rsDown == null ? "–" : `${cur.rsDown < 0.05 ? "at high" : `−${cur.rsDown.toFixed(2)}%`}${cur.rsNewHigh ? " · new high" : ""}${leads(cur) ? " · leads price" : ""}`} />
                     <Kv k="Sector" v={cur.sector} />
                     {statFor.get(cur.sector) && <Kv k="Sector near highs" v={`${statFor.get(cur.sector)!.near} of ${statFor.get(cur.sector)!.total} (${Math.round((statFor.get(cur.sector)!.near / statFor.get(cur.sector)!.total) * 100)}%)`} />}
                     <Kv k="Market cap" v={capCr(cur.mcap)} />
