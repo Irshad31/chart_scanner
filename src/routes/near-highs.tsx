@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { DataSourcePicker, useDataSource } from "@/components/DataSource";
-import { CandleChart, ChartKey, EmaVisibilityContext, type EmaVisibility } from "@/components/sector-charts/CandleChart";
+import { CandleChart, ChartKey, EmaVisibilityContext, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
+import { buildRsLine } from "@/lib/sector-charts/rs-line";
 import { useLocalState } from "@/hooks/use-local-state";
 import { marketPhase, money } from "@/lib/display";
 import { listSectors, loadNearHighs, loadSectorStats, loadStockChart, type NearHighRow } from "@/lib/sector-charts/sector.functions";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/near-highs")({
 });
 
 const BATCH = 40, PARALLEL = 2, PAGE = 100, GRID_PAGE = 12, CHART_CONCURRENCY = 4;
+const BENCH = "^CRSLDX"; // Nifty 500: the RS line on the scan charts
 const pct = (v: number | null | undefined, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : ""}${v.toFixed(d)}%`);
 const tone = (v: number | null | undefined) => (v == null ? "text-muted-foreground" : v >= 0 ? "text-positive" : "text-failed");
 const capCr = (v: number | null) => (v == null ? "–" : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L Cr` : `₹${Math.round(v).toLocaleString("en-IN")} Cr`);
@@ -99,7 +101,7 @@ function NearHighs() {
   const set = useCallback((patch: Partial<Search>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
   const runStats = useServerFn(loadSectorStats), runNear = useServerFn(loadNearHighs), runChart = useServerFn(loadStockChart);
   const [source, setSource] = useDataSource();
-  const [chartPrefs, setChartPrefs] = useLocalState("sector-charts-prefs", { emaLines: { e10: false, e21: true, e50: true } as EmaVisibility });
+  const [chartPrefs, setChartPrefs] = useLocalState("sector-charts-prefs", { emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rsLine: true });
   const emas: EmaVisibility = useMemo(() => ({ e10: chartPrefs.emaLines?.e10 ?? false, e21: chartPrefs.emaLines?.e21 ?? true, e50: chartPrefs.emaLines?.e50 ?? true }), [chartPrefs.emaLines]);
 
   const within = s.within ?? DEFAULT_WITHIN, mcap: Mcap = s.mcap ?? "any", sectorFilter = s.sector ?? "", view = s.view ?? "list", layout = s.layout ?? "focus";
@@ -167,6 +169,9 @@ function NearHighs() {
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const entriesRef = useRef(entries); entriesRef.current = entries;
   const keyOf = useCallback((sym: string) => `${source}|${sym}|${tf}|${period}`, [source, tf, period]);
+  // RS line: stock ÷ Nifty 500 on the same timeframe; blue dots = new 52-week RS highs (daily charts)
+  const rsOn = chartPrefs.rsLine ?? true;
+  const rsFor = (r: NearHighRow): RsLine | null => (rsOn ? buildRsLine(entries[keyOf(r.symbol)]?.data?.bars, entries[keyOf(BENCH)]?.data?.bars, r.rsHighs, !isIntraday(tf), state.index) : null);
   const inflight = useRef(new Set<string>());
   const queue = useRef<string[]>([]);
   const pump = useCallback(() => {
@@ -195,8 +200,8 @@ function NearHighs() {
   const wantKey = view !== "scan" ? "" : layout === "focus" ? `${keyOf("")}|${cur?.symbol}|${strip.map(r => r.symbol).join(",")}` : `${keyOf("")}|${gridRows.map(r => r.symbol).join(",")}`;
   useEffect(() => {
     if (!wantKey) return;
-    if (layout === "focus" && cur) want([cur.symbol, ...list.slice(scanIdx + 1, scanIdx + 3).map(r => r.symbol), ...strip.map(r => r.symbol)]);
-    else want(gridRows.map(r => r.symbol));
+    if (layout === "focus" && cur) want([BENCH, cur.symbol, ...list.slice(scanIdx + 1, scanIdx + 3).map(r => r.symbol), ...strip.map(r => r.symbol)]);
+    else want([BENCH, ...gridRows.map(r => r.symbol)]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantKey]);
 
@@ -379,7 +384,8 @@ function NearHighs() {
               )}
             </section>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setChartPrefs({ ...chartPrefs, emaLines: { ...emas, [k]: on } })} />
+              <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setChartPrefs({ ...chartPrefs, emaLines: { ...emas, [k]: on } })}
+                rsLine={{ on: rsOn, bench: state.index, onToggle: on => setChartPrefs({ ...chartPrefs, rsLine: on }) }} />
               <span className="flex items-center gap-3 text-[11px] text-muted-foreground"><span className="flex items-center gap-1"><i className="block w-3.5 border-t-2 border-dashed border-positive" />52W high</span>Keys: ← → stock · g f layout · Esc list</span>
             </div>
 
@@ -402,7 +408,7 @@ function NearHighs() {
                         {cur.down < 0.05 ? "At 52W high" : `−${cur.down.toFixed(1)}% from 52W high`} {money(cur.high52)}
                       </span>
                     </div>
-                    <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={480} high={cur.high52} label={cur.symbol} onRetry={() => want([cur.symbol])} />
+                    <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={480} high={cur.high52} label={cur.symbol} rs={rsFor(cur)} onRetry={() => want([cur.symbol])} />
                   </section>
                   <aside className="flex w-full shrink-0 flex-col rounded-md border border-border bg-card p-4 xl:w-72">
                     <h2 className="mb-2 text-sm font-semibold">Near-high details</h2>
@@ -445,7 +451,7 @@ function NearHighs() {
                       </span>
                     </div>
                     <RsChips rs={r.rsBy} idx={state.index} />
-                    <ChartBox entry={entries[keyOf(r.symbol)]} tf={tf} period={period} height={220} high={r.high52} label={r.symbol} onRetry={() => want([r.symbol])} />
+                    <ChartBox entry={entries[keyOf(r.symbol)]} tf={tf} period={period} height={220} high={r.high52} label={r.symbol} rs={rsFor(r)} onRetry={() => want([r.symbol])} />
                   </article>
                 ))}
               </div>
@@ -472,8 +478,8 @@ function Kv({ k, v }: { k: string; v: string }) {
   return <div className="flex justify-between gap-3 border-b border-border/60 py-1.5 text-xs"><span className="shrink-0 text-muted-foreground">{k}</span><b className="truncate text-right font-mono font-medium">{v}</b></div>;
 }
 
-function ChartBox({ entry, tf, period, height, high, label, onRetry }: { entry: Entry | undefined; tf: Timeframe; period: Period; height: number; high: number; label: string; onRetry: () => void }) {
-  if (entry?.data) return <CandleChart bars={entry.data.bars} timeframe={tf} period={period} height={height} baseLine={entry.data.baseClose} highLine={high} axes label={`${label} ${TIMEFRAME_LABEL[tf]} chart`} />;
+function ChartBox({ entry, tf, period, height, high, label, onRetry, rs }: { entry: Entry | undefined; tf: Timeframe; period: Period; height: number; high: number; label: string; onRetry: () => void; rs: RsLine | null }) {
+  if (entry?.data) return <CandleChart bars={entry.data.bars} timeframe={tf} period={period} height={height} baseLine={entry.data.baseClose} highLine={high} axes rs={rs} label={`${label} ${TIMEFRAME_LABEL[tf]} chart`} />;
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded bg-muted/60 text-xs text-muted-foreground" style={{ height }}>
       {entry?.state === "error" ? <><span className="flex items-center gap-1 px-3 text-center text-failed"><TriangleAlert size={13} />{entry.error}</span><Button size="sm" variant="ghost" onClick={onRetry}>Try again</Button></>

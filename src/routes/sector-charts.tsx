@@ -15,6 +15,7 @@ import { marketPhase, money } from "@/lib/display";
 import { listSectors, loadLeadership, loadLiveQuote, loadStockChart } from "@/lib/sector-charts/sector.functions";
 import { DEFAULT_LEADERSHIP_PARAMS, RS_SPANS, normalizeLeadershipParams, type Leadership, type LeadershipParams, type RsSpan } from "@/lib/sector-charts/leadership";
 import { LeadershipPanel, RankBadge, ScoreStrip } from "@/components/sector-charts/Leadership";
+import { buildRsLine } from "@/lib/sector-charts/rs-line";
 import {
   BENCHMARKS, BENCH_KEYS, EXCHANGES, LAYOUTS, PERIODS, PERIOD_LABEL, SORTS, SORT_LABEL, TIMEFRAMES, TIMEFRAME_LABEL,
   downFromHigh, fitPeriod, isIntraday, periodsFor, relativeStrength,
@@ -186,21 +187,8 @@ function SectorCharts() {
   // Blue dots (daily charts): days the server found a new 52-week RS high.
   const benchBars = benchEntry?.data?.bars;
   const rsOn = prefs.rsLine ?? true;
-  const rsLineFor = useCallback((bars: Bar[] | undefined, highs: string[] | undefined): RsLine | null => {
-    if (!rsOn || !bars?.length || !benchBars?.length) return null;
-    let j = 0;
-    const values = bars.map(b => {
-      while (j + 1 < benchBars.length && benchBars[j + 1]!.t <= b.t) j++;
-      const ic = benchBars[j]!.t <= b.t ? benchBars[j]!.c : null;
-      return ic ? b.c / ic : null;
-    });
-    let dots: Set<number> | undefined;
-    if (!isIntraday(tf) && highs?.length) {
-      const want = new Set(highs), day = (t: number) => new Date((t + 5.5 * 3600) * 1000).toISOString().slice(0, 10);
-      dots = new Set(bars.flatMap((b, i) => (want.has(day(b.t)) ? [i] : [])));
-    }
-    return { values, dots, bench: bench.name };
-  }, [rsOn, benchBars, tf, bench.name]);
+  const rsLineFor = useCallback((bars: Bar[] | undefined, highs: string[] | undefined): RsLine | null =>
+    (rsOn ? buildRsLine(bars, benchBars, highs, !isIntraday(tf), bench.name) : null), [rsOn, benchBars, tf, bench.name]);
   const rows = useMemo(() => {
     const base = (group?.stocks ?? []).map(st => {
       const e = entries[keyOf(st.symbol)];

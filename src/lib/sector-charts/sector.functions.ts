@@ -192,6 +192,7 @@ export type NearHighRow = {
   highDate: string | null; // day of the highest daily candle of the last 250 (YYYY-MM-DD, IST)
   newHigh: boolean; // that candle is the latest one
   d1: number | null; chg1y: number | null; rsBy: Record<RsSpan, number | null>; mcap: number | null;
+  rsHighs: string[]; // days of new 52-week RS highs vs the index (blue dots on daily charts)
 };
 
 // Every stock's distance from its 52-week high, from the shared daily 1Y chart cache
@@ -220,6 +221,7 @@ export const loadNearHighs = createServerFn({ method: "POST" })
             price, high52, down: -(downFromHigh(price, high52) ?? 0),
             highDate: day(last[hi]!.t), newHigh: hi === last.length - 1,
             d1: c.quote.changePct, chg1y: c.periodChangePct, rsBy: rsBySpans(c.bars.map(b => b.c), idxCloses), mcap: st.info?.marketCapCr ?? null,
+            rsHighs: rsHighDays(c.bars, index.bars),
           });
         } catch { /* no data: left out */ }
       }
