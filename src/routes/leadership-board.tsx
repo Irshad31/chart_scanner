@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { Boxes, LayoutList, LoaderCircle, RefreshCw, Search, Settings2, Star, Table2, TrendingUp, TriangleAlert, X } from "lucide-react";
+import { Boxes, LayoutList, LoaderCircle, RefreshCw, Search, Settings2, Star, Table2, TrendingUp, Activity, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
@@ -112,6 +112,7 @@ function LeadershipBoard() {
           <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
           <Button size="sm" variant="active" aria-current="page"><Star size={14} />Leadership board</Button>
           <Button asChild size="sm" variant="ghost"><Link to="/near-highs"><TrendingUp size={14} />Near 52W high</Link></Button>
+          <Button asChild size="sm" variant="ghost"><Link to="/market-breadth"><Activity size={14} />Market breadth</Link></Button>
         </nav>
         <div className="market-pill"><i className={marketPhase().open ? "!bg-positive" : ""} />{marketPhase().label}</div>
         <ScreenerSync />

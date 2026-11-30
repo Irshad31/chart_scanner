@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { ArrowDownRight, ArrowUpRight, Boxes, Star, TrendingUp, Table2, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Boxes, Star, TrendingUp, Activity, Table2, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { DataSourcePicker, useDataSource } from "@/components/DataSource";
@@ -267,6 +267,7 @@ function SectorCharts() {
           <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
           <Button asChild size="sm" variant="ghost"><Link to="/leadership-board"><Star size={14} />Leadership board</Link></Button>
           <Button asChild size="sm" variant="ghost"><Link to="/near-highs"><TrendingUp size={14} />Near 52W high</Link></Button>
+          <Button asChild size="sm" variant="ghost"><Link to="/market-breadth"><Activity size={14} />Market breadth</Link></Button>
         </nav>
         <div className="market-pill">
           {benchEntry?.data && <span className="hidden items-center gap-1 lg:flex">{bench.name} <b className={tone(benchPct)}>{pct(benchPct)}</b><small>{PERIOD_LABEL[period].toLowerCase()}</small></span>}

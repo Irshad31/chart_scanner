@@ -36,3 +36,6 @@ dist-ssr
 .env.*
 !.env.example
 .zerodha-session.json
+
+# NSE bhavcopy / list cache (Market breadth)
+.cache/
