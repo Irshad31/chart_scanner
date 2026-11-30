@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { Boxes, LayoutList, LoaderCircle, Play, RefreshCw, Search, Settings2, Star, Table2, TrendingUp, Activity, TriangleAlert, X } from "lucide-react";
+import { LoaderCircle, Play, RefreshCw, Settings2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ScreenerSync } from "@/components/ScreenerSync";
-import { DataSourcePicker, useDataSource } from "@/components/DataSource";
+import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
+import { Field, Note, Progress, SearchBox, Segmented, Toolbar, ToolbarRow, selectClass } from "@/components/controls";
+import { DataMenu, useDataSource } from "@/components/DataSource";
 import { LeadershipSettings, ScoreBar } from "@/components/sector-charts/Leadership";
 import { ChartScanner, type ScanItem } from "@/components/sector-charts/ChartScanner";
 import { useLocalState } from "@/hooks/use-local-state";
-import { marketPhase } from "@/lib/display";
 import { listSectors, loadLeadershipBoard, loadSectorStats, type BoardRow, type BoardScore } from "@/lib/sector-charts/sector.functions";
 import { DEFAULT_LEADERSHIP_PARAMS, LEADERSHIP_PARTS, normalizeLeadershipParams, type LeadershipParams } from "@/lib/sector-charts/leadership";
 import { PERIODS, TIMEFRAMES, fitPeriod, isIntraday, type Period, type Timeframe } from "@/lib/sector-charts/types";
@@ -140,69 +139,56 @@ function LeadershipBoard() {
 
   return (
     <div className="min-h-screen">
-      <header className="app-header">
-        <div className="brand-mark"><Boxes size={17} /></div>
-        <div><b>NSE Sector Charts</b><span>Leadership board</span></div>
-        <nav>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-charts"><LayoutList size={14} />Sector charts</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
-          <Button size="sm" variant="active" aria-current="page"><Star size={14} />Leadership board</Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/near-highs"><TrendingUp size={14} />Near 52W high</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/market-breadth"><Activity size={14} />Market breadth</Link></Button>
-        </nav>
-        <div className="market-pill"><i className={marketPhase().open ? "!bg-positive" : ""} />{marketPhase().label}</div>
-        <ScreenerSync />
-        <ThemeToggle />
-      </header>
+      <AppHeader page="/leadership-board" />
 
-      <main className="app-main space-y-3">
-        <h1 className="sr-only">Leadership board</h1>
+      <AppMain title="Leadership board">
         {view === "scan" ? (
           <ChartScanner items={scanItems} scope={scope} sortNote="sorted by Leadership score" detailsTitle="Leadership details" benchName={state.index} source={source}
             busy={busy} state={{ layout, stock: s.stock, tf, period, page: s.page ?? 0 }} onChange={p => set(p)} />
         ) : <>
 
         {/* Controls */}
-        <section aria-label="Board controls" className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-md border border-border bg-card p-3">
-          <Field label="Scores">
-            <Seg value={mode} options={MODES} label="Scoring" onChange={v => set({ mode: v })} render={v => (v === "sector" ? "Sector-relative" : "Market-wide")}
-              title={v => (v === "sector" ? "Ranked within each sector: the same scores as the Sector charts badges" : "Ranked against every stock: scores comparable across sectors")} />
-          </Field>
-          <Field label="Search">
-            <label className="flex h-8 w-52 items-center gap-2 rounded-md border border-input bg-card px-2 text-muted-foreground">
-              <Search size={13} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Symbol or company" className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none" />
-              {q && <button type="button" aria-label="Clear" onClick={() => setQ("")}><X size={13} /></button>}
-            </label>
-          </Field>
-          <Field label="Sector">
-            <select value={sectorFilter} onChange={e => set({ sector: e.target.value || undefined })} className="h-8 w-52 rounded-md border border-input bg-card px-2 text-xs" aria-label="Sector">
-              <option value="">All sectors</option>
-              {sectors.map(g => <option key={g.sector} value={g.sector}>{g.sector} ({g.stocks.length})</option>)}
-            </select>
-          </Field>
-          <Field label="Tier"><Seg value={tier} options={TIERS} label="Tier" onChange={v => set({ tier: v === "all" ? undefined : v })} render={v => (v === "all" ? "All" : v)} /></Field>
-          <Field label="Min score">
-            <input type="number" min={0} max={100} value={prefs.minScore} onChange={e => setPrefs({ ...prefs, minScore: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })}
-              className="h-8 w-20 rounded-md border border-input bg-card px-2 font-mono text-xs" aria-label="Minimum score" />
-          </Field>
-          <label className="flex h-8 items-center gap-1.5 text-xs"><input type="checkbox" checked={prefs.onlyFirst} onChange={e => setPrefs({ ...prefs, onlyFirst: e.target.checked })} />Sector #1 only</label>
-          <DataSourcePicker value={source} onChange={setSource} />
-          <Button size="sm" variant="primary" className="ml-auto" onClick={startScan} disabled={!filtered.length}><Play size={13} />Scan charts ({filtered.length})</Button>
-          <button type="button" onClick={() => setSettings(true)} className={cn("flex h-8 items-center gap-1 rounded-md border border-input px-2.5 text-xs hover:bg-muted", custom && "border-primary/50 font-medium text-primary")}>
-            <Settings2 size={14} />Settings{custom && " (custom)"}
-          </button>
-        </section>
+        <Toolbar label="Board controls">
+          <ToolbarRow>
+            <Field label="Scores">
+              <Segmented value={mode} options={MODES} label="Scoring" onChange={v => set({ mode: v })} render={v => (v === "sector" ? "Sector-relative" : "Market-wide")}
+                title={v => (v === "sector" ? "Ranked within each sector: the same scores as the Sector charts badges" : "Ranked against every stock: scores comparable across sectors")} />
+            </Field>
+            <Field label="Tier"><Segmented value={tier} options={TIERS} label="Tier" onChange={v => set({ tier: v === "all" ? undefined : v })} render={v => (v === "all" ? "All" : v)} /></Field>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+              <DataMenu source={source} onSource={setSource} />
+              <Button size="sm" variant="outline" onClick={() => setSettings(true)} className={cn(custom && "border-primary/50 text-primary")} title="Change the parts, weights and thresholds of the score">
+                <Settings2 size={14} />Score settings{custom && " (custom)"}
+              </Button>
+              <Button size="sm" variant="primary" onClick={startScan} disabled={!filtered.length}><Play size={13} />Scan charts <span className="font-mono">{filtered.length}</span></Button>
+            </div>
+          </ToolbarRow>
+          <ToolbarRow>
+            <Field label="Search" className="w-full sm:w-auto"><SearchBox value={q} onChange={setQ} placeholder="Symbol or company" label="Search stocks" className="sm:w-52" /></Field>
+            <Field label="Sector" className="w-full sm:w-auto">
+              <select value={sectorFilter} onChange={e => set({ sector: e.target.value || undefined })} className={cn(selectClass, "sm:w-56")} aria-label="Sector">
+                <option value="">All sectors</option>
+                {sectors.map(g => <option key={g.sector} value={g.sector}>{g.sector} ({g.stocks.length})</option>)}
+              </select>
+            </Field>
+            <Field label="Min score">
+              <input type="number" min={0} max={100} value={prefs.minScore} onChange={e => setPrefs({ ...prefs, minScore: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })}
+                className={cn(selectClass, "w-20 font-mono")} aria-label="Minimum score" />
+            </Field>
+            <label className="flex h-8 items-center gap-1.5 text-xs"><input type="checkbox" checked={prefs.onlyFirst} onChange={e => setPrefs({ ...prefs, onlyFirst: e.target.checked })} />Sector #1 only</label>
+          </ToolbarRow>
+        </Toolbar>
 
         <div>
           <div className="min-w-0 space-y-3">
             {/* Summary */}
-            <section aria-label="Board summary" className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md border border-border bg-card px-4 py-2.5 text-xs">
+            <section aria-label="Board summary" className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-xs">
               <span>Stocks <b className="font-mono text-sm">{rows.length}</b></span>
               <span>Strong (≥{params.strong}) <b className="font-mono text-sm text-positive">{count("Strong")}</b></span>
               <span>Average <b className="font-mono text-sm text-watch">{count("Average")}</b></span>
               <span>Weak (&lt;{params.average}) <b className="font-mono text-sm text-failed">{count("Weak")}</b></span>
-              <span className="text-muted-foreground">{mode === "sector" ? "Scored within each sector (same as Sector charts)" : `Scored against all ${rows.length} stocks`}</span>
-              <span className="ml-auto flex items-center gap-2 text-muted-foreground">
+              <span className="hidden text-muted-foreground lg:inline">{mode === "sector" ? "Scored within each sector (same as Sector charts)" : `Scored against all ${rows.length} stocks`}</span>
+              <span className="flex w-full items-center justify-between gap-2 text-muted-foreground sm:ml-auto sm:w-auto sm:justify-end">
                 {state.phase === "loading" && <><LoaderCircle size={12} className="animate-spin" />Loading daily data · {state.done} of {state.total}</>}
                 {state.phase === "scoring" && <><LoaderCircle size={12} className="animate-spin" />Scoring…</>}
                 {state.phase === "error" && <span className="flex items-center gap-1 text-failed"><TriangleAlert size={12} />{state.error}</span>}
@@ -210,23 +196,23 @@ function LeadershipBoard() {
                 <Button size="sm" variant="ghost" onClick={() => void load()} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
               </span>
             </section>
-            {busy && <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width]" style={{ width: `${state.total ? (state.done / state.total) * 100 : 0}%` }} /></div>}
+            {busy && <Progress done={state.done} total={state.total} />}
 
             {/* Table */}
-            <section aria-label="Leadership board" className="overflow-hidden rounded-md border border-border bg-card">
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-muted text-left text-[11px] text-muted-foreground">
+            <section aria-label="Leadership board" className="overflow-hidden rounded-lg border border-border bg-card">
+              <div className="thin-scrollbar overflow-x-auto">
+                <table className="w-full min-w-[1000px] text-xs">
+                  <thead className="bg-muted text-left text-[11px] text-muted-foreground [&_th]:whitespace-nowrap">
                     <tr>
-                      <th className="px-3 py-2">#</th><th className="px-3 py-2">Stock</th><th className="px-3 py-2">Sector · place</th><th className="px-3 py-2">Score ↓</th>
+                      <th className="sticky left-0 z-10 bg-muted px-3 py-2">#</th><th className="px-3 py-2">Stock</th><th className="px-3 py-2">Sector · place</th><th className="px-3 py-2">Score ↓</th>
                       <th className="px-3 py-2">Breakdown</th><th className="px-3 py-2">Why</th><th className="px-3 py-2 text-right">1Y</th>
                       <th className="px-3 py-2 text-right">vs {state.index}</th><th className="px-3 py-2 text-right">52W high</th><th className="px-3 py-2 text-right">MCap</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.slice(0, shown).map(r => { const x = sc(r); return (
-                      <tr key={r.symbol} onClick={() => openStock(r)} className="cursor-pointer border-t border-border hover:bg-accent/60" title={`Open ${r.symbol} in Sector charts`}>
-                        <td className="px-3 py-1.5 font-mono text-sm font-bold text-muted-foreground">{x.rank}</td>
+                      <tr key={r.symbol} onClick={() => openStock(r)} className="group cursor-pointer border-t border-border hover:bg-accent" title={`Open ${r.symbol} in Sector charts`}>
+                        <td className="sticky left-0 bg-card px-3 py-1.5 font-mono text-sm font-bold text-muted-foreground group-hover:bg-accent">{x.rank}</td>
                         <td className="px-3 py-1.5"><b className="font-mono">{r.symbol}</b><div className="max-w-[160px] truncate font-sans text-[11px] text-muted-foreground">{r.name}</div></td>
                         <td className="px-3 py-1.5 font-sans"><div className="max-w-[190px] truncate">{r.sector}</div>
                           <span className={cn("mt-0.5 inline-block rounded px-1.5 font-mono text-[10px]", x.place === 1 ? "bg-amber-100 font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300" : "bg-muted text-muted-foreground")}>#{x.place} of {r.sectorSize}</span></td>
@@ -257,25 +243,9 @@ function LeadershipBoard() {
 
         </div>
         </>}
-      </main>
+      </AppMain>
+      <AppFooter>Daily data from {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance"}, scored against {state.index}. The score ranks current leader traits; it is a checklist, not a forecast. Not financial advice.</AppFooter>
       <LeadershipSettings open={settings} onOpenChange={setSettings} params={params} onSave={setSavedParams} />
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex flex-col gap-1"><span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>{children}</div>;
-}
-
-function Seg<T extends string>({ value, options, label, onChange, render, title }: { value: T; options: readonly T[]; label: string; onChange: (v: T) => void; render?: (v: T) => React.ReactNode; title?: (v: T) => string }) {
-  return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-md bg-muted p-0.5">
-      {options.map(o => (
-        <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)} title={title?.(o)}
-          className={cn("flex h-7 items-center rounded px-2.5 text-xs font-medium transition-colors", value === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-          {render ? render(o) : o}
-        </button>
-      ))}
     </div>
   );
 }

@@ -46,12 +46,12 @@ export function ScreenerSync() {
 
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <Button size="sm" variant="outline" onClick={run} disabled={running} title={title}>
+      <Button size="sm" variant="outline" onClick={run} disabled={running} title={title} aria-label={running ? `Syncing from Screener${progress}` : "Sync from Screener"} className="px-2 xl:px-2.5">
         {running ? <LoaderCircle size={14} className="animate-spin" /> : s?.state === "error" ? <TriangleAlert size={14} className="text-failed" /> : <CloudDownload size={14} />}
-        <span className="hidden sm:inline">{running ? `Syncing${progress}` : "Sync from Screener"}</span>
+        {running ? <span className="font-mono text-[11px]">{progress.trim() || "Syncing"}</span> : <span className="hidden xl:inline">Sync from Screener</span>}
       </Button>
-      {s?.state === "done" && s.finishedAt && Date.now() - s.finishedAt < 60_000 && <span className="hidden text-xs text-positive lg:inline">✓ {s.count} stocks</span>}
-      {s?.state === "error" && <span className="hidden max-w-[220px] truncate text-xs text-failed lg:inline" title={s.error ?? ""}>{s.error}</span>}
+      {s?.state === "done" && s.finishedAt && Date.now() - s.finishedAt < 60_000 && <span className="hidden text-xs text-positive 2xl:inline">✓ {s.count} stocks</span>}
+      {s?.state === "error" && <span className="hidden max-w-[220px] truncate text-xs text-failed 2xl:inline" title={s.error ?? ""}>{s.error}</span>}
     </div>
   );
 }

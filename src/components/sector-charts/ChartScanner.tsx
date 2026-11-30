@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, ChevronRight, Grid2x2, LoaderCircle, Maximize2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Field, Segmented as Seg, Toolbar, ToolbarRow } from "@/components/controls";
 import { CandleChart, ChartKey, EmaVisibilityContext, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
 import { InfoLine } from "@/components/sector-charts/InfoLine";
 import { useLocalState } from "@/hooks/use-local-state";
@@ -41,21 +42,6 @@ export type ScanPatch = Partial<{ view: "list" | undefined; layout: "focus" | "g
 
 type Entry = { state: "loading" | "ready" | "error"; data?: StockChart; error?: string };
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex flex-col gap-1"><span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>{children}</div>;
-}
-function Seg<T extends string>({ value, options, label, onChange, render }: { value: T; options: readonly T[]; label: string; onChange: (v: T) => void; render?: (v: T) => React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-md bg-muted p-0.5">
-      {options.map(o => (
-        <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
-          className={cn("flex h-7 items-center gap-1 rounded px-2.5 text-xs font-medium transition-colors", value === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-          {render ? render(o) : o}
-        </button>
-      ))}
-    </div>
-  );
-}
 function RsChips({ rs, idx }: { rs: Record<RsSpan, number | null>; idx: string }) {
   return (
     <span className="flex gap-1 font-mono text-[10px]">
@@ -135,43 +121,45 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
 
   return (
     <EmaVisibilityContext.Provider value={emas}>
-      <section aria-label="Scan controls" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-md border border-border bg-card p-3">
-        <Button size="sm" variant="outline" onClick={() => onChange({ view: undefined })}><ChevronLeft size={14} />Back to list</Button>
-        <span className="text-xs"><b>Scanning: {scope}</b> <span className="text-muted-foreground">· {sortNote}</span></span>
-        <Field label="Layout"><Seg value={layout} options={["focus", "grid"] as const} label="Layout" onChange={v => onChange({ layout: v === "focus" ? undefined : v })} render={v => v === "focus" ? <><Maximize2 size={13} />Focus</> : <><Grid2x2 size={13} />Grid</>} /></Field>
-        <Field label="Timeframe"><Seg value={tf} options={TIMEFRAMES} label="Timeframe" render={v => TIMEFRAME_LABEL[v]} onChange={v => onChange({ tf: v === "1d" ? undefined : v, period: undefined })} /></Field>
-        <Field label="Period"><Seg value={period} options={periodsFor(tf)} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => onChange({ period: v })} /></Field>
-        {layout === "focus" ? (
-          <span className="ml-auto flex items-center gap-2">
-            <Button variant="outline" onClick={() => step(-1)}><ChevronLeft size={16} />Prev stock</Button>
-            <span className="text-xs text-muted-foreground">Stock {items.length ? idx + 1 : 0} of {items.length}</span>
-            <Button variant="primary" onClick={() => step(1)}>Next stock<ChevronRight size={16} /></Button>
-          </span>
-        ) : (
-          <span className="ml-auto flex items-center gap-2">
-            <Button variant="outline" disabled={gridPage === 0} onClick={() => onChange({ page: gridPage - 1 || undefined })}><ChevronLeft size={16} />Prev</Button>
-            <span className="text-xs text-muted-foreground">{items.length ? gridPage * GRID_PAGE + 1 : 0}–{Math.min(items.length, (gridPage + 1) * GRID_PAGE)} of {items.length}</span>
-            <Button variant="primary" disabled={(gridPage + 1) * GRID_PAGE >= items.length} onClick={() => { onChange({ page: gridPage + 1 }); window.scrollTo({ top: 0 }); }}>Next<ChevronRight size={16} /></Button>
-          </span>
-        )}
-      </section>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <Toolbar label="Scan controls">
+        <ToolbarRow className="items-center gap-x-3">
+          <Button size="sm" variant="outline" onClick={() => onChange({ view: undefined })}><ChevronLeft size={14} />Back to list</Button>
+          <span className="min-w-0 flex-1 text-xs"><b className="font-semibold">Scanning {scope}</b> <span className="text-muted-foreground">· {sortNote}</span></span>
+          {layout === "focus" ? (
+            <span className="flex w-full items-center justify-between gap-2 sm:w-auto">
+              <Button variant="outline" className="px-2.5" onClick={() => step(-1)} aria-label="Previous stock"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
+              <span className="whitespace-nowrap text-xs text-muted-foreground"><b className="font-mono text-foreground">{items.length ? idx + 1 : 0}</b> of {items.length}</span>
+              <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => step(1)}>Next stock<ChevronRight size={16} /></Button>
+            </span>
+          ) : (
+            <span className="flex w-full items-center justify-between gap-2 sm:w-auto">
+              <Button variant="outline" className="px-2.5" disabled={gridPage === 0} onClick={() => onChange({ page: gridPage - 1 || undefined })} aria-label="Previous page"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
+              <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{items.length ? gridPage * GRID_PAGE + 1 : 0}–{Math.min(items.length, (gridPage + 1) * GRID_PAGE)} <span className="font-sans">of</span> {items.length}</span>
+              <Button variant="primary" className="px-2.5 sm:px-3" disabled={(gridPage + 1) * GRID_PAGE >= items.length} onClick={() => { onChange({ page: gridPage + 1 }); window.scrollTo({ top: 0 }); }}>Next page<ChevronRight size={16} /></Button>
+            </span>
+          )}
+        </ToolbarRow>
+        <ToolbarRow>
+          <Field label="Layout"><Seg value={layout} options={["focus", "grid"] as const} label="Layout" onChange={v => onChange({ layout: v === "focus" ? undefined : v })} render={v => v === "focus" ? <><Maximize2 size={13} />Focus</> : <><Grid2x2 size={13} />Grid</>} /></Field>
+          <Field label="Timeframe"><Seg value={tf} options={TIMEFRAMES} label="Timeframe" render={v => TIMEFRAME_LABEL[v]} onChange={v => onChange({ tf: v === "1d" ? undefined : v, period: undefined })} /></Field>
+          <Field label="Period"><Seg value={period} options={periodsFor(tf)} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => onChange({ period: v })} /></Field>
+          <span className="hidden text-[11px] text-muted-foreground lg:ml-auto lg:block">Keys: ← → stock · g f layout · Esc list</span>
+        </ToolbarRow>
+      </Toolbar>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setChartPrefs({ ...chartPrefs, emaLines: { ...emas, [k]: on } })}
           rsLine={{ on: rsOn, bench: benchName, onToggle: on => setChartPrefs({ ...chartPrefs, rsLine: on }) }} />
-        <span className="flex items-center gap-3 text-[11px] text-muted-foreground">
-          {showHighKey && <span className="flex items-center gap-1"><i className="block w-3.5 border-t-2 border-dashed border-positive" />52W high</span>}
-          Keys: ← → stock · g f layout · Esc list
-        </span>
+        {showHighKey && <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><i className="block w-3.5 border-t-2 border-dashed border-positive" />52W high</span>}
       </div>
 
       {!items.length ? (
-        <div className="empty-state min-h-[40vh]"><TriangleAlert size={22} /><p>{busy ? "Loading…" : "No stock to scan with these filters."}</p></div>
+        <div className="empty-state min-h-[40vh]">{busy ? <LoaderCircle size={22} className="animate-spin" /> : <TriangleAlert size={22} />}<p>{busy ? "Loading…" : "No stock to scan with these filters."}</p></div>
       ) : layout === "focus" && cur ? (
         <>
           <div className="flex flex-col gap-3 xl:flex-row">
-            <section className="min-w-0 flex-1 rounded-md border border-border bg-card p-4">
-              <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <div>
+            <section className="min-w-0 flex-1 rounded-lg border border-border bg-card p-3 sm:p-4">
+              <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div className="min-w-0">
                   <b className="block font-mono text-xl">{cur.symbol}</b>
                   <span className="text-xs text-muted-foreground">{cur.name} · {cur.sector} · NSE</span>
                   <InfoLine info={cur.info} className="mt-0.5" />
@@ -184,19 +172,19 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
               </div>
               <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={480} high={cur.highLine ?? null} label={cur.symbol} rs={rsFor(cur)} onRetry={() => want([cur.symbol])} />
             </section>
-            <aside className="flex w-full shrink-0 flex-col rounded-md border border-border bg-card p-4 xl:w-72">
+            <aside className="flex w-full shrink-0 flex-col rounded-lg border border-border bg-card p-4 xl:w-72">
               <h2 className="mb-2 text-sm font-semibold">{detailsTitle}</h2>
-              {cur.details.map(([k, v]) => <Kv key={k} k={k} v={v} />)}
+              <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">{cur.details.map(([k, v]) => <Kv key={k} k={k} v={v} />)}</div>
               <Link to="/sector-charts" search={{ sector: cur.sector, stock: cur.symbol, layout: "focus" }} className="mt-3 text-xs text-primary hover:underline">Open in Sector charts ›</Link>
-              <p className="mt-auto pt-3 text-[11px] text-muted-foreground">← → stock · Esc back to list</p>
+              <p className="mt-auto hidden pt-3 text-[11px] text-muted-foreground md:block">Keys: ← → stock · Esc back to list</p>
             </aside>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Stocks in this scan">
+          <div className="thin-scrollbar flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Stocks in this scan">
             {strip.map(r => {
               const on = r.symbol === cur.symbol, e = entries[keyOf(r.symbol)];
               return (
                 <button key={r.symbol} type="button" role="listitem" onClick={() => onChange({ stock: r.symbol })}
-                  className={cn("flex w-40 shrink-0 flex-col gap-1 rounded-md border bg-card p-2 text-left", on ? "border-2 border-primary" : "border-border hover:border-primary/50")}>
+                  className={cn("flex w-36 shrink-0 flex-col gap-1 rounded-lg border bg-card p-2 text-left sm:w-40", on ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/50")}>
                   <span className="flex justify-between gap-1 font-mono text-[11px] font-semibold"><span className="truncate">{r.symbol}</span>{r.stripTag && <span className={r.stripTag.good ? "text-positive" : "text-muted-foreground"}>{r.stripTag.text}</span>}</span>
                   {e?.data ? <CandleChart bars={e.data.bars} timeframe={tf} period={period} height={48} highLine={r.highLine ?? null} label={r.symbol} /> : <div className="h-12 rounded bg-muted/60" />}
                 </button>
@@ -207,14 +195,14 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {gridRows.map(r => (
-            <article key={r.symbol} className="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-3">
-              <div className="flex items-start justify-between gap-2">
+            <article key={r.symbol} className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-3">
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
                 <button type="button" onClick={() => onChange({ layout: undefined, stock: r.symbol })} className="min-w-0 text-left hover:text-primary" title="Open in Focus view">
                   <b className="block font-mono text-[13px]">{r.symbol}</b>
                   <span className="block truncate text-[11px] text-muted-foreground">{r.name} · {r.sector}</span>
                   <InfoLine info={r.info} />
                 </button>
-                <span className="flex shrink-0 flex-col items-end gap-0.5">
+                <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
                   <span className="flex items-baseline gap-2"><b className="font-mono text-[13px]">{priceOf(r) == null ? "–" : money(priceOf(r)!)}</b><span className={cn("font-mono text-[12px] font-semibold", tone(d1Of(r)))}>1D {pct(d1Of(r))}</span></span>
                   {r.badge && <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] font-bold", BADGE[r.badge.tone])}>{r.badge.text}</span>}
                 </span>

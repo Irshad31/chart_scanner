@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { Activity, Boxes, LayoutList, LoaderCircle, RefreshCw, Star, Table2, TrendingUp, TriangleAlert } from "lucide-react";
+import { LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ScreenerSync } from "@/components/ScreenerSync";
+import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
+import { Field, Note, Progress, Segmented as Seg, Toolbar, ToolbarRow } from "@/components/controls";
 import { BarChart, LineChart, dateLabel, fmtNum, type LineSeries } from "@/components/market-breadth/BreadthCharts";
 import { useLocalState } from "@/hooks/use-local-state";
-import { marketPhase } from "@/lib/display";
 import { breadthPlan, fetchBhavDays, loadBreadth, UNIVERSES, type BreadthResult, type Universe } from "@/lib/market-breadth/breadth.functions";
 import { cn } from "@/lib/utils";
 
@@ -36,25 +35,10 @@ export const Route = createFileRoute("/market-breadth")({
 const pct = (v: number | null | undefined, d = 0) => (v == null ? "–" : `${v.toFixed(d)}%`);
 const signed = (v: number) => `${v > 0 ? "+" : ""}${v}`;
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex flex-col gap-1"><span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>{children}</div>;
-}
-function Seg<T extends string>({ value, options, label, onChange, render }: { value: T; options: readonly T[]; label: string; onChange: (v: T) => void; render?: (v: T) => React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-md bg-muted p-0.5">
-      {options.map(o => (
-        <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
-          className={cn("flex h-7 items-center gap-1 rounded px-2.5 text-xs font-medium transition-colors", value === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-          {render ? render(o) : o}
-        </button>
-      ))}
-    </div>
-  );
-}
 function Tile({ label, children, sub, className }: { label: string; children: React.ReactNode; sub: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-1 rounded-md border border-border bg-card px-4 py-3", className)}>
-      <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+    <div className={cn("flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3", className)}>
+      <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
       {children}
       <span className="text-[11px] text-muted-foreground">{sub}</span>
     </div>
@@ -62,8 +46,8 @@ function Tile({ label, children, sub, className }: { label: string; children: Re
 }
 function Panel({ title, note, children, className }: { title: string; note?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-label={title} className={cn("min-w-0 rounded-md border border-border bg-card px-3 py-2.5", className)}>
-      <h2 className="text-[13px] font-semibold">{title}</h2>
+    <section aria-label={title} className={cn("min-w-0 rounded-lg border border-border bg-card px-3 py-3 sm:px-4", className)}>
+      <h2 className="text-sm font-semibold">{title}</h2>
       {note && <p className="mb-1.5 text-[11px] text-muted-foreground">{note}</p>}
       {children}
     </section>
@@ -154,39 +138,29 @@ function MarketBreadth() {
 
   return (
     <div className="min-h-screen">
-      <header className="app-header">
-        <div className="brand-mark"><Boxes size={17} /></div>
-        <div><b>NSE Sector Charts</b><span>Market breadth</span></div>
-        <nav>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-charts"><LayoutList size={14} />Sector charts</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/leadership-board"><Star size={14} />Leadership board</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/near-highs"><TrendingUp size={14} />Near 52W high</Link></Button>
-          <Button size="sm" variant="active" aria-current="page"><Activity size={14} />Market breadth</Button>
-        </nav>
-        <div className="market-pill"><i className={marketPhase().open ? "!bg-positive" : ""} />{marketPhase().label}</div>
-        <ScreenerSync />
-        <ThemeToggle />
-      </header>
+      <AppHeader page="/market-breadth" />
 
-      <main className="app-main space-y-3">
-        <h1 className="sr-only">Market breadth</h1>
+      <AppMain title="Market breadth">
 
-        <section aria-label="Breadth controls" className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-md border border-border bg-card p-3">
+        <Toolbar label="Breadth controls">
+        <ToolbarRow>
           <Field label="Universe"><Seg value={universe} options={UNIVERSES} label="Universe" onChange={u => set({ universe: u === "all" ? undefined : u })}
             render={u => <>{UNIVERSE_LABEL[u]}{data && <span className="font-mono text-[10px] text-muted-foreground">({data.sizes[u].toLocaleString("en-IN")})</span>}</>} /></Field>
           <Field label="History"><Seg value={hist} options={HISTORY} label="History" onChange={h => set({ hist: h === "1Y" ? undefined : h })} /></Field>
           <Field label="Benchmark"><Seg value={bench} options={BENCHES} label="Benchmark" render={b => (b === "50" ? "Nifty 50" : "Nifty 500")} onChange={b => set({ bench: b === "500" ? undefined : b })} /></Field>
-          <span className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="flex w-full min-w-0 items-center justify-between gap-3 text-xs text-muted-foreground lg:ml-auto lg:w-auto">
+            <Note>
             {state.phase === "plan" && <><LoaderCircle size={12} className="animate-spin" />Checking NSE files…</>}
             {state.phase === "download" && <><LoaderCircle size={12} className="animate-spin" />Downloading NSE bhavcopy · {state.done} of {state.total} days</>}
             {state.phase === "compute" && <><LoaderCircle size={12} className="animate-spin" />Working out breadth…</>}
             {state.phase === "error" && <span className="flex items-center gap-1 text-failed"><TriangleAlert size={12} />{state.error}</span>}
-            {state.phase === "ready" && data && <span>Stock list: NSE EQUITY_L + SME list · bhavcopy to {data.asOf ? dateLabel(data.asOf) : "–"}{state.failed > 0 && <span className="text-watch"> · {state.failed} days failed to download</span>}</span>}
+            {state.phase === "ready" && data && <span className="truncate">NSE bhavcopy to {data.asOf ? dateLabel(data.asOf) : "–"}{state.failed > 0 && <span className="text-watch"> · {state.failed} days failed to download</span>}</span>}
+            </Note>
             <Button size="sm" variant="ghost" onClick={() => void sync()} disabled={busy} title="Download any new bhavcopy and recompute"><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
           </span>
-        </section>
-        {state.phase === "download" && <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width]" style={{ width: `${state.total ? (state.done / state.total) * 100 : 0}%` }} /></div>}
+        </ToolbarRow>
+        </Toolbar>
+        {state.phase === "download" && <Progress done={state.done} total={state.total} />}
         {state.phase === "download" && state.done === 0 && <p className="text-xs text-muted-foreground">First visit: about six years of daily NSE files (5 years shown, plus a year for the 200-day average and 52-week window) are downloaded once and kept in <code>.cache/nse</code>. After that only new days are fetched.</p>}
 
         {data && v ? <>
@@ -246,13 +220,14 @@ function MarketBreadth() {
               <BarChart dates={data.dates.slice(last60)} values={data.adv.slice(last60).map((a, i) => a - data.dec[last60 + i]!)} height={240} ariaLabel="Advances minus declines, last 60 sessions"
                 tip={i => { const j = last60 + i; return [{ label: "Advances", value: String(data.adv[j]) }, { label: "Declines", value: String(data.dec[j]) }, { label: "Unchanged", value: String(data.unch[j]) }, { label: "A/D ratio", value: ratio(data.adv[j], data.dec[j]) }]; }} />
             </Panel>
-            <section aria-label="Breadth by segment" className="min-w-0 overflow-hidden rounded-md border border-border bg-card">
-              <div className="px-3 pb-1.5 pt-2.5">
-                <h2 className="text-[13px] font-semibold">Breadth by segment · {data.asOf ? dateLabel(data.asOf) : ""}</h2>
+            <section aria-label="Breadth by segment" className="min-w-0 overflow-hidden rounded-lg border border-border bg-card">
+              <div className="px-3 pb-2 pt-3 sm:px-4">
+                <h2 className="text-sm font-semibold">Breadth by segment · {data.asOf ? dateLabel(data.asOf) : ""}</h2>
                 <p className="text-[11px] text-muted-foreground">Segments from the current NSE index members (Nifty 100 / Midcap 150 / Smallcap 250 / Microcap 250)</p>
               </div>
               {universe === "sme" ? <p className="px-3 py-8 text-center text-xs text-muted-foreground">SME stocks are not in the Nifty indices. Choose All NSE stocks or Main board to see segments.</p> : (
-                <table className="w-full text-xs">
+                <div className="thin-scrollbar overflow-x-auto">
+                <table className="w-full min-w-[540px] text-xs">
                   <thead className="bg-muted text-left text-[11px] text-muted-foreground">
                     <tr><th className="px-3 py-1.5 font-medium">Segment</th><th className="px-3 py-1.5 text-right font-medium">Traded</th><th className="px-3 py-1.5 font-medium">Adv / Dec</th><th className="px-3 py-1.5 text-right font-medium">&gt; 50 DMA</th><th className="px-3 py-1.5 text-right font-medium">&gt; 200 DMA</th><th className="px-3 py-1.5 text-right font-medium">New H / L</th></tr>
                   </thead>
@@ -270,18 +245,19 @@ function MarketBreadth() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </section>
           </div>
-          <p className="text-[11px] text-muted-foreground">
-            {UNIVERSE_LABEL[universe]}: {data.sizes[universe].toLocaleString("en-IN")} listed, {data.traded.toLocaleString("en-IN")} traded on the last day. {data.sessions} sessions of NSE bhavcopy on disk.
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Stock list: NSE EQUITY_L + SME list. {UNIVERSE_LABEL[universe]}: {data.sizes[universe].toLocaleString("en-IN")} listed, {data.traded.toLocaleString("en-IN")} traded on the last day. {data.sessions} sessions of NSE bhavcopy on disk.
             Advances/declines use NSE's close vs previous close; ETFs, bonds and other non-equity series are left out.
           </p>
         </> : state.phase !== "error" && (
           <div className="empty-state min-h-[40vh]"><LoaderCircle size={22} className="animate-spin" /><p>{state.phase === "download" ? `Downloading NSE bhavcopy · ${state.done} of ${state.total} days` : "Loading…"}</p></div>
         )}
-      </main>
-      <footer>Data: NSE daily bhavcopy (nsearchives.nseindia.com), NSE equity lists, Nifty index members (niftyindices.com); index line from Yahoo Finance. Not financial advice.</footer>
+      </AppMain>
+      <AppFooter>Data: NSE daily bhavcopy (nsearchives.nseindia.com), NSE equity lists, Nifty index members (niftyindices.com); index line from Yahoo Finance. Not financial advice.</AppFooter>
     </div>
   );
 }

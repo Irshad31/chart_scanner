@@ -38,8 +38,8 @@ export function StockSearch({ sectors, onPick }: { sectors: SectorGroup[]; onPic
   const pick = (h: Hit) => { onPick(h.symbol, h.sector); setQ(""); setOpen(false); (document.activeElement as HTMLElement | null)?.blur(); };
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-0.5 sm:w-[340px]">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Find a stock · all sectors</span>
+    <div className="flex w-full min-w-0 flex-col gap-1 lg:w-[300px] xl:w-[340px]">
+      <span className="text-[11px] font-medium text-muted-foreground">Find a stock <span className="font-normal">· all sectors</span></span>
       <Command shouldFilter={false} loop className="relative" onKeyDown={e => { if (e.key === "Escape") { setOpen(false); (e.target as HTMLElement).blur(); } }}>
         <div className="flex h-9 items-center gap-2 rounded-md border border-input bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/40">
           <Search size={14} className="shrink-0 text-muted-foreground" />

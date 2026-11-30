@@ -12,12 +12,12 @@ export function SectorPicker({ sectors, value, index, onChange, avg }: {
   const [open, setOpen] = useState(false);
   const current = sectors.find(s => s.sector === value);
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Sector · {index + 1} of {sectors.length}</span>
+    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-none">
+      <span className="text-[11px] font-medium text-muted-foreground">Sector <span className="font-normal">· {index + 1} of {sectors.length}</span></span>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button type="button" role="combobox" aria-expanded={open} aria-label="Choose sector"
-            className="flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-primary/40 bg-card px-3 text-left text-sm font-semibold hover:border-primary sm:w-[320px]">
+            className="flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-left text-sm font-semibold hover:border-primary/60 data-[state=open]:border-primary/60 sm:w-[320px]">
             <span className="truncate">{current?.sector ?? "Choose a sector"}</span>
             <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-muted-foreground">{current?.stocks.length ?? 0} stocks <ChevronsUpDown size={14} /></span>
           </button>

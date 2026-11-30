@@ -19,8 +19,8 @@ Open the address it prints (usually http://localhost:8080).
 - **Pick a sector** from the searchable dropdown, step with **Prev / Next sector** (keys `[` `]`), or use **Find a stock** to search all sectors (key `/`). Charts load a few at a time with a progress bar.
 - **Timeframe:** 1, 5, 15 or 30 min, or daily (default). **Period:** Today / 2 days / 5 days intraday (30 min also has 10 days); 1M / 3M / 6M / 1Y daily.
 - **Every chart:** candles, volume, EMA 10 / 21 / 50 (tick or untick each in the key; EMA 10 is off by default), VWAP on intraday bars, a dashed line at the close before the period, and month/day/hour labels along the bottom. Newly listed stocks keep normal candle widths on daily charts.
-- **Exchange:** NSE or BSE. If Yahoo has no data under the usual ticker, the app tries the other exchange, then Yahoo's search (e.g. NSE SME stocks are `SYMBOL-SM.NS`).
-- **RS vs:** Nifty 500 (default) or Nifty 50 (Sensex / BSE 500 on BSE). RS = (1 + stock %) ÷ (1 + index %) − 1 over the same period.
+- **Exchange** (in the Data & options menu, the button that shows e.g. "Yahoo · NSE · RS vs Nifty 500"): NSE or BSE. If Yahoo has no data under the usual ticker, the app tries the other exchange, then Yahoo's search (e.g. NSE SME stocks are `SYMBOL-SM.NS`).
+- **RS vs** (same menu): Nifty 500 (default) or Nifty 50 (Sensex / BSE 500 on BSE). RS = (1 + stock %) ÷ (1 + index %) − 1 over the same period.
 - **Sort:** down from 52-week high (default, least first), relative strength, % change, or A–Z.
 - **Layouts:** *Grid* (1–6 stocks per row; on daily bars the period follows: 1 → 1Y, 2 → 6M, 3 → 3M, 4–6 → 1M), *Focus* (one large chart with a live quote panel; keys ← →) and *List*. Keys `g` `f` `l`.
 - **Sector summary:** average change over the period and today, up/down count, sector vs index, strongest and weakest RS.
@@ -32,11 +32,11 @@ One row per sector: stocks, average day %, up/down today, average % and up/down 
 
 ## Data source: Yahoo or Zerodha
 
-The **Data** switch on both pages picks where candles come from (remembered in your browser). Yahoo needs no setup. For Zerodha (Kite Connect):
+The **Data & options** menu on each page (the button showing e.g. "Yahoo · NSE") picks where candles come from (remembered in your browser). Yahoo needs no setup. For Zerodha (Kite Connect):
 
 1. Create an app at https://developers.kite.trade/apps and set its **Redirect URL** to `http://localhost:8080/zerodha/callback` (use the port your dev server prints).
 2. Copy `.env.example` to `.env` (already done once) and fill in `KITE_API_KEY` and `KITE_API_SECRET`. Restart `npm run dev`.
-3. Choose **Data: Zerodha** and click **Connect Zerodha**. Zerodha tokens expire around 6 AM, so connect once a day.
+3. Open the Data & options menu, choose **Zerodha** and click **Connect Zerodha**. Zerodha tokens expire around 6 AM, so connect once a day.
 
 Historical candles need a Kite Connect plan with historical data. Zerodha allows 3 historical requests a second, so the Sector overview loads more slowly on Zerodha. `.env` and the saved daily session (`.zerodha-session.json`) are git-ignored.
 

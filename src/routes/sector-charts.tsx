@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { ArrowDownRight, ArrowUpRight, Boxes, Star, TrendingUp, Activity, Table2, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ScreenerSync } from "@/components/ScreenerSync";
-import { DataSourcePicker, useDataSource } from "@/components/DataSource";
+import { ChevronLeft, ChevronRight, Grid2x2, LoaderCircle, Maximize2, RefreshCw, Rows3, TriangleAlert } from "lucide-react";
+import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
+import { Field, Note, Progress, Segmented, Stat, Toolbar, ToolbarRow, selectClass } from "@/components/controls";
+import { DataMenu, MenuNote, useDataSource } from "@/components/DataSource";
 import { Button } from "@/components/ui/button";
 import { CandleChart, ChartKey, EmaVisibilityContext, compactVol, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
 import { SectorPicker } from "@/components/sector-charts/SectorPicker";
@@ -66,29 +66,6 @@ const GRID_CLASS: Record<GridCols, string> = {
 /** Daily period that suits each stocks-per-row choice (wider cards → longer history). */
 const GRID_PERIOD: Record<GridCols, Period> = { "1": "1Y", "2": "6M", "3": "3M", "4": "1M", "5": "1M", "6": "1M" };
 const GRID_CHART_H: Record<GridCols, number> = { "1": 520, "2": 300, "3": 220, "4": 180, "5": 150, "6": 130 };
-
-/** A small uppercase caption above one control in the settings row. */
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function Segmented<T extends string>({ value, options, label, onChange, render }: { value: T; options: readonly T[]; label: string; onChange: (v: T) => void; render?: (v: T) => React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-md bg-muted p-0.5">
-      {options.map(o => (
-        <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
-          className={cn("flex h-7 items-center gap-1 rounded px-2.5 text-xs font-medium transition-colors", value === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-          {render ? render(o) : o}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function SectorCharts() {
   const sectorsAll = Route.useLoaderData();
@@ -268,71 +245,69 @@ function SectorCharts() {
   return (
     <EmaVisibilityContext.Provider value={emas}>
     <div className="min-h-screen">
-      <header className="app-header">
-        <div className="brand-mark"><Boxes size={17} /></div>
-        <div><b>NSE Sector Charts</b><span>Sector charts</span></div>
-        <nav>
-          <Button size="sm" variant="active" aria-current="page"><LayoutList size={14} />Sector charts</Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/leadership-board"><Star size={14} />Leadership board</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/near-highs"><TrendingUp size={14} />Near 52W high</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/market-breadth"><Activity size={14} />Market breadth</Link></Button>
-        </nav>
-        <div className="market-pill">
-          {benchEntry?.data && <span className="hidden items-center gap-1 lg:flex">{bench.name} <b className={tone(benchPct)}>{pct(benchPct)}</b><small>{PERIOD_LABEL[period].toLowerCase()}</small></span>}
-          <i className={marketPhase().open ? "!bg-positive" : ""} />{marketPhase().label}
-        </div>
-        <ScreenerSync />
-        <ThemeToggle />
-      </header>
+      <AppHeader page="/sector-charts"
+        extra={benchEntry?.data && <>{bench.name} <b className={cn("font-mono", tone(benchPct))}>{pct(benchPct)}</b>{PERIOD_LABEL[period].toLowerCase()}</>} />
 
-      <main className="app-main space-y-3">
-        {/* Page title for screen readers only; the header already says "Sector charts". */}
-        <h1 className="sr-only">Sector charts</h1>
-
-        {/* Controls */}
-        {/* Two rows: which sector (top), how to show it (bottom). */}
-        <section aria-label="Sector controls" className="rounded-md border border-border bg-card">
-          <div className="flex flex-wrap items-end gap-2 p-3">
-            <Button variant="outline" className="h-9" onClick={() => goSector(index - 1)} aria-label="Previous sector" title="Previous sector ( [ )"><ChevronLeft size={16} />Prev</Button>
-            <SectorPicker sectors={sectors} value={group?.sector ?? ""} index={index} onChange={sector => set({ sector, stock: undefined })} avg={sectorAvg} />
-            <Button variant="primary" className="h-9" onClick={() => goSector(index + 1)} aria-label="Next sector" title="Next sector ( ] )">Next sector<ChevronRight size={16} /></Button>
-            <div className="w-full sm:ml-auto sm:w-auto"><StockSearch sectors={sectorsAll} onPick={pickStock} /></div>
-          </div>
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-border px-3 py-3">
-            <DataSourcePicker value={source} onChange={setSource} />
-            <Field label="Exchange"><Segmented value={ex} options={EXCHANGES} label="Exchange" onChange={v => set({ ex: v })} /></Field>
+      <AppMain title="Sector charts">
+        {/* Controls: which sector (top row), how to show it (bottom row). */}
+        <Toolbar label="Sector controls">
+          <ToolbarRow className="gap-x-3">
+            <div className="flex min-w-0 flex-1 items-end gap-2 sm:flex-none">
+              <Button variant="outline" className="h-9 px-2.5" onClick={() => goSector(index - 1)} aria-label="Previous sector" title="Previous sector ( [ )"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
+              <SectorPicker sectors={sectors} value={group?.sector ?? ""} index={index} onChange={sector => set({ sector, stock: undefined })} avg={sectorAvg} />
+              <Button variant="primary" className="h-9 px-2.5 sm:px-3" onClick={() => goSector(index + 1)} aria-label="Next sector" title="Next sector ( ] )"><span className="hidden sm:inline">Next sector</span><ChevronRight size={16} /></Button>
+            </div>
+            <div className="w-full lg:ml-auto lg:w-auto"><StockSearch sectors={sectorsAll} onPick={pickStock} /></div>
+          </ToolbarRow>
+          <ToolbarRow>
             <Field label="Timeframe"><Segmented value={tf} options={TIMEFRAMES} label="Timeframe" render={v => TIMEFRAME_LABEL[v]} onChange={v => set({ tf: v, period: !isIntraday(v) && isIntraday(tf) ? dailyDefault : fitPeriod(v, period) })} /></Field>
             <Field label="Period"><Segmented value={period} options={periodsFor(tf)} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => set({ period: v })} /></Field>
-            <Field label="RS vs"><Segmented value={bm} options={BENCH_KEYS} label="Relative strength benchmark" render={v => BENCHMARKS[ex][v].name} onChange={v => set({ bm: v })} /></Field>
-            <Field label="Sort">
-              <select value={sort} aria-label="Sort" onChange={e => set({ sort: e.target.value as Sort })} className="h-8 rounded-md border border-input bg-card px-2 text-xs">
-                {SORTS.map(o => <option key={o} value={o}>{SORT_LABEL[o]}</option>)}
-              </select>
-            </Field>
             <Field label="Layout">
               <Segmented value={layout} options={LAYOUTS} label="Layout" onChange={v => set({ layout: v })}
                 render={v => v === "grid" ? <><Grid2x2 size={13} />Grid</> : v === "focus" ? <><Maximize2 size={13} />Focus</> : <><Rows3 size={13} />List</>} />
             </Field>
-            {layout === "grid" && <Field label="Per row"><Segmented value={cols} options={GRID_COLS} label="Stocks per row" onChange={v => { setPrefs({ ...prefs, cols: v }); if (!isIntraday(tf)) set({ period: GRID_PERIOD[v] }); }} /></Field>}
-          </div>
-        </section>
+            {layout === "grid" && <Field label="Per row" className="hidden sm:flex"><Segmented value={cols} options={GRID_COLS} label="Stocks per row" onChange={v => { setPrefs({ ...prefs, cols: v }); if (!isIntraday(tf)) set({ period: GRID_PERIOD[v] }); }} /></Field>}
+            <Field label="Sort" className="w-full sm:w-auto">
+              <select value={sort} aria-label="Sort" onChange={e => set({ sort: e.target.value as Sort })} className={selectClass}>
+                {SORTS.map(o => <option key={o} value={o}>{SORT_LABEL[o]}</option>)}
+              </select>
+            </Field>
+            <div className="w-full sm:ml-auto sm:w-auto">
+              <DataMenu source={source} onSource={setSource} summary={[ex, `RS vs ${bench.name}`]}>
+                <Field label="Exchange"><Segmented value={ex} options={EXCHANGES} label="Exchange" onChange={v => set({ ex: v })} /></Field>
+                <Field label="RS vs"><Segmented value={bm} options={BENCH_KEYS} label="Relative strength benchmark" render={v => BENCHMARKS[ex][v].name} onChange={v => set({ bm: v })} /></Field>
+                <Field label="Prev / Next sector">
+                  <div className="flex flex-col gap-2 text-xs">
+                    <label className="flex items-center gap-2"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
+                    <label className="flex items-center gap-2">Order
+                      <select value={prefs.order} onChange={e => setPrefs({ ...prefs, order: e.target.value as "az" | "size" })} className={selectClass}>
+                        <option value="az">A–Z</option><option value="size">Largest sector first</option>
+                      </select></label>
+                  </div>
+                </Field>
+                <MenuNote>RS = % change vs {bench.name} over the same period.<br />Keys: / search · [ ] sector · ← → stock · g f l layout · Esc grid</MenuNote>
+              </DataMenu>
+            </div>
+          </ToolbarRow>
+        </Toolbar>
 
         {/* Summary */}
-        <section aria-label="Sector summary" className="flex flex-wrap items-center gap-x-7 gap-y-3 rounded-md border border-border bg-card px-4 py-3">
-          <Stat label="Avg day change" value={pct(dayAvg)} className={tone(dayAvg)} />
-          <Stat label="Up / down today" value={`${dayUp} / ${dayDown}`} />
-          <Stat label={`Avg change · ${PERIOD_LABEL[period]}`} value={pct(avg)} className={tone(avg)} />
-          <Stat label={`Up / down · ${PERIOD_LABEL[period]}`} value={`${up} / ${down}`} />
-          <div className="ml-auto flex min-w-[240px] flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{busy ? <span className="flex items-center gap-1"><LoaderCircle size={12} className="animate-spin" />Loading charts one by one</span> : "Charts loaded"} · <b className="text-foreground">{loaded.length} of {total}</b>{failed > 0 && <span className="text-failed"> · {failed} failed</span>}</span>
-              <span className="flex items-center gap-2">
-                <label className="flex items-center gap-1" title="Refresh intraday charts during market hours"><input type="checkbox" checked={prefs.auto} onChange={e => setPrefs({ ...prefs, auto: e.target.checked })} />Auto</label>
+        <section aria-label="Sector summary" className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 lg:flex-row lg:items-center">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:flex lg:gap-x-8">
+            <Stat label="Avg day change" value={pct(dayAvg)} className={tone(dayAvg)} />
+            <Stat label="Up / down today" value={`${dayUp} / ${dayDown}`} />
+            <Stat label={`Avg change · ${PERIOD_LABEL[period]}`} value={pct(avg)} className={tone(avg)} />
+            <Stat label={`Up / down · ${PERIOD_LABEL[period]}`} value={`${up} / ${down}`} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-1.5 lg:ml-auto lg:w-[320px]">
+            <div className="flex items-center justify-between gap-2">
+              <Note>{busy ? <><LoaderCircle size={12} className="animate-spin" />Loading charts</> : "Charts loaded"} <b className="font-mono text-foreground">{loaded.length}/{total}</b>{failed > 0 && <span className="text-failed">· {failed} failed</span>}</Note>
+              <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                <label className="flex items-center gap-1 px-1" title="Refresh intraday charts during market hours"><input type="checkbox" checked={prefs.auto} onChange={e => setPrefs({ ...prefs, auto: e.target.checked })} />Auto</label>
                 <Button size="sm" variant="ghost" onClick={refreshAll} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+            <Progress done={done} total={total} />
           </div>
         </section>
 
@@ -340,19 +315,8 @@ function SectorCharts() {
           open={prefs.rankingTable ?? false} onToggle={() => setPrefs({ ...prefs, rankingTable: !(prefs.rankingTable ?? false) })} onPick={openFocus}
           params={leadParams} onParams={setSavedParams} />}
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setPrefs({ ...prefs, emaLines: { ...emas, [k]: on } })}
-            rsLine={{ on: prefs.rsLine ?? true, bench: bench.name, onToggle: on => setPrefs({ ...prefs, rsLine: on }) }} />
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-            <span>RS = % change vs {bench.name} over the same period</span>
-            <label className="flex items-center gap-1"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
-            <label className="flex items-center gap-1">Next goes
-              <select value={prefs.order} onChange={e => setPrefs({ ...prefs, order: e.target.value as "az" | "size" })} className="h-6 rounded border border-input bg-card px-1 text-[11px]">
-                <option value="az">A–Z</option><option value="size">largest sector first</option>
-              </select></label>
-            <span className="hidden md:inline">Keys: / search · [ ] sector · ← → stock · g f l layout</span>
-          </div>
-        </div>
+        <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setPrefs({ ...prefs, emaLines: { ...emas, [k]: on } })}
+          rsLine={{ on: prefs.rsLine ?? true, bench: bench.name, onToggle: on => setPrefs({ ...prefs, rsLine: on }) }} />
 
         {!group ? (
           <div className="empty-state min-h-[40vh]"><TriangleAlert size={22} /><p>No sectors in the stock list.</p></div>
@@ -369,23 +333,14 @@ function SectorCharts() {
           </div>
         )}
 
-        <div className="flex justify-center gap-2 pt-2">
-          <Button variant="outline" onClick={() => goSector(index - 1)}><ChevronLeft size={16} />{sectors[(index - 1 + sectors.length) % sectors.length]?.sector}</Button>
-          <Button variant="primary" onClick={() => { goSector(index + 1); window.scrollTo({ top: 0 }); }}>Next: {sectors[(index + 1) % sectors.length]?.sector}<ChevronRight size={16} /></Button>
+        <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">
+          <Button variant="outline" className="min-w-0" onClick={() => { goSector(index - 1); window.scrollTo({ top: 0 }); }}><ChevronLeft size={16} className="shrink-0" /><span className="truncate">{sectors[(index - 1 + sectors.length) % sectors.length]?.sector}</span></Button>
+          <Button variant="primary" className="min-w-0" onClick={() => { goSector(index + 1); window.scrollTo({ top: 0 }); }}><span className="truncate">Next: {sectors[(index + 1) % sectors.length]?.sector}</span><ChevronRight size={16} className="shrink-0" /></Button>
         </div>
-      </main>
-      <footer>Bars: {source === "zerodha" ? "Zerodha (Kite Connect)" : `Yahoo Finance (${ex === "NSE" ? ".NS" : ".BO"} tickers)`}. Live quote in Focus view: {ex === "NSE" ? "nseindia.com" : "bseindia.com"}, falling back to the chart's data. Data can be delayed. Not financial advice.</footer>
+      </AppMain>
+      <AppFooter>Bars: {source === "zerodha" ? "Zerodha (Kite Connect)" : `Yahoo Finance (${ex === "NSE" ? ".NS" : ".BO"} tickers)`}. Live quote in Focus view: {ex === "NSE" ? "nseindia.com" : "bseindia.com"}, falling back to the chart's data. Data can be delayed. Not financial advice.</AppFooter>
     </div>
     </EmaVisibilityContext.Provider>
-  );
-}
-
-function Stat({ label, value, className }: { label: string; value: string; className?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>
-      <b className={cn("font-mono text-base", className)}>{value}</b>
-    </div>
   );
 }
 
@@ -467,8 +422,8 @@ const RS_LABEL: Record<RsSpan, string> = { w1: "1W", m1: "1M", m3: "3M" };
 function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewProps & { chartH?: number; onOpen: () => void; onRetry: () => void }) {
   const d = row.entry?.data;
   return (
-    <article className={cn("flex min-w-0 flex-col gap-2 rounded-md border bg-card p-3", d ? "border-border" : "border-dashed border-border")}>
-      <div className="flex items-start justify-between gap-2">
+    <article className={cn("flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3", d ? "border-border" : "border-dashed border-border")}>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
         <div className="flex min-w-0 items-start gap-2">
           <RankBadge lead={row.lead} className="mt-0.5" />
           <button type="button" onClick={onOpen} className="min-w-0 text-left hover:text-primary" title="Open in Focus view">
@@ -479,16 +434,16 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
           </button>
         </div>
         {d && (
-          <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <div className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
             <span className="flex items-baseline gap-2"><b className="font-mono text-[13px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-[12px] font-semibold" /></span>
-            <span className="flex items-center gap-1.5"><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><PeriodChange v={row.chg} period={period} className="text-[11px]" /></span>
+            <span className="flex flex-wrap items-center justify-end gap-1.5"><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><PeriodChange v={row.chg} period={period} className="text-[11px]" /></span>
           </div>
         )}
       </div>
       <ScoreStrip lead={row.lead} />
       {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={chartH} onRetry={onRetry} />}
-      <div className="flex justify-between gap-2 font-mono text-[10px] text-muted-foreground">
+      <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 font-mono text-[10px] text-muted-foreground">
         {d ? <><span>H {money(Math.max(...d.bars.map(b => b.h)))} · L {money(Math.min(...d.bars.map(b => b.l)))}</span><span className="flex items-center gap-2"><JoinedNote d={d} /><span>Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"} · <ExLabel d={d} ex={ex} /></span></span></> : <span>{ex}</span>}
       </div>
     </article>
@@ -498,7 +453,7 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
 function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen: () => void; onRetry: () => void }) {
   const d = row.entry?.data;
   return (
-    <article className="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-3">
+    <article className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <RankBadge lead={row.lead} />
         <button type="button" onClick={onOpen} className="font-mono text-[15px] font-semibold hover:text-primary">{row.symbol}</button>
@@ -506,7 +461,7 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
         <span className="text-xs"><JoinedNote d={d} /></span>
         <InfoLine info={row.info} />
         <RsSpans lead={row.lead} ex={ex} />
-        {d && <span className="ml-auto flex items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-xs font-semibold" /><PeriodChange v={row.chg} period={period} className="text-xs" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
+        {d && <span className="ml-auto flex flex-wrap items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-xs font-semibold" /><PeriodChange v={row.chg} period={period} className="text-xs" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
       </div>
       <ScoreStrip lead={row.lead} />
       {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={500} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
@@ -538,27 +493,28 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
     const box = stripBox.current, el = stripRef.current;
     if (box && el) box.scrollLeft = el.offsetLeft - box.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2;
   }, [row.symbol]);
-  const kv = (k: string, v: string) => <div className="flex justify-between border-b border-border/60 py-1.5 text-xs"><span className="text-muted-foreground">{k}</span><b className="font-mono font-medium">{v}</b></div>;
+  const kv = (k: string, v: string) => <div className="flex justify-between gap-3 border-b border-border/60 py-1.5 text-xs"><span className="text-muted-foreground">{k}</span><b className="text-right font-mono font-medium">{v}</b></div>;
   const m = (v: number | null | undefined) => (v == null ? "–" : money(v));
 
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-3 xl:flex-row">
-        <section className="min-w-0 flex-1 rounded-md border border-border bg-card p-4">
-          <div className="mb-2 flex flex-wrap items-center gap-3">
-            <div><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span><span className="block text-[11px]"><JoinedNote d={d} /></span><RsSpans lead={row.lead} ex={ex} className="mt-1" /></div>
-            {d && <div className="flex items-baseline gap-2"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><DayChange v={q?.changePct ?? d.quote.changePct} className="text-sm font-semibold" /><PeriodChange v={row.chg} period={period} className="text-sm" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
-            <div className="ml-auto flex items-center gap-2">
-              <Button variant="outline" onClick={() => onStep(-1)}><ChevronLeft size={16} />Prev stock</Button>
-              <span className="text-xs text-muted-foreground">Stock {pos + 1} of {rows.length}</span>
-              <Button variant="primary" onClick={() => onStep(1)}>{pos === rows.length - 1 ? (lastSector ? "First sector" : "Next sector") : "Next stock"}<ChevronRight size={16} /></Button>
+        <section className="min-w-0 flex-1 rounded-lg border border-border bg-card p-3 sm:p-4">
+          <div className="mb-3 flex flex-wrap items-start gap-x-5 gap-y-3">
+            <div className="min-w-0"><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span><span className="block text-[11px]"><JoinedNote d={d} /></span><RsSpans lead={row.lead} ex={ex} className="mt-1" /></div>
+            {d && <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><DayChange v={q?.changePct ?? d.quote.changePct} className="text-sm font-semibold" /><PeriodChange v={row.chg} period={period} className="text-sm" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
+            <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto">
+              <Button variant="outline" className="px-2.5" onClick={() => onStep(-1)} aria-label="Previous stock"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
+              <span className="whitespace-nowrap text-xs text-muted-foreground"><b className="font-mono text-foreground">{pos + 1}</b> of {rows.length}</span>
+              <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => onStep(1)}>{pos === rows.length - 1 ? (lastSector ? "First sector" : "Next sector") : "Next stock"}<ChevronRight size={16} /></Button>
             </div>
           </div>
           {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
             : <Placeholder entry={row.entry} height={480} onRetry={() => onPick(row.symbol)} />}
         </section>
-        <aside className="flex w-full shrink-0 flex-col rounded-md border border-border bg-card p-4 xl:w-72">
+        <aside className="flex w-full shrink-0 flex-col rounded-lg border border-border bg-card p-4 xl:w-72">
           <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">Live quote {live.state === "loading" && live.key === key && <LoaderCircle size={13} className="animate-spin text-muted-foreground" />}</h2>
+          <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
           {kv("Last price", m(q?.price))}
           {kv("Change", q?.change != null ? `${q.change > 0 ? "+" : ""}${q.change.toFixed(2)} (${pct(q.changePct)})` : "–")}
           {kv("Open", m(q?.open))}{kv("Day high", m(q?.dayHigh))}{kv("Day low", m(q?.dayLow))}{kv("Prev close", m(q?.prevClose))}
@@ -572,19 +528,20 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
           {kv("52-week high", m(q?.high52))}{kv("52-week low", m(q?.low52))}
           {kv("Volume", q?.volume != null ? compactVol(q.volume) : "–")}
           {kv(`RS vs ${benchName}`, pct(row.rs))}
+          </div>
           <p className="mt-2 text-[11px] text-muted-foreground">
             Source: {q?.source === "Yahoo" ? "Yahoo Finance" : q?.source === "Zerodha" ? "Zerodha (Kite Connect)" : q?.source === "NSE" ? "NSE (nseindia.com)" : q?.source === "BSE" ? "BSE (bseindia.com)" : "–"}
             {live.key === key && live.note ? <><br />{live.note}</> : null}
           </p>
-          <p className="mt-auto pt-3 text-[11px] text-muted-foreground">← → stock · [ ] sector · Esc grid</p>
+          <p className="mt-auto hidden pt-3 text-[11px] text-muted-foreground md:block">Keys: ← → stock · [ ] sector · Esc grid</p>
         </aside>
       </div>
-      <div ref={stripBox} className="flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Stocks in this sector">
+      <div ref={stripBox} className="thin-scrollbar flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Stocks in this sector">
         {rows.map((r, i) => {
           const rd = r.entry?.data, on = i === pos;
           return (
             <button key={r.symbol} ref={on ? stripRef : undefined} type="button" role="listitem" onClick={() => onPick(r.symbol)}
-              className={cn("flex w-40 shrink-0 flex-col gap-1 rounded-md border bg-card p-2 text-left", on ? "border-2 border-primary" : "border-border hover:border-primary/50")}>
+              className={cn("flex w-36 shrink-0 flex-col gap-1 rounded-lg border bg-card p-2 text-left sm:w-40", on ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/50")}>
               <span className="flex justify-between font-mono text-[11px] font-semibold"><span className="truncate">{r.symbol}</span><span className={tone(r.chg)}>{pct(r.chg, 1)}</span></span>
               {rd ? <CandleChart bars={rd.bars} timeframe={tf} period={period} height={48} label={r.symbol} /> : <div className="h-12 rounded bg-muted/60" />}
             </button>

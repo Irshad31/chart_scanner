@@ -56,31 +56,31 @@ export function LeadershipPanel({ scores, state, error, indexName, open, onToggl
   const avg = scores.length ? Math.round(scores.reduce((a, s) => a + s.score, 0) / scores.length) : null;
   const custom = JSON.stringify(params) !== JSON.stringify(DEFAULT_LEADERSHIP_PARAMS);
   return (
-    <section aria-label="Leadership ranking" className="rounded-md border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 text-xs">
-        <b className="text-sm">Leadership ranking</b>
+    <section aria-label="Leadership ranking" className="rounded-lg border border-border bg-card">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-xs">
+        <h2 className="text-sm font-semibold">Leadership ranking</h2>
         {state === "loading" && <span className="flex items-center gap-1 text-muted-foreground"><LoaderCircle size={12} className="animate-spin" />Scoring the sector on daily data…</span>}
         {state === "error" && <span className="flex items-center gap-1 text-failed"><TriangleAlert size={12} />{error}</span>}
         {state === "ready" && top && <>
-          <span>Top pick <b className="font-mono">{top.symbol}</b> <RankBadge lead={top} className="ml-1" /></span>
+          <span className="flex items-center gap-1.5">Top pick <b className="font-mono">{top.symbol}</b> <RankBadge lead={top} /></span>
           <span>Strong (≥{params.strong}) <b className="font-mono text-positive">{n("Strong")}</b></span>
           <span>Average ({params.average}–{params.strong - 1}) <b className="font-mono text-watch">{n("Average")}</b></span>
           <span>Weak (&lt;{params.average}) <b className="font-mono text-failed">{n("Weak")}</b></span>
-          <span>Sector average <b className="font-mono">{avg}</b></span>
+          <span className="hidden sm:inline">Sector average <b className="font-mono">{avg}</b></span>
         </>}
-        <span className="ml-auto flex items-center gap-3">
-          <button type="button" onClick={() => setSettings(true)} className={cn("flex items-center gap-1 hover:text-foreground", custom ? "font-medium text-primary" : "text-muted-foreground")}
+        <span className="ml-auto flex items-center gap-1">
+          <button type="button" onClick={() => setSettings(true)} className={cn("flex h-7 items-center gap-1 rounded-md px-2 font-medium hover:bg-accent hover:text-foreground", custom ? "text-primary" : "text-muted-foreground")}
             title="Change the parts, weights and thresholds of the score">
             <Settings2 size={14} />Settings{custom && " (custom)"}
           </button>
-          <button type="button" onClick={onToggle} className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={onToggle} aria-expanded={open} className="flex h-7 items-center gap-1 rounded-md px-2 font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
             {open ? <>Hide table <ChevronUp size={14} /></> : <>Show table <ChevronDown size={14} /></>}
           </button>
         </span>
       </div>
       {open && state === "ready" && scores.length > 0 && <>
-        <div className="max-h-[420px] overflow-auto border-t border-border">
-          <table className="w-full text-xs">
+        <div className="thin-scrollbar max-h-[420px] overflow-auto border-t border-border">
+          <table className="w-full min-w-[760px] text-xs">
             <thead className="sticky top-0 z-10 bg-muted text-left text-[11px] text-muted-foreground">
               <tr><th className="px-3 py-1.5">#</th><th className="px-3 py-1.5">Stock</th><th className="px-3 py-1.5">Score</th><th className="px-3 py-1.5">Breakdown</th><th className="px-3 py-1.5">Why it ranks here</th><th className="px-3 py-1.5 text-right">vs {indexName}*</th></tr>
             </thead>

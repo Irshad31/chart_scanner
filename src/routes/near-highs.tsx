@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { Activity, Boxes, LayoutList, LoaderCircle, Play, RefreshCw, Search, Star, Table2, TrendingUp, TriangleAlert, X } from "lucide-react";
+import { LoaderCircle, Play, RefreshCw, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ScreenerSync } from "@/components/ScreenerSync";
-import { DataSourcePicker, useDataSource } from "@/components/DataSource";
+import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
+import { Field, Note, Progress, SearchBox, Segmented as Seg, Toolbar, ToolbarRow, selectClass } from "@/components/controls";
+import { DataMenu, useDataSource } from "@/components/DataSource";
 import { ChartScanner, type ScanItem } from "@/components/sector-charts/ChartScanner";
-import { marketPhase, money } from "@/lib/display";
+import { money } from "@/lib/display";
 import { listSectors, loadNearHighs, loadSectorStats, type NearHighRow } from "@/lib/sector-charts/sector.functions";
 import { RS_SPANS, type RsSpan } from "@/lib/sector-charts/leadership";
 import { TIMEFRAMES, PERIODS, fitPeriod, isIntraday, type Period, type Timeframe } from "@/lib/sector-charts/types";
@@ -59,22 +59,6 @@ const capCr = (v: number | null) => (v == null ? "–" : v >= 1e5 ? `₹${(v / 1
 const downText = (d: number) => (d < 0.05 ? "at high" : `−${d.toFixed(1)}%`);
 const dateText = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "–");
 const RS_LABEL: Record<RsSpan, string> = { w1: "1W", m1: "1M", m3: "3M" };
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex flex-col gap-1"><span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>{children}</div>;
-}
-function Seg<T extends string | number>({ value, options, label, onChange, render }: { value: T | null; options: readonly T[]; label: string; onChange: (v: T) => void; render?: (v: T) => React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-md bg-muted p-0.5">
-      {options.map(o => (
-        <button key={String(o)} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
-          className={cn("flex h-7 items-center gap-1 rounded px-2.5 text-xs font-medium transition-colors", value === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-          {render ? render(o) : String(o)}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function RsChips({ rs, idx }: { rs: NearHighRow["rsBy"]; idx: string }) {
   return (
@@ -204,64 +188,50 @@ function NearHighs() {
 
   return (
     <div className="min-h-screen">
-      <header className="app-header">
-        <div className="brand-mark"><Boxes size={17} /></div>
-        <div><b>NSE Sector Charts</b><span>Near 52W high</span></div>
-        <nav>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-charts"><LayoutList size={14} />Sector charts</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-overview"><Table2 size={14} />Sector overview</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/leadership-board"><Star size={14} />Leadership board</Link></Button>
-          <Button size="sm" variant="active" aria-current="page"><TrendingUp size={14} />Near 52W high</Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/market-breadth"><Activity size={14} />Market breadth</Link></Button>
-        </nav>
-        <div className="market-pill"><i className={marketPhase().open ? "!bg-positive" : ""} />{marketPhase().label}</div>
-        <ScreenerSync />
-        <ThemeToggle />
-      </header>
+      <AppHeader page="/near-highs" />
 
-      <main className="app-main space-y-3">
-        <h1 className="sr-only">Near 52-week high</h1>
+      <AppMain title="Near 52-week high">
 
         {view === "list" ? <>
-          {/* Controls */}
-          <section aria-label="Filters" className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-md border border-border bg-card p-3">
-            <Field label="Based on">
-              <Seg value={isRs ? "rs" : "price"} options={["price", "rs"] as const} label="Based on"
-                render={v => (v === "price" ? "Price" : <span className={isRs ? "text-[#2563eb]" : ""}>RS line (÷ {state.index})</span>)}
-                onChange={v => set({ basis: v === "rs" ? "rs" : undefined, show: undefined })} />
-            </Field>
-            <Field label={isRs ? "RS within % of its 52W high" : "Within % of 52W high"}>
-              <span className="flex items-center gap-2">
-                <label className="flex h-8 w-20 items-center gap-1 rounded-md border border-input bg-card px-2">
-                  <input value={withinText} inputMode="decimal" aria-label={isRs ? "RS line within % of its 52-week high" : "Within % of 52-week high"} onChange={e => setWithinText(e.target.value)} onBlur={e => commitWithin(e.target.value)}
-                    onKeyDown={e => { if (e.key === "Enter") commitWithin((e.target as HTMLInputElement).value); }} className="w-full min-w-0 bg-transparent font-mono text-xs font-bold outline-none" />%
-                </label>
-                <Seg value={quick.includes(within) ? within : null} options={quick} label="Quick %" render={v => `${v}%`} onChange={setWithin} />
-              </span>
-            </Field>
-            {isRs && <Field label="Show"><Seg value={show} options={SHOWS} label="Show" render={v => SHOW_LABEL[v]} onChange={v => set({ show: v === "all" ? undefined : v })} /></Field>}
-            <Field label="Search">
-              <label className="flex h-8 w-48 items-center gap-2 rounded-md border border-input bg-card px-2 text-muted-foreground">
-                <Search size={13} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Symbol or company" className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none" />
-                {q && <button type="button" aria-label="Clear" onClick={() => setQ("")}><X size={13} /></button>}
-              </label>
-            </Field>
-            <Field label="Sector">
-              <select value={sectorFilter} onChange={e => set({ sector: e.target.value || undefined })} className="h-8 w-52 rounded-md border border-input bg-card px-2 text-xs" aria-label="Sector">
-                <option value="">All sectors</option>
-                {sectors.map(g => <option key={g.sector} value={g.sector}>{g.sector}{statFor.get(g.sector) ? ` (${statFor.get(g.sector)!.near} near)` : ""}</option>)}
-              </select>
-            </Field>
-            <Field label="Min MCap"><Seg value={mcap} options={MCAPS} label="Minimum market cap" render={v => MCAP_LABEL[v]} onChange={v => set({ mcap: v === "any" ? undefined : v })} /></Field>
-            <DataSourcePicker value={source} onChange={setSource} />
-            <span className="ml-auto flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => void load()} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
-              <Button size="sm" variant="primary" onClick={() => startScan()} disabled={!list.length}><Play size={13} />Scan charts ({list.length})</Button>
-            </span>
-          </section>
+          {/* Controls: what counts as near (top row), which stocks (bottom row) */}
+          <Toolbar label="Filters">
+            <ToolbarRow>
+              <Field label="Based on">
+                <Seg value={isRs ? "rs" : "price"} options={["price", "rs"] as const} label="Based on"
+                  render={v => (v === "price" ? "Price" : <span className={isRs ? "text-[#2563eb]" : ""}>RS line (÷ {state.index})</span>)}
+                  onChange={v => set({ basis: v === "rs" ? "rs" : undefined, show: undefined })} />
+              </Field>
+              <Field label={isRs ? "RS within % of its 52W high" : "Within % of 52W high"}>
+                <span className="flex max-w-full items-center gap-2">
+                  <label className="flex h-8 w-[72px] shrink-0 items-center gap-1 rounded-md border border-input bg-card px-2 text-xs focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/30">
+                    <input value={withinText} inputMode="decimal" aria-label={isRs ? "RS line within % of its 52-week high" : "Within % of 52-week high"} onChange={e => setWithinText(e.target.value)} onBlur={e => commitWithin(e.target.value)}
+                      onKeyDown={e => { if (e.key === "Enter") commitWithin((e.target as HTMLInputElement).value); }} className="w-full min-w-0 bg-transparent font-mono font-semibold outline-none" />%
+                  </label>
+                  <Seg value={quick.includes(within) ? within : null} options={quick} label="Quick %" render={v => `${v}%`} onChange={setWithin} />
+                </span>
+              </Field>
+              {isRs && <Field label="Show"><Seg value={show} options={SHOWS} label="Show" render={v => SHOW_LABEL[v]} onChange={v => set({ show: v === "all" ? undefined : v })} /></Field>}
+              <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+                <DataMenu source={source} onSource={setSource} />
+                <Button size="sm" variant="ghost" onClick={() => void load()} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
+                <Button size="sm" variant="primary" onClick={() => startScan()} disabled={!list.length}><Play size={13} />Scan charts <span className="font-mono">{list.length}</span></Button>
+              </div>
+            </ToolbarRow>
+            <ToolbarRow>
+              <Field label="Search" className="w-full sm:w-auto"><SearchBox value={q} onChange={setQ} placeholder="Symbol or company" label="Search stocks" className="sm:w-48" /></Field>
+              <Field label="Sector" className="w-full sm:w-auto">
+                <select value={sectorFilter} onChange={e => set({ sector: e.target.value || undefined })} className={cn(selectClass, "sm:w-56")} aria-label="Sector">
+                  <option value="">All sectors</option>
+                  {sectors.map(g => <option key={g.sector} value={g.sector}>{g.sector}{statFor.get(g.sector) ? ` (${statFor.get(g.sector)!.near} near)` : ""}</option>)}
+                </select>
+              </Field>
+              <Field label="Min market cap"><Seg value={mcap} options={MCAPS} label="Minimum market cap" render={v => MCAP_LABEL[v]} onChange={v => set({ mcap: v === "any" ? undefined : v })} /></Field>
+            </ToolbarRow>
+          </Toolbar>
 
           {/* Summary */}
-          <section aria-label="Summary" className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-md border border-border bg-card px-4 py-3">
+          <section aria-label="Summary" className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 xl:flex-row xl:items-center">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-4 xl:flex xl:gap-x-8">
             {isRs ? <>
               <Kpi label={`RS within ${within}% of its high`} value={near.length} sub={`of ${universe.length.toLocaleString("en-IN")}`} />
               <Kpi label="RS new 52W high" value={rsNewHighs} sub="last session" className="text-[#2563eb]" />
@@ -273,21 +243,22 @@ function NearHighs() {
               <Kpi label="Within 5%" value={within5} sub="very close" />
               <Kpi label="Sectors ≥ 50% near high" value={strongSectors} sub={`of ${sectorCount} · 3+ stocks`} className="text-primary" />
             </>}
-            <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+            </div>
+            <Note className="whitespace-normal xl:ml-auto xl:max-w-[420px] xl:justify-end xl:text-right">
               {state.phase === "loading" && <><LoaderCircle size={12} className="animate-spin" />Loading daily data · {state.done} of {state.total}</>}
               {state.phase === "working" && <><LoaderCircle size={12} className="animate-spin" />Finding 52W highs…</>}
               {state.phase === "error" && <span className="flex items-center gap-1 text-failed"><TriangleAlert size={12} />{state.error}</span>}
               {state.phase === "ready" && <>{isRs ? `RS = stock ÷ ${state.index}, daily closes` : "Daily data"}{state.asOf ? ` · to ${dateText(state.asOf)}` : ""}{state.missing > 0 ? ` · ${state.missing} without data` : ""} · sorted by {isRs ? "RS distance from its high" : "distance from high"}</>}
-            </span>
+            </Note>
           </section>
-          {busy && <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width]" style={{ width: `${state.total ? (state.done / state.total) * 100 : 0}%` }} /></div>}
+          {busy && <Progress done={state.done} total={state.total} />}
 
           <div className="flex flex-col gap-3 xl:flex-row">
             {/* Table */}
-            <section aria-label="Stocks near their 52-week high" className="min-w-0 flex-1 overflow-hidden rounded-md border border-border bg-card">
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-muted text-left text-[11px] text-muted-foreground">
+            <section aria-label="Stocks near their 52-week high" className="min-w-0 flex-1 overflow-hidden rounded-lg border border-border bg-card">
+              <div className="thin-scrollbar overflow-x-auto">
+                <table className="w-full min-w-[860px] text-xs">
+                  <thead className="bg-muted text-left text-[11px] text-muted-foreground [&_th]:whitespace-nowrap">
                     {isRs ? (
                       <tr>
                         <th className="px-2 py-2">#</th><th className="px-2 py-2">Stock</th><th className="px-2 py-2">Sector</th>
@@ -307,9 +278,9 @@ function NearHighs() {
                       <tr key={r.symbol} onClick={() => startScan(r.symbol)} className="cursor-pointer border-t border-border hover:bg-accent/60" title={`Open ${r.symbol} chart (scan from here)`}>
                         <td className="px-2 py-1.5 font-mono font-bold text-muted-foreground">{i + 1}</td>
                         <td className="px-2 py-1.5"><b className="font-mono">{r.symbol}</b>
-                          {r.rsNewHigh && <span className="ml-1.5 whitespace-nowrap rounded bg-[#2563eb]/10 px-1 text-[9px] font-bold text-[#2563eb]" title={`RS line (÷ ${state.index}) set a new 52-week high on the latest session`}>● RS NEW HIGH</span>}
-                          {leads(r) && <span className="ml-1.5 whitespace-nowrap rounded bg-positive/10 px-1 text-[9px] font-bold text-positive" title={`RS line within ${LEADS_RS}% of its high while the price is ${r.down.toFixed(1)}% below its own high`}>RS LEADS</span>}
-                          {r.sme && <span className="ml-1.5 rounded bg-muted px-1 text-[9px]">SME</span>}
+                          {r.rsNewHigh && <span className="ml-1.5 whitespace-nowrap rounded bg-[#2563eb]/10 px-1 text-[10px] font-semibold text-[#2563eb]" title={`RS line (÷ ${state.index}) set a new 52-week high on the latest session`}>● RS new high</span>}
+                          {leads(r) && <span className="ml-1.5 whitespace-nowrap rounded bg-positive/10 px-1 text-[10px] font-semibold text-positive" title={`RS line within ${LEADS_RS}% of its high while the price is ${r.down.toFixed(1)}% below its own high`}>RS leads</span>}
+                          {r.sme && <span className="ml-1.5 rounded bg-muted px-1 text-[10px]">SME</span>}
                           <div className="max-w-[160px] truncate font-sans text-[11px] text-muted-foreground">{r.name}</div></td>
                         <td className="px-2 py-1.5"><div className="max-w-[150px] truncate" title={r.sector}>{r.sector}</div></td>
                         <td className="w-[190px] px-2 py-1.5"><DownBar down={r.rsDown ?? 0} within={within} rs /></td>
@@ -322,7 +293,7 @@ function NearHighs() {
                     )) : list.slice(0, shown).map((r, i) => (
                       <tr key={r.symbol} onClick={() => startScan(r.symbol)} className="cursor-pointer border-t border-border hover:bg-accent/60" title={`Open ${r.symbol} chart (scan from here)`}>
                         <td className="px-2 py-1.5 font-mono font-bold text-muted-foreground">{i + 1}</td>
-                        <td className="px-2 py-1.5"><b className="font-mono">{r.symbol}</b>{r.newHigh && <span className="ml-1.5 whitespace-nowrap rounded bg-positive/10 px-1 text-[9px] font-bold text-positive" title={`New 52-week high on ${dateText(r.highDate)}`}>NEW HIGH</span>}{r.sme && <span className="ml-1.5 rounded bg-muted px-1 text-[9px]">SME</span>}
+                        <td className="px-2 py-1.5"><b className="font-mono">{r.symbol}</b>{r.newHigh && <span className="ml-1.5 whitespace-nowrap rounded bg-positive/10 px-1 text-[10px] font-semibold text-positive" title={`New 52-week high on ${dateText(r.highDate)}`}>New high</span>}{r.sme && <span className="ml-1.5 rounded bg-muted px-1 text-[10px]">SME</span>}
                           <div className="max-w-[150px] truncate font-sans text-[11px] text-muted-foreground">{r.name}</div></td>
                         <td className="px-2 py-1.5"><div className="max-w-[120px] truncate" title={r.sector}>{r.sector}</div></td>
                         <td className="px-2 py-1.5 text-right font-mono">{money(r.price)}</td>
@@ -344,15 +315,15 @@ function NearHighs() {
             </section>
 
             {/* Sector stats */}
-            <section aria-label="Sectors near highs" className="w-full shrink-0 self-start overflow-hidden rounded-md border border-border bg-card xl:w-[360px]">
-              <div className="border-b border-border px-3 py-2 text-sm font-semibold">{isRs ? "Sectors with RS near highs" : "Sectors near highs"} <span className="text-[11px] font-normal text-muted-foreground">{isRs ? `RS within ${within}% of its high` : `stocks within ${within}% of high`}</span></div>
+            <section aria-label="Sectors near highs" className="w-full shrink-0 self-start overflow-hidden rounded-lg border border-border bg-card xl:w-[360px]">
+              <div className="border-b border-border px-3 py-2.5 text-sm font-semibold">{isRs ? "Sectors with RS near highs" : "Sectors near highs"} <span className="text-[11px] font-normal text-muted-foreground">{isRs ? `RS within ${within}% of its high` : `stocks within ${within}% of high`}</span></div>
               <div className="flex items-center gap-2 border-b border-border px-3 py-2">
                 <Seg value={statSort} options={["share", "count"] as const} label="Sort sectors" render={v => (v === "share" ? "By share" : "By count")} onChange={setStatSort} />
                 {sectorFilter ? <button type="button" onClick={() => set({ sector: undefined })} className="ml-auto flex items-center gap-1 text-[11px] text-primary hover:underline"><X size={12} />Clear sector</button>
                   : <span className="ml-auto whitespace-nowrap text-[11px] text-muted-foreground" title={statSort === "share" ? "Sectors with 1–2 stocks are listed after the rest" : undefined}>click a sector to filter</span>}
               </div>
               <table className="w-full text-xs">
-                <thead className="bg-muted text-left text-[11px] text-muted-foreground"><tr><th className="px-3 py-1.5 font-medium">Sector</th><th className="px-3 py-1.5 text-right font-medium">Near / total</th><th className="w-[130px] px-3 py-1.5 font-medium">Share</th></tr></thead>
+                <thead className="bg-muted text-left text-[11px] text-muted-foreground [&_th]:whitespace-nowrap"><tr><th className="px-3 py-1.5 font-medium">Sector</th><th className="px-3 py-1.5 text-right font-medium">Near / total</th><th className="w-[130px] px-3 py-1.5 font-medium">Share</th></tr></thead>
                 <tbody>
                   {(allSectors ? sectorStats : sectorStats.slice(0, 15)).map(x => {
                     const sh = (x.near / x.total) * 100, on = x.sector === sectorFilter;
@@ -378,17 +349,17 @@ function NearHighs() {
             benchName={state.index} source={source} busy={busy} showHighKey
             state={{ layout, stock: s.stock, tf, period, page: s.page ?? 0 }} onChange={p => set(p)} />
         )}
-      </main>
-      <footer>Bars: {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance (.NS tickers)"}. 52-week high from daily candles. Data can be delayed. Not financial advice.</footer>
+      </AppMain>
+      <AppFooter>Bars: {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance (.NS tickers)"}. 52-week high from daily candles. Data can be delayed. Not financial advice.</AppFooter>
     </div>
   );
 }
 
 function Kpi({ label, value, sub, className }: { label: string; value: number; sub: string; className?: string }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>
-      <span><b className={cn("font-mono text-xl", className)}>{value.toLocaleString("en-IN")}</b> <span className="text-xs text-muted-foreground">{sub}</span></span>
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="truncate text-[11px] text-muted-foreground" title={label}>{label}</span>
+      <span className="truncate"><b className={cn("font-mono text-xl font-semibold tabular-nums", className)}>{value.toLocaleString("en-IN")}</b> <span className="text-xs text-muted-foreground" title={sub}>{sub}</span></span>
     </div>
   );
 }

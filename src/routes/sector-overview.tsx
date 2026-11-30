@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { ArrowDown, ArrowUp, Boxes, Star, TrendingUp, Activity, LayoutList, LoaderCircle, RefreshCw, Search, Table2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, LoaderCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ScreenerSync } from "@/components/ScreenerSync";
-import { DataSourcePicker, useDataSource } from "@/components/DataSource";
+import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
+import { Field, Note, Progress, SearchBox, Segmented, Stat, Toolbar, ToolbarRow } from "@/components/controls";
+import { DataMenu, useDataSource } from "@/components/DataSource";
 import { useLocalState } from "@/hooks/use-local-state";
-import { marketPhase } from "@/lib/display";
 import { listSectors, loadSectorStats, loadSectorStrength, loadStockChart, type SectorStrength, type StockStat } from "@/lib/sector-charts/sector.functions";
 import { SectorStrengthSection } from "@/components/sector-charts/SectorStrength";
 import { BENCHMARKS, BENCH_KEYS, DAILY_PERIODS, EXCHANGES, PERIOD_LABEL, relativeStrength, type BenchKey, type Exchange } from "@/lib/sector-charts/types";
@@ -129,7 +128,7 @@ function SectorOverview() {
   const sectorsUp = rows.filter(r => (r.chg ?? 0) > 0).length, beating = rows.filter(r => (r.rs ?? -Infinity) > 0).length;
 
   const head = (key: SortKey, label: string, title?: string, align: "left" | "right" = "right") => (
-    <th className={cn("whitespace-nowrap px-3 py-2 font-medium", align === "right" && "text-right")} title={title}
+    <th className={cn("whitespace-nowrap px-3 py-2 font-medium", align === "right" && "text-right", key === "sector" && "sticky left-0 z-10 bg-muted")} title={title}
       aria-sort={sort === key ? (dir === "asc" ? "ascending" : "descending") : "none"}>
       <button type="button" className="inline-flex items-center gap-1 hover:text-foreground"
         onClick={() => set({ sort: key, dir: sort === key ? (dir === "asc" ? "desc" : "asc") : key === "sector" ? "asc" : "desc" })}>
@@ -156,65 +155,49 @@ function SectorOverview() {
 
   return (
     <div className="min-h-screen">
-      <header className="app-header">
-        <div className="brand-mark"><Boxes size={17} /></div>
-        <div><b>NSE Sector Charts</b><span>Sector overview</span></div>
-        <nav>
-          <Button asChild size="sm" variant="ghost"><Link to="/sector-charts"><LayoutList size={14} />Sector charts</Link></Button>
-          <Button size="sm" variant="active" aria-current="page"><Table2 size={14} />Sector overview</Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/leadership-board"><Star size={14} />Leadership board</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/near-highs"><TrendingUp size={14} />Near 52W high</Link></Button>
-          <Button asChild size="sm" variant="ghost"><Link to="/market-breadth"><Activity size={14} />Market breadth</Link></Button>
-        </nav>
-        <div className="market-pill">
-          {benchPct != null && <span className="hidden items-center gap-1 lg:flex">{bench.name} <b className={tone(benchPct)}>{pct(benchPct)}</b><small>{PERIOD_LABEL[period].toLowerCase()}</small></span>}
-          <i className={marketPhase().open ? "!bg-positive" : ""} />{marketPhase().label}
-        </div>
-        <ScreenerSync />
-        <ThemeToggle />
-      </header>
+      <AppHeader page="/sector-overview"
+        extra={benchPct != null && <>{bench.name} <b className={cn("font-mono", tone(benchPct))}>{pct(benchPct)}</b>{PERIOD_LABEL[period].toLowerCase()}</>} />
 
-      <main className="app-main space-y-3">
-        <h1 className="sr-only">Sector overview</h1>
-
-        {/* Controls */}
-        <section aria-label="Overview controls" className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-md border border-border bg-card p-3">
-          <Field label="Period"><Segmented value={period} options={DAILY_PERIODS} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => set({ period: v })} /></Field>
-          <DataSourcePicker value={source} onChange={setSource} />
-          <Field label="Exchange"><Segmented value={ex} options={EXCHANGES} label="Exchange" onChange={v => set({ ex: v })} /></Field>
-          <Field label="RS vs"><Segmented value={bm} options={BENCH_KEYS} label="Relative strength benchmark" render={v => BENCHMARKS[ex][v].name} onChange={v => set({ bm: v })} /></Field>
-          <Field label="Find a sector">
-            <label className="flex h-8 w-56 items-center gap-2 rounded-md border border-input bg-card px-2 text-muted-foreground">
-              <Search size={13} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Sector name" className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none" />
-              {q && <button type="button" aria-label="Clear" onClick={() => setQ("")}><X size={13} /></button>}
-            </label>
-          </Field>
-          <label className="flex h-8 items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
-        </section>
+      <AppMain title="Sector overview">
+        <Toolbar label="Overview controls">
+          <ToolbarRow>
+            <Field label="Period"><Segmented value={period} options={DAILY_PERIODS} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => set({ period: v })} /></Field>
+            <Field label="Find a sector" className="w-full sm:w-auto"><SearchBox value={q} onChange={setQ} placeholder="Sector name" label="Find a sector" className="sm:w-56" /></Field>
+            <label className="flex h-8 items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
+            <div className="w-full sm:ml-auto sm:w-auto">
+              <DataMenu source={source} onSource={setSource} summary={[ex, `vs ${bench.name}`]}>
+                <Field label="Exchange"><Segmented value={ex} options={EXCHANGES} label="Exchange" onChange={v => set({ ex: v })} /></Field>
+                <Field label="Compare sectors with"><Segmented value={bm} options={BENCH_KEYS} label="Relative strength benchmark" render={v => BENCHMARKS[ex][v].name} onChange={v => set({ bm: v })} /></Field>
+              </DataMenu>
+            </div>
+          </ToolbarRow>
+        </Toolbar>
 
         <SectorStrengthSection data={strength.key === strengthKey ? strength.data : null} state={strength.key === strengthKey ? strength.state : "loading"} error={strength.error}
           open={prefs.strengthShown ?? false} onToggle={() => setPrefs({ ...prefs, strengthShown: !(prefs.strengthShown ?? false) })} onPick={openSector} />
 
         {/* Market breadth */}
-        <section aria-label="Market breadth" className="flex flex-wrap items-center gap-x-7 gap-y-3 rounded-md border border-border bg-card px-4 py-3">
-          <Stat label="Avg day change · all stocks" value={pct(avgOf(dayAll))} className={tone(avgOf(dayAll))} />
-          <Stat label="Up / down today" value={`${dayAll.filter(v => v > 0).length} / ${dayAll.filter(v => v < 0).length}`} />
-          <Stat label={`Avg change · ${PERIOD_LABEL[period]}`} value={pct(marketChg)} className={tone(marketChg)} />
-          <Stat label={`Up / down · ${PERIOD_LABEL[period]}`} value={`${chgAll.filter(v => v > 0).length} / ${chgAll.filter(v => v < 0).length}`} />
-          <Stat label="Sectors up" value={`${sectorsUp} / ${rows.length}`} />
-          <Stat label={`Sectors beating ${bench.name}`} value={benchPct == null ? "–" : `${beating} / ${rows.length}`} />
-          <div className="ml-auto flex min-w-[240px] flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{busy ? <span className="flex items-center gap-1"><LoaderCircle size={12} className="animate-spin" />Loading stocks</span> : "All stocks loaded"} · <b className="text-foreground">{progress.done} of {progress.total}</b>{progress.failed > 0 && <span className="text-failed"> · {progress.failed} no data</span>}</span>
+        <section aria-label="Market breadth" className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 xl:flex-row xl:items-center">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6 xl:flex xl:gap-x-8">
+            <Stat label="Avg day change" value={pct(avgOf(dayAll))} className={tone(avgOf(dayAll))} />
+            <Stat label="Up / down today" value={`${dayAll.filter(v => v > 0).length} / ${dayAll.filter(v => v < 0).length}`} />
+            <Stat label={`Avg change · ${PERIOD_LABEL[period]}`} value={pct(marketChg)} className={tone(marketChg)} />
+            <Stat label={`Up / down · ${PERIOD_LABEL[period]}`} value={`${chgAll.filter(v => v > 0).length} / ${chgAll.filter(v => v < 0).length}`} />
+            <Stat label="Sectors up" value={`${sectorsUp} / ${rows.length}`} />
+            <Stat label={`Beating ${bench.name}`} value={benchPct == null ? "–" : `${beating} / ${rows.length}`} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-1.5 xl:ml-auto xl:w-[340px]">
+            <div className="flex items-center justify-between gap-2">
+              <Note>{busy ? <><LoaderCircle size={12} className="animate-spin" />Loading stocks</> : "All stocks"} <b className="font-mono text-foreground">{progress.done}/{progress.total}</b>{progress.failed > 0 && <span className="text-failed">· {progress.failed} no data</span>}</Note>
               <Button size="sm" variant="ghost" onClick={load} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width]" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></div>
+            <Progress done={progress.done} total={progress.total} />
           </div>
         </section>
 
         {/* Sector table */}
-        <section aria-label="Sectors" className="overflow-hidden rounded-md border border-border bg-card">
-          <div className="max-h-[calc(100vh-17rem)] overflow-auto">
+        <section aria-label="Sectors" className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="thin-scrollbar max-h-[calc(100vh-12rem)] overflow-auto">
             <table className="w-full text-xs">
               <thead className="sticky top-0 z-10 bg-muted text-muted-foreground">
                 <tr>
@@ -231,8 +214,8 @@ function SectorOverview() {
               </thead>
               <tbody>
                 {rows.map(r => (
-                  <tr key={r.sector} onClick={() => openSector(r.sector)} className="cursor-pointer border-t border-border hover:bg-accent/60" title={`Open ${r.sector} in Sector charts`}>
-                    <td className="px-3 py-2 font-sans font-medium">{r.sector}</td>
+                  <tr key={r.sector} onClick={() => openSector(r.sector)} className="group cursor-pointer border-t border-border hover:bg-accent" title={`Open ${r.sector} in Sector charts`}>
+                    <td className="sticky left-0 bg-card px-3 py-2 font-medium group-hover:bg-accent"><div className="max-w-[150px] truncate sm:max-w-none">{r.sector}</div></td>
                     <td className="px-3 py-2 text-right font-mono text-muted-foreground">{r.loaded < r.stocks ? `${r.loaded}/${r.stocks}` : r.stocks}</td>
                     <td className={cn("px-3 py-2 text-right font-mono", tone(r.day))}>{pct(r.day)}</td>
                     <td className="px-3 py-2"><Breadth up={r.dayUp} down={r.dayDown} /></td>
@@ -248,8 +231,8 @@ function SectorOverview() {
             </table>
           </div>
         </section>
-        <p className="text-[11px] text-muted-foreground">Daily closes from {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance"}; averages are equal-weighted. Click a sector to open its charts. Free data can be delayed. Not financial advice.</p>
-      </main>
+      </AppMain>
+      <AppFooter>Daily closes from {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance"}; averages are equal-weighted. Click a sector to open its charts. Free data can be delayed. Not financial advice.</AppFooter>
     </div>
   );
 }
@@ -259,41 +242,10 @@ function Breadth({ up, down }: { up: number; down: number }) {
   const n = up + down;
   return (
     <div className="flex items-center justify-end gap-2">
-      <span className="font-mono"><span className="text-positive">{up}</span> / <span className="text-failed">{down}</span></span>
+      <span className="whitespace-nowrap font-mono"><span className="text-positive">{up}</span> / <span className="text-failed">{down}</span></span>
       <span className="flex h-1.5 w-16 overflow-hidden rounded-full bg-muted" aria-hidden>
         {n > 0 && <><i className="block h-full bg-positive" style={{ width: `${(up / n) * 100}%` }} /><i className="block h-full bg-failed" style={{ width: `${(down / n) * 100}%` }} /></>}
       </span>
-    </div>
-  );
-}
-
-function Stat({ label, value, className }: { label: string; value: string; className?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>
-      <b className={cn("font-mono text-base", className)}>{value}</b>
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function Segmented<T extends string>({ value, options, label, onChange, render }: { value: T; options: readonly T[]; label: string; onChange: (v: T) => void; render?: (v: T) => React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-md bg-muted p-0.5">
-      {options.map(o => (
-        <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
-          className={cn("flex h-7 items-center gap-1 rounded px-2.5 text-xs font-medium transition-colors", value === o ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
-          {render ? render(o) : o}
-        </button>
-      ))}
     </div>
   );
 }

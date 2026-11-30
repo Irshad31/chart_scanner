@@ -21,11 +21,12 @@ function Spark({ line, up }: { line: number[]; up: boolean }) {
 
 function List({ title, sub, rows, up, index, onPick }: { title: string; sub: string; rows: SectorStrength[]; up: boolean; index: string; onPick: (s: string) => void }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-md border border-border">
+    <div className="min-w-0 overflow-hidden rounded-lg border border-border">
       <div className={cn("flex items-baseline gap-2 border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold", up ? "text-positive" : "text-failed")}>
         {up ? "▲" : "▼"} {title} <span className="text-[11px] font-normal text-muted-foreground">{sub}</span>
       </div>
-      <table className="w-full text-xs">
+      <div className="thin-scrollbar overflow-x-auto">
+      <table className="w-full min-w-[520px] text-xs">
         <thead className="text-left text-[11px] text-muted-foreground">
           <tr className="border-b border-border">
             <th className="px-3 py-1.5 font-medium">Sector</th><th className="px-2 py-1.5 font-medium">vs {index} · 3M</th>
@@ -47,6 +48,7 @@ function List({ title, sub, rows, up, index, onPick }: { title: string; sub: str
           {!rows.length && <tr><td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">None right now</td></tr>}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -103,16 +105,16 @@ export function SectorStrengthSection({ data, state, error, open, onToggle, onPi
   const weakening = sectors.filter(s => s.momentum < 0).sort((a, b) => a.momentum - b.momentum);
   const count = (z: SectorStrength["zone"]) => sectors.filter(s => s.zone === z).length;
   return (
-    <section aria-label="Sector strength" className="rounded-md border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 text-xs">
-        <b className="text-sm">Sector strength</b>
+    <section aria-label="Sector strength" className="rounded-lg border border-border bg-card">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-xs">
+        <h2 className="text-sm font-semibold">Sector strength</h2>
         {state === "loading" && <span className="flex items-center gap-1 text-muted-foreground"><LoaderCircle size={12} className="animate-spin" />Working out each sector vs {index}…</span>}
         {state === "error" && <span className="flex items-center gap-1 text-failed"><TriangleAlert size={12} />{error}</span>}
         {state === "ready" && <>
           {(["Leading", "Improving", "Weakening", "Lagging"] as const).map(z => <span key={z} className={ZONE_TEXT[z]}>{z} <b className="font-mono text-sm">{count(z)}</b></span>)}
-          <span className="text-muted-foreground">Momentum = last month, strength = 3 months, each sector's equal-weight index vs {index}{data?.asOf ? ` · to ${data.asOf}` : ""}</span>
+          <span className="hidden text-muted-foreground lg:inline">Momentum = last month, strength = 3 months, each sector's equal-weight index vs {index}{data?.asOf ? ` · to ${data.asOf}` : ""}</span>
         </>}
-        <button type="button" onClick={onToggle} className="ml-auto flex items-center gap-1 text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={onToggle} aria-expanded={open} className="ml-auto flex h-7 items-center gap-1 rounded-md px-2 font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
           {open ? <>Hide <ChevronUp size={14} /></> : <>Show <ChevronDown size={14} /></>}
         </button>
       </div>
@@ -122,9 +124,9 @@ export function SectorStrengthSection({ data, state, error, open, onToggle, onPi
             <List title="Gaining strength" sub="rising vs the index over the last month" rows={gaining} up index={index} onPick={onPick} />
             <List title="Weakening" sub="falling vs the index over the last month" rows={weakening} up={false} index={index} onPick={onPick} />
           </div>
-          <div className="overflow-hidden rounded-md border border-border">
-            <div className="border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold">Sector map <span className="text-[11px] font-normal text-muted-foreground">sectors with 5+ stocks · dot size = stocks · hover a dot for details, click to open</span></div>
-            <SectorMap sectors={sectors} index={index} onPick={onPick} />
+          <div className="overflow-hidden rounded-lg border border-border">
+            <div className="border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold">Sector map <span className="block text-[11px] font-normal text-muted-foreground sm:inline">sectors with 5+ stocks · dot size = stocks · hover a dot for details, click to open</span></div>
+            <div className="thin-scrollbar overflow-x-auto"><div className="min-w-[640px]"><SectorMap sectors={sectors} index={index} onPick={onPick} /></div></div>
           </div>
         </div>
       )}
