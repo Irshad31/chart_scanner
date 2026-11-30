@@ -2,16 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { Boxes, LayoutList, LoaderCircle, RefreshCw, Search, Settings2, Star, Table2, TrendingUp, Activity, TriangleAlert, X } from "lucide-react";
+import { Boxes, LayoutList, LoaderCircle, Play, RefreshCw, Search, Settings2, Star, Table2, TrendingUp, Activity, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { DataSourcePicker, useDataSource } from "@/components/DataSource";
 import { LeadershipSettings, ScoreBar } from "@/components/sector-charts/Leadership";
+import { ChartScanner, type ScanItem } from "@/components/sector-charts/ChartScanner";
 import { useLocalState } from "@/hooks/use-local-state";
 import { marketPhase } from "@/lib/display";
 import { listSectors, loadLeadershipBoard, loadSectorStats, type BoardRow, type BoardScore } from "@/lib/sector-charts/sector.functions";
 import { DEFAULT_LEADERSHIP_PARAMS, LEADERSHIP_PARTS, normalizeLeadershipParams, type LeadershipParams } from "@/lib/sector-charts/leadership";
+import { PERIODS, TIMEFRAMES, fitPeriod, isIntraday, type Period, type Timeframe } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 
 const MODES = ["sector", "market"] as const;
@@ -22,6 +24,13 @@ const search = z.object({
   mode: z.enum(MODES).optional().catch(undefined),
   sector: z.string().max(120).optional().catch(undefined),
   tier: z.enum(TIERS).optional().catch(undefined),
+  // chart scan (same settings as the Near 52W high scan)
+  view: z.enum(["list", "scan"]).optional().catch(undefined),
+  layout: z.enum(["focus", "grid"]).optional().catch(undefined),
+  stock: z.string().max(25).optional().catch(undefined),
+  tf: z.enum(TIMEFRAMES).optional().catch(undefined),
+  period: z.enum(PERIODS).optional().catch(undefined),
+  page: z.number().int().min(0).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/leadership-board")({
@@ -98,6 +107,33 @@ function LeadershipBoard() {
   }, [rows, mode, sectorFilter, tier, prefs.minScore, prefs.onlyFirst, q]);
   useEffect(() => setShown(PAGE), [mode, sectorFilter, tier, prefs.minScore, prefs.onlyFirst, q]);
 
+  // ---- chart scan: the filtered board, in the same order
+  const view = s.view ?? "list", layout = s.layout ?? "focus";
+  const tf: Timeframe = s.tf ?? "1d", period: Period = fitPeriod(tf, s.period ?? (isIntraday(tf) ? "1S" : "1Y"));
+  const scanItems: ScanItem[] = useMemo(() => filtered.map(r => {
+    const x = sc(r);
+    return {
+      symbol: r.symbol, name: r.name, sector: r.sector, chg1y: r.chg1y, rsBy: r.rsBy, rsHighs: r.rsHighs, info: r.info,
+      badge: { text: `#${x.rank} · score ${x.score} · ${x.tier}`, tone: x.tier === "Strong" ? "good" : x.tier === "Average" ? "watch" : "bad" },
+      stripTag: { text: String(x.score), good: x.tier === "Strong" },
+      details: [
+        ["Leadership score", `${x.score}/100 · ${x.tier}`],
+        ["Rank", `#${x.rank} ${mode === "sector" ? "(sector-relative)" : "(market-wide)"}`],
+        ["Place in sector", `#${x.place} of ${r.sectorSize}`],
+        ["Sector", r.sector],
+        ["1Y change", pct(r.chg1y)],
+        [`vs ${state.index}`, pct(r.rsVsIndex)],
+        ["52W high", r.off52 == null ? "–" : r.off52 === 0 ? "at high" : pct(r.off52)],
+        ["Market cap", capCr(r.mcap)],
+        ["Strengths", r.good.slice(0, 2).join(" · ") || "–"],
+        ["Weak points", r.bad.slice(0, 2).join(" · ") || "–"],
+      ],
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [filtered, mode, state.index]);
+  const startScan = () => { set({ view: "scan", stock: filtered[0]?.symbol, page: undefined }); window.scrollTo({ top: 0 }); };
+  const scope = `${mode === "sector" ? "sector-relative" : "market-wide"} scores${sectorFilter ? ` · ${sectorFilter}` : " · all sectors"}${tier !== "all" ? ` · ${tier}` : ""}${prefs.minScore ? ` · score ≥ ${prefs.minScore}` : ""}${prefs.onlyFirst ? " · sector #1 only" : ""}${q.trim() ? ` · “${q.trim()}”` : ""}`;
+
   const count = (t: string) => rows.filter(r => sc(r).tier === t).length;
   const busy = state.phase === "loading" || state.phase === "scoring";
   const openStock = (r: BoardRow) => void navigate({ to: "/sector-charts", search: { sector: r.sector, stock: r.symbol, layout: "focus", sort: "leader" } });
@@ -121,6 +157,10 @@ function LeadershipBoard() {
 
       <main className="app-main space-y-3">
         <h1 className="sr-only">Leadership board</h1>
+        {view === "scan" ? (
+          <ChartScanner items={scanItems} scope={scope} sortNote="sorted by Leadership score" detailsTitle="Leadership details" benchName={state.index} source={source}
+            busy={busy} state={{ layout, stock: s.stock, tf, period, page: s.page ?? 0 }} onChange={p => set(p)} />
+        ) : <>
 
         {/* Controls */}
         <section aria-label="Board controls" className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-md border border-border bg-card p-3">
@@ -147,7 +187,8 @@ function LeadershipBoard() {
           </Field>
           <label className="flex h-8 items-center gap-1.5 text-xs"><input type="checkbox" checked={prefs.onlyFirst} onChange={e => setPrefs({ ...prefs, onlyFirst: e.target.checked })} />Sector #1 only</label>
           <DataSourcePicker value={source} onChange={setSource} />
-          <button type="button" onClick={() => setSettings(true)} className={cn("ml-auto flex h-8 items-center gap-1 rounded-md border border-input px-2.5 text-xs hover:bg-muted", custom && "border-primary/50 font-medium text-primary")}>
+          <Button size="sm" variant="primary" className="ml-auto" onClick={startScan} disabled={!filtered.length}><Play size={13} />Scan charts ({filtered.length})</Button>
+          <button type="button" onClick={() => setSettings(true)} className={cn("flex h-8 items-center gap-1 rounded-md border border-input px-2.5 text-xs hover:bg-muted", custom && "border-primary/50 font-medium text-primary")}>
             <Settings2 size={14} />Settings{custom && " (custom)"}
           </button>
         </section>
@@ -215,6 +256,7 @@ function LeadershipBoard() {
           </div>
 
         </div>
+        </>}
       </main>
       <LeadershipSettings open={settings} onOpenChange={setSettings} params={params} onSave={setSavedParams} />
     </div>

@@ -16,6 +16,7 @@ import { listSectors, loadLeadership, loadLiveQuote, loadStockChart } from "@/li
 import { DEFAULT_LEADERSHIP_PARAMS, RS_SPANS, normalizeLeadershipParams, type Leadership, type LeadershipParams, type RsSpan } from "@/lib/sector-charts/leadership";
 import { LeadershipPanel, RankBadge, ScoreStrip } from "@/components/sector-charts/Leadership";
 import { buildRsLine } from "@/lib/sector-charts/rs-line";
+import { InfoLine } from "@/components/sector-charts/InfoLine";
 import {
   BENCHMARKS, BENCH_KEYS, EXCHANGES, LAYOUTS, PERIODS, PERIOD_LABEL, SORTS, SORT_LABEL, TIMEFRAMES, TIMEFRAME_LABEL,
   downFromHigh, fitPeriod, isIntraday, periodsFor, relativeStrength,
@@ -420,20 +421,6 @@ function JoinedNote({ d }: { d: StockChart | undefined }) {
 const capCr = (v: number | null | undefined) =>
   v == null ? "–" : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L Cr` : `₹${Math.round(v).toLocaleString("en-IN")} Cr`;
 
-/** Screener fundamentals under the stock name (only after a Screener sync). */
-function InfoLine({ info }: { info?: StockInfo | undefined }) {
-  if (!info) return null;
-  const g = (v: number | null) => (v == null ? <span>–</span> : <span className={tone(v)}>{pct(v, 1)}</span>);
-  return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] text-muted-foreground">
-      <span title="Market capitalisation (Screener)">MCap {capCr(info.marketCapCr)}</span>
-      <span title="Quarterly sales vs the same quarter last year (Screener)">Sales {g(info.salesQtrVarPct)}</span>
-      <span title="Quarterly net profit (PAT) vs the same quarter last year (Screener)">PAT {g(info.profitQtrVarPct)}</span>
-      {info.upcomingResult && <span className="text-watch" title="Upcoming result date (Screener)">Result {info.upcomingResult}</span>}
-      {info.sme && <span className="rounded bg-muted px-1" title="Listed on the SME platform">SME</span>}
-    </span>
-  );
-}
 
 /** Today's change vs the previous close, e.g. "1D +1.25%". */
 function DayChange({ v, className }: { v: number | null | undefined; className?: string }) {

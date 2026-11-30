@@ -4,6 +4,7 @@ import { getStocks, isKnownStock, sectorGroups } from "@/lib/stock-list";
 import { rsBySpans, scoreLeadership, type Leadership, type LeadershipInput, type LeadershipParams, type RsSpan } from "./leadership";
 import { fetchLiveQuote, fetchYahooChart } from "./market-data";
 import { fetchZerodhaChart } from "@/lib/zerodha/chart";
+import type { StockInfo } from "@/lib/stock-types";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
 
 // Short server cache so several tabs, or flipping back to a sector, do not
@@ -148,7 +149,9 @@ export type BoardRow = {
   sector_: BoardScore; // scored within its sector (same as Sector charts)
   market: BoardScore; // scored against every stock
   good: string[]; bad: string[]; rsVsIndex: number;
+  rsBy: Leadership["rsBy"]; rsHighs: string[]; // 1W/1M/3M RS chips and the RS-line dots, for the chart scanner
   chg1y: number | null; off52: number | null; mcap: number | null;
+  info?: StockInfo | undefined; // Screener fundamentals (MCap, Sales, PAT, result date) for the scanner
 };
 
 // Every stock, scored both ways. The page warms the daily 1Y cache first (loadSectorStats
@@ -194,8 +197,8 @@ export const loadLeadershipBoard = createServerFn({ method: "POST" })
       const a = sec.get(s.symbol)!, b = mkt.get(s.symbol)!, c = got.get(s.symbol)!.chart;
       return {
         symbol: s.symbol, name: s.name, sector: s.sector, sectorSize: bySector.get(s.sector)!.length,
-        sector_: pick(a, oa), market: pick(b, ob), good: a.good, bad: a.bad, rsVsIndex: a.rsVsIndex,
-        chg1y: c.periodChangePct, off52: downFromHigh(c.quote.price, c.quote.high52), mcap: s.info?.marketCapCr ?? null,
+        sector_: pick(a, oa), market: pick(b, ob), good: a.good, bad: a.bad, rsVsIndex: a.rsVsIndex, rsBy: a.rsBy, rsHighs: rsHighDays(c.bars, index.bars),
+        chg1y: c.periodChangePct, off52: downFromHigh(c.quote.price, c.quote.high52), mcap: s.info?.marketCapCr ?? null, info: s.info,
       };
     });
     return { rows, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", missing: stocks.length - listed.length };
@@ -208,6 +211,7 @@ export type NearHighRow = {
   highDate: string | null; // day of the highest daily candle of the last 250 (YYYY-MM-DD, IST)
   newHigh: boolean; // that candle is the latest one
   d1: number | null; chg1y: number | null; rsBy: Record<RsSpan, number | null>; mcap: number | null;
+  info?: StockInfo | undefined; // Screener fundamentals for the scanner
   rsHighs: string[]; // days of new 52-week RS highs vs the index (blue dots on daily charts)
   rsDown: number | null; // % the RS line (÷ index) is below its 52-week high (0 = at it)
   rsNewHigh: boolean; // the RS line set a new 52-week high on the latest session
@@ -239,6 +243,7 @@ export const loadNearHighs = createServerFn({ method: "POST" })
             price, high52, down: -(downFromHigh(price, high52) ?? 0),
             highDate: day(last[hi]!.t), newHigh: hi === last.length - 1,
             d1: c.quote.changePct, chg1y: c.periodChangePct, rsBy: rsBySpans(c.bars.map(b => b.c), idxCloses), mcap: st.info?.marketCapCr ?? null,
+            info: st.info,
             rsHighs: rsHighDays(c.bars, index.bars),
             rsDown: rv?.rsDown ?? null, rsNewHigh: rv?.rsNewHigh ?? false,
           });

@@ -2,18 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { Boxes, ChevronLeft, ChevronRight, Grid2x2, LayoutList, LoaderCircle, Maximize2, Play, RefreshCw, Search, Star, Table2, TrendingUp, Activity, TriangleAlert, X } from "lucide-react";
+import { Activity, Boxes, LayoutList, LoaderCircle, Play, RefreshCw, Search, Star, Table2, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { DataSourcePicker, useDataSource } from "@/components/DataSource";
-import { CandleChart, ChartKey, EmaVisibilityContext, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
-import { buildRsLine } from "@/lib/sector-charts/rs-line";
-import { useLocalState } from "@/hooks/use-local-state";
+import { ChartScanner, type ScanItem } from "@/components/sector-charts/ChartScanner";
 import { marketPhase, money } from "@/lib/display";
-import { listSectors, loadNearHighs, loadSectorStats, loadStockChart, type NearHighRow } from "@/lib/sector-charts/sector.functions";
+import { listSectors, loadNearHighs, loadSectorStats, type NearHighRow } from "@/lib/sector-charts/sector.functions";
 import { RS_SPANS, type RsSpan } from "@/lib/sector-charts/leadership";
-import { PERIOD_LABEL, TIMEFRAMES, TIMEFRAME_LABEL, PERIODS, fitPeriod, isIntraday, periodsFor, type Period, type StockChart, type Timeframe } from "@/lib/sector-charts/types";
+import { TIMEFRAMES, PERIODS, fitPeriod, isIntraday, type Period, type Timeframe } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 
 const MCAPS = ["any", "500cr", "2kcr", "10kcr"] as const;
@@ -54,8 +52,7 @@ export const Route = createFileRoute("/near-highs")({
   component: NearHighs,
 });
 
-const BATCH = 40, PARALLEL = 2, PAGE = 100, GRID_PAGE = 12, CHART_CONCURRENCY = 4;
-const BENCH = "^CRSLDX"; // Nifty 500: the RS line on the scan charts
+const BATCH = 40, PARALLEL = 2, PAGE = 100;
 const pct = (v: number | null | undefined, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : ""}${v.toFixed(d)}%`);
 const tone = (v: number | null | undefined) => (v == null ? "text-muted-foreground" : v >= 0 ? "text-positive" : "text-failed");
 const capCr = (v: number | null) => (v == null ? "–" : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)}L Cr` : `₹${Math.round(v).toLocaleString("en-IN")} Cr`);
@@ -103,17 +100,14 @@ function DownBar({ down, within, rs = false }: { down: number; within: number; r
   );
 }
 
-type Entry = { state: "loading" | "ready" | "error"; data?: StockChart; error?: string };
 
 function NearHighs() {
   const sectors = Route.useLoaderData();
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/near-highs" });
   const set = useCallback((patch: Partial<Search>) => void navigate({ search: prev => ({ ...prev, ...patch }), replace: true }), [navigate]);
-  const runStats = useServerFn(loadSectorStats), runNear = useServerFn(loadNearHighs), runChart = useServerFn(loadStockChart);
+  const runStats = useServerFn(loadSectorStats), runNear = useServerFn(loadNearHighs);
   const [source, setSource] = useDataSource();
-  const [chartPrefs, setChartPrefs] = useLocalState("sector-charts-prefs", { emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rsLine: true });
-  const emas: EmaVisibility = useMemo(() => ({ e10: chartPrefs.emaLines?.e10 ?? false, e21: chartPrefs.emaLines?.e21 ?? true, e50: chartPrefs.emaLines?.e50 ?? true }), [chartPrefs.emaLines]);
 
   const isRs = s.basis === "rs", show: Show = isRs ? (s.show ?? "all") : "all";
   const within = isRs ? (s.rsWithin ?? DEFAULT_RS_WITHIN) : (s.within ?? DEFAULT_WITHIN);
@@ -182,63 +176,26 @@ function NearHighs() {
   const sectorCount = new Set(universe.map(r => r.sector)).size;
   const busy = state.phase === "loading" || state.phase === "working";
 
-  // ---- scan: charts for the filtered list, in the same order
-  const [entries, setEntries] = useState<Record<string, Entry>>({});
-  const entriesRef = useRef(entries); entriesRef.current = entries;
-  const keyOf = useCallback((sym: string) => `${source}|${sym}|${tf}|${period}`, [source, tf, period]);
-  // RS line: stock ÷ Nifty 500 on the same timeframe; blue dots = new 52-week RS highs (daily charts)
-  const rsOn = chartPrefs.rsLine ?? true;
-  const rsFor = (r: NearHighRow): RsLine | null => (rsOn ? buildRsLine(entries[keyOf(r.symbol)]?.data?.bars, entries[keyOf(BENCH)]?.data?.bars, r.rsHighs, !isIntraday(tf), state.index) : null);
-  const inflight = useRef(new Set<string>());
-  const queue = useRef<string[]>([]);
-  const pump = useCallback(() => {
-    while (inflight.current.size < CHART_CONCURRENCY && queue.current.length) {
-      const sym = queue.current.shift()!, key = keyOf(sym);
-      if (inflight.current.has(key) || entriesRef.current[key]?.state === "ready") continue;
-      inflight.current.add(key);
-      setEntries(m => ({ ...m, [key]: { state: "loading" } }));
-      runChart({ data: { symbol: sym, exchange: "NSE", timeframe: tf, period, source } })
-        .then(data => setEntries(m => ({ ...m, [key]: { state: "ready", data } })))
-        .catch(e => setEntries(m => ({ ...m, [key]: { state: "error", error: e instanceof Error ? e.message : "Could not load" } })))
-        .finally(() => { inflight.current.delete(key); pump(); });
-    }
-  }, [keyOf, runChart, tf, period, source]);
-  /** Load these charts next (earlier requests that have not started are dropped). */
-  const want = useCallback((syms: string[]) => {
-    queue.current = syms.filter(x => { const e = entriesRef.current[keyOf(x)]; return !e || e.state === "error"; });
-    pump();
-  }, [keyOf, pump]);
-
-  const scanIdx = Math.max(0, list.findIndex(r => r.symbol === s.stock));
-  const cur = list[scanIdx];
-  const gridPage = Math.min(s.page ?? 0, Math.max(0, Math.ceil(list.length / GRID_PAGE) - 1));
-  const gridRows = list.slice(gridPage * GRID_PAGE, (gridPage + 1) * GRID_PAGE);
-  const stripFrom = Math.max(0, Math.min(scanIdx - 3, list.length - 10)), strip = list.slice(stripFrom, stripFrom + 10);
-  const wantKey = view !== "scan" ? "" : layout === "focus" ? `${keyOf("")}|${cur?.symbol}|${strip.map(r => r.symbol).join(",")}` : `${keyOf("")}|${gridRows.map(r => r.symbol).join(",")}`;
-  useEffect(() => {
-    if (!wantKey) return;
-    if (layout === "focus" && cur) want([BENCH, cur.symbol, ...list.slice(scanIdx + 1, scanIdx + 3).map(r => r.symbol), ...strip.map(r => r.symbol)]);
-    else want([BENCH, ...gridRows.map(r => r.symbol)]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantKey]);
-
+  // ---- scan: the filtered list, in the same order, in the shared chart scanner
+  const scanItems: ScanItem[] = useMemo(() => list.map(r => {
+    const st = statFor.get(r.sector);
+    return {
+      symbol: r.symbol, name: r.name, sector: r.sector, price: r.price, d1: r.d1, chg1y: r.chg1y, rsBy: r.rsBy, rsHighs: r.rsHighs, highLine: r.high52, info: r.info,
+      badge: { text: `${r.down < 0.05 ? "At 52W high" : `−${r.down.toFixed(1)}% from 52W high`} ${money(r.high52)}`, tone: r.down <= 5 ? "good" : "watch" },
+      stripTag: { text: downText(r.down), good: r.down < 0.05 },
+      details: [
+        ["52W high", money(r.high52)],
+        ["High made on", `${dateText(r.highDate)}${r.newHigh ? " (latest)" : ""}`],
+        ["Down from high", r.down < 0.05 ? "at high" : `−${r.down.toFixed(2)}%`],
+        ["To reach high", r.down < 0.05 ? "–" : `+${((r.high52 / r.price - 1) * 100).toFixed(2)}%`],
+        ["RS line vs its 52W high", r.rsDown == null ? "–" : `${r.rsDown < 0.05 ? "at high" : `−${r.rsDown.toFixed(2)}%`}${r.rsNewHigh ? " · new high" : ""}${leads(r) ? " · leads price" : ""}`],
+        ["Sector", r.sector],
+        ...(st ? [["Sector near highs", `${st.near} of ${st.total} (${Math.round((st.near / st.total) * 100)}%)`] as [string, string]] : []),
+        ["Market cap", capCr(r.mcap)],
+      ],
+    };
+  }), [list, statFor]);
   const startScan = (sym?: string) => { set({ view: "scan", stock: sym ?? list[0]?.symbol, page: undefined }); window.scrollTo({ top: 0 }); };
-  const step = (d: 1 | -1) => { const r = list[(scanIdx + d + list.length) % list.length]; if (r) set({ stock: r.symbol }); };
-
-  // ---- keyboard (scan): ← → stock, g / f layout, Esc back to the list
-  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
-  keyRef.current = e => {
-    const t = e.target as HTMLElement | null;
-    if (view !== "scan" || (t && (t.closest("input, textarea, select") || t.isContentEditable)) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "ArrowRight" && layout === "focus") step(1);
-    else if (e.key === "ArrowLeft" && layout === "focus") step(-1);
-    else if (e.key === "Escape") set({ view: "list" });
-    else if (e.key === "g") set({ layout: "grid" });
-    else if (e.key === "f") set({ layout: "focus" });
-    else return;
-    e.preventDefault();
-  };
-  useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
 
   const setWithin = (v: number) => set(isRs ? { rsWithin: v === DEFAULT_RS_WITHIN ? undefined : v } : { within: v === DEFAULT_WITHIN ? undefined : v });
   const commitWithin = (text: string) => { const v = Number(text); if (Number.isFinite(v) && v >= 0.1 && v <= 100) setWithin(v); else setWithinText(String(within)); };
@@ -246,7 +203,6 @@ function NearHighs() {
   const scope = `${isRs ? `RS line within ${within}% of its 52W high` : `within ${within}% of 52W high`}${show !== "all" ? ` · ${SHOW_LABEL[show]}` : ""}${sectorFilter ? ` · ${sectorFilter}` : " · all sectors"}${mcap !== "any" ? ` · MCap ${MCAP_LABEL[mcap]}` : ""}`;
 
   return (
-    <EmaVisibilityContext.Provider value={emas}>
     <div className="min-h-screen">
       <header className="app-header">
         <div className="brand-mark"><Boxes size={17} /></div>
@@ -418,107 +374,13 @@ function NearHighs() {
           </div>
         </> : (
           /* ---- Scan */
-          <>
-            <section aria-label="Scan controls" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-md border border-border bg-card p-3">
-              <Button size="sm" variant="outline" onClick={() => set({ view: "list" })}><ChevronLeft size={14} />Back to list</Button>
-              <span className="text-xs"><b>Scanning: {scope}</b> <span className="text-muted-foreground">· sorted by distance from high</span></span>
-              <Field label="Layout"><Seg value={layout} options={["focus", "grid"] as const} label="Layout" onChange={v => set({ layout: v })} render={v => v === "focus" ? <><Maximize2 size={13} />Focus</> : <><Grid2x2 size={13} />Grid</>} /></Field>
-              <Field label="Timeframe"><Seg value={tf} options={TIMEFRAMES} label="Timeframe" render={v => TIMEFRAME_LABEL[v]} onChange={v => set({ tf: v === "1d" ? undefined : v, period: undefined })} /></Field>
-              <Field label="Period"><Seg value={period} options={periodsFor(tf)} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => set({ period: v })} /></Field>
-              {layout === "focus" ? (
-                <span className="ml-auto flex items-center gap-2">
-                  <Button variant="outline" onClick={() => step(-1)}><ChevronLeft size={16} />Prev stock</Button>
-                  <span className="text-xs text-muted-foreground">Stock {list.length ? scanIdx + 1 : 0} of {list.length}</span>
-                  <Button variant="primary" onClick={() => step(1)}>Next stock<ChevronRight size={16} /></Button>
-                </span>
-              ) : (
-                <span className="ml-auto flex items-center gap-2">
-                  <Button variant="outline" disabled={gridPage === 0} onClick={() => set({ page: gridPage - 1 })}><ChevronLeft size={16} />Prev</Button>
-                  <span className="text-xs text-muted-foreground">{list.length ? gridPage * GRID_PAGE + 1 : 0}–{Math.min(list.length, (gridPage + 1) * GRID_PAGE)} of {list.length}</span>
-                  <Button variant="primary" disabled={(gridPage + 1) * GRID_PAGE >= list.length} onClick={() => { set({ page: gridPage + 1 }); window.scrollTo({ top: 0 }); }}>Next<ChevronRight size={16} /></Button>
-                </span>
-              )}
-            </section>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setChartPrefs({ ...chartPrefs, emaLines: { ...emas, [k]: on } })}
-                rsLine={{ on: rsOn, bench: state.index, onToggle: on => setChartPrefs({ ...chartPrefs, rsLine: on }) }} />
-              <span className="flex items-center gap-3 text-[11px] text-muted-foreground"><span className="flex items-center gap-1"><i className="block w-3.5 border-t-2 border-dashed border-positive" />52W high</span>Keys: ← → stock · g f layout · Esc list</span>
-            </div>
-
-            {!list.length ? (
-              <div className="empty-state min-h-[40vh]"><TriangleAlert size={22} /><p>{busy ? "Loading…" : "No stock to scan with these filters."}</p></div>
-            ) : layout === "focus" && cur ? (
-              <>
-                <div className="flex flex-col gap-3 xl:flex-row">
-                  <section className="min-w-0 flex-1 rounded-md border border-border bg-card p-4">
-                    <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <div>
-                        <b className="block font-mono text-xl">{cur.symbol}</b>
-                        <span className="text-xs text-muted-foreground">{cur.name} · {cur.sector} · NSE</span>
-                        <div className="mt-1 flex items-center gap-1 font-mono text-[10px] text-muted-foreground">RS vs {state.index === "Nifty 500" ? "N500" : state.index} <RsChips rs={cur.rsBy} idx={state.index} /></div>
-                      </div>
-                      <b className="font-mono text-2xl">{money(entries[keyOf(cur.symbol)]?.data?.quote.price ?? cur.price)}</b>
-                      <span className={cn("font-mono text-sm font-semibold", tone(cur.d1))}>1D {pct(cur.d1, 2)}</span>
-                      <span className={cn("font-mono text-sm", tone(cur.chg1y))}>1Y {pct(cur.chg1y, 2)}</span>
-                      <span className={cn("rounded px-2 py-0.5 font-mono text-xs font-bold", cur.down <= 5 ? "bg-positive/10 text-positive" : "bg-watch/15 text-watch")}>
-                        {cur.down < 0.05 ? "At 52W high" : `−${cur.down.toFixed(1)}% from 52W high`} {money(cur.high52)}
-                      </span>
-                    </div>
-                    <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={480} high={cur.high52} label={cur.symbol} rs={rsFor(cur)} onRetry={() => want([cur.symbol])} />
-                  </section>
-                  <aside className="flex w-full shrink-0 flex-col rounded-md border border-border bg-card p-4 xl:w-72">
-                    <h2 className="mb-2 text-sm font-semibold">Near-high details</h2>
-                    <Kv k="52W high" v={money(cur.high52)} />
-                    <Kv k="High made on" v={`${dateText(cur.highDate)}${cur.newHigh ? " (latest)" : ""}`} />
-                    <Kv k="Down from high" v={cur.down < 0.05 ? "at high" : `−${cur.down.toFixed(2)}%`} />
-                    <Kv k="To reach high" v={cur.down < 0.05 ? "–" : `+${((cur.high52 / cur.price - 1) * 100).toFixed(2)}%`} />
-                    <Kv k={`RS line vs its 52W high`} v={cur.rsDown == null ? "–" : `${cur.rsDown < 0.05 ? "at high" : `−${cur.rsDown.toFixed(2)}%`}${cur.rsNewHigh ? " · new high" : ""}${leads(cur) ? " · leads price" : ""}`} />
-                    <Kv k="Sector" v={cur.sector} />
-                    {statFor.get(cur.sector) && <Kv k="Sector near highs" v={`${statFor.get(cur.sector)!.near} of ${statFor.get(cur.sector)!.total} (${Math.round((statFor.get(cur.sector)!.near / statFor.get(cur.sector)!.total) * 100)}%)`} />}
-                    <Kv k="Market cap" v={capCr(cur.mcap)} />
-                    <Link to="/sector-charts" search={{ sector: cur.sector, stock: cur.symbol, layout: "focus" }} className="mt-3 text-xs text-primary hover:underline">Open in Sector charts ›</Link>
-                    <p className="mt-auto pt-3 text-[11px] text-muted-foreground">← → stock · Esc back to list</p>
-                  </aside>
-                </div>
-                <div className="flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Stocks in this scan">
-                  {strip.map(r => {
-                    const on = r.symbol === cur.symbol, e = entries[keyOf(r.symbol)];
-                    return (
-                      <button key={r.symbol} type="button" role="listitem" onClick={() => set({ stock: r.symbol })}
-                        className={cn("flex w-40 shrink-0 flex-col gap-1 rounded-md border bg-card p-2 text-left", on ? "border-2 border-primary" : "border-border hover:border-primary/50")}>
-                        <span className="flex justify-between font-mono text-[11px] font-semibold"><span className="truncate">{r.symbol}</span><span className={r.down < 0.05 ? "text-positive" : "text-muted-foreground"}>{downText(r.down)}</span></span>
-                        {e?.data ? <CandleChart bars={e.data.bars} timeframe={tf} period={period} height={48} highLine={r.high52} label={r.symbol} /> : <div className="h-12 rounded bg-muted/60" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {gridRows.map(r => (
-                  <article key={r.symbol} className="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <button type="button" onClick={() => set({ layout: "focus", stock: r.symbol })} className="min-w-0 text-left hover:text-primary" title="Open in Focus view">
-                        <b className="block font-mono text-[13px]">{r.symbol}</b>
-                        <span className="block truncate text-[11px] text-muted-foreground">{r.name} · {r.sector}</span>
-                      </button>
-                      <span className="flex shrink-0 flex-col items-end gap-0.5">
-                        <span className="flex items-baseline gap-2"><b className="font-mono text-[13px]">{money(r.price)}</b><span className={cn("font-mono text-[12px] font-semibold", tone(r.d1))}>1D {pct(r.d1, 2)}</span></span>
-                        <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] font-bold", r.down <= 5 ? "bg-positive/10 text-positive" : "bg-watch/15 text-watch")}>{r.down < 0.05 ? "at 52W high" : `−${r.down.toFixed(1)}% from high`}</span>
-                      </span>
-                    </div>
-                    <RsChips rs={r.rsBy} idx={state.index} />
-                    <ChartBox entry={entries[keyOf(r.symbol)]} tf={tf} period={period} height={220} high={r.high52} label={r.symbol} rs={rsFor(r)} onRetry={() => want([r.symbol])} />
-                  </article>
-                ))}
-              </div>
-            )}
-          </>
+          <ChartScanner items={scanItems} scope={scope} sortNote={isRs ? "sorted by RS distance from its high" : "sorted by distance from high"} detailsTitle="Near-high details"
+            benchName={state.index} source={source} busy={busy} showHighKey
+            state={{ layout, stock: s.stock, tf, period, page: s.page ?? 0 }} onChange={p => set(p)} />
         )}
       </main>
       <footer>Bars: {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance (.NS tickers)"}. 52-week high from daily candles. Data can be delayed. Not financial advice.</footer>
     </div>
-    </EmaVisibilityContext.Provider>
   );
 }
 
@@ -531,16 +393,4 @@ function Kpi({ label, value, sub, className }: { label: string; value: number; s
   );
 }
 
-function Kv({ k, v }: { k: string; v: string }) {
-  return <div className="flex justify-between gap-3 border-b border-border/60 py-1.5 text-xs"><span className="shrink-0 text-muted-foreground">{k}</span><b className="truncate text-right font-mono font-medium">{v}</b></div>;
-}
 
-function ChartBox({ entry, tf, period, height, high, label, onRetry, rs }: { entry: Entry | undefined; tf: Timeframe; period: Period; height: number; high: number; label: string; onRetry: () => void; rs: RsLine | null }) {
-  if (entry?.data) return <CandleChart bars={entry.data.bars} timeframe={tf} period={period} height={height} baseLine={entry.data.baseClose} highLine={high} axes rs={rs} label={`${label} ${TIMEFRAME_LABEL[tf]} chart`} />;
-  return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded bg-muted/60 text-xs text-muted-foreground" style={{ height }}>
-      {entry?.state === "error" ? <><span className="flex items-center gap-1 px-3 text-center text-failed"><TriangleAlert size={13} />{entry.error}</span><Button size="sm" variant="ghost" onClick={onRetry}>Try again</Button></>
-        : <span className="flex items-center gap-1"><LoaderCircle size={13} className="animate-spin" />Loading…</span>}
-    </div>
-  );
-}
