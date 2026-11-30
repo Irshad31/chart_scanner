@@ -84,6 +84,7 @@ export type Leadership = {
   max: Record<LeadershipPart, number>; // points available per part (sum 100)
   rsVsIndex: number; // weighted RS vs the index, %
   rsBy: Record<RsSpan, number | null>; // plain RS vs the index over 1W / 1M / 3M of daily closes, % (null = not enough history)
+  rsHighs?: string[]; // days (YYYY-MM-DD, IST) the RS line (stock ÷ benchmark) made a new 52-week high: the blue dots on daily charts
   good: string[]; // plain-language reasons for
   bad: string[]; // and against
 };

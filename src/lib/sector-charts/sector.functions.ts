@@ -77,15 +77,36 @@ const paramsSchema = z.object({
 
 // Leadership score for one sector's stocks: daily 1Y candles (shared chart cache) +
 // Screener fundamentals, ranked within the list given.
+/**
+ * Days the RS line (stock close ÷ benchmark close, matched by day) made a new high over the
+ * daily bars given (1Y → a 52-week high). Skips the first 60 sessions (too little history to
+ * call a high) and keeps dots at least 10 sessions apart so a run of highs shows as a few dots.
+ */
+function rsHighDays(bars: StockChart["bars"], bench: StockChart["bars"]): string[] {
+  const IST = 5.5 * 3600, day = (t: number) => new Date((t + IST) * 1000).toISOString().slice(0, 10);
+  const idx = new Map(bench.map(b => [day(b.t), b.c]));
+  const out: string[] = [];
+  let max = -Infinity, last = -99;
+  bars.forEach((b, i) => {
+    const ic = idx.get(day(b.t));
+    if (!ic) return;
+    const rs = b.c / ic;
+    if (rs > max) { if (i >= 60 && i - last >= 10) { out.push(day(b.t)); last = i; } max = rs; }
+  });
+  return out;
+}
+
 export const loadLeadership = createServerFn({ method: "POST" })
-  .inputValidator((input: { symbols: string[]; exchange?: string; source?: string; params?: Partial<LeadershipParams> }) =>
+  .inputValidator((input: { symbols: string[]; exchange?: string; source?: string; params?: Partial<LeadershipParams>; rsBench?: string }) =>
     z.object({
       symbols: z.array(symbol).min(1).max(150), exchange: z.enum(EXCHANGES).default("NSE"), source: z.enum(DATA_SOURCES).default("yahoo"),
-      params: paramsSchema,
+      params: paramsSchema, rsBench: z.string().refine(s => BENCHMARK_SYMBOLS.has(s)).optional(),
     }).parse(input))
   .handler(async ({ data }): Promise<{ scores: Leadership[]; index: string }> => {
     const indexSymbol = data.exchange === "BSE" ? "BSE-500.BO" : "^CRSLDX"; // RS vs the broad market
     const index = await getChart(indexSymbol, data.exchange, "1d", "1Y", false, data.source);
+    // the RS-line dots follow the page's "RS vs" choice (may differ from the scoring index)
+    const rsIndex = data.rsBench && data.rsBench !== indexSymbol ? await getChart(data.rsBench, data.exchange, "1d", "1Y", false, data.source).catch(() => index) : index;
     const info = new Map(getStocks().map(s => [s.symbol, s.info]));
     const todo = data.symbols.filter(isKnownStock);
     const inputs: Parameters<typeof scoreLeadership>[0] = [];
@@ -99,7 +120,9 @@ export const loadLeadership = createServerFn({ method: "POST" })
         } catch { /* no data: left out of the ranking */ }
       }
     }));
-    return { scores: scoreLeadership(inputs, index.bars.map(b => b.c), data.params as Partial<LeadershipParams> | undefined), index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500" };
+    const highs = new Map(inputs.map(x => [x.symbol, rsHighDays(x.bars, rsIndex.bars)]));
+    const scores = scoreLeadership(inputs, index.bars.map(b => b.c), data.params as Partial<LeadershipParams> | undefined).map(s => ({ ...s, rsHighs: highs.get(s.symbol) ?? [] }));
+    return { scores, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500" };
   });
 
 /** One stock on the Leadership board: shared facts plus both scorings. */

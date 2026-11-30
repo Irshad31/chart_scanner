@@ -7,7 +7,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { DataSourcePicker, useDataSource } from "@/components/DataSource";
 import { Button } from "@/components/ui/button";
-import { CandleChart, ChartKey, EmaVisibilityContext, compactVol, type EmaVisibility } from "@/components/sector-charts/CandleChart";
+import { CandleChart, ChartKey, EmaVisibilityContext, compactVol, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
 import { SectorPicker } from "@/components/sector-charts/SectorPicker";
 import { StockSearch } from "@/components/sector-charts/StockSearch";
 import { useLocalState } from "@/hooks/use-local-state";
@@ -18,7 +18,7 @@ import { LeadershipPanel, RankBadge, ScoreStrip } from "@/components/sector-char
 import {
   BENCHMARKS, BENCH_KEYS, EXCHANGES, LAYOUTS, PERIODS, PERIOD_LABEL, SORTS, SORT_LABEL, TIMEFRAMES, TIMEFRAME_LABEL,
   downFromHigh, fitPeriod, isIntraday, periodsFor, relativeStrength,
-  type BenchKey, type Exchange, type Layout, type Period, type Quote, type Sort, type StockChart, type Timeframe,
+  type Bar, type BenchKey, type Exchange, type Layout, type Period, type Quote, type Sort, type StockChart, type Timeframe,
 } from "@/lib/sector-charts/types";
 import type { SectorGroup } from "@/lib/stock-list";
 import type { StockInfo } from "@/lib/stock-types";
@@ -94,7 +94,7 @@ function SectorCharts() {
   const navigate = useNavigate({ from: "/sector-charts" });
   const runChart = useServerFn(loadStockChart), runQuote = useServerFn(loadLiveQuote), runLead = useServerFn(loadLeadership);
 
-  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false });
+  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false, rsLine: true });
   const cols: GridCols = GRID_COLS.includes(prefs.cols) ? prefs.cols : "1"; // older saved prefs may have no cols or "auto"
   // Default: EMA 10 off, EMA 21 and 50 on. (Saved as "emaLines": an earlier version saved all-on as "emas".)
   const emas: EmaVisibility = useMemo(() => ({ e10: prefs.emaLines?.e10 ?? false, e21: prefs.emaLines?.e21 ?? true, e50: prefs.emaLines?.e50 ?? true }), [prefs.emaLines]);
@@ -165,13 +165,13 @@ function SectorCharts() {
   // ---- leadership score: daily data for the whole sector, scored on the server with the user's settings
   const [savedParams, setSavedParams] = useLocalState("leadership-params", DEFAULT_LEADERSHIP_PARAMS as LeadershipParams);
   const leadParams = useMemo(() => normalizeLeadershipParams(savedParams), [savedParams]);
-  const leadKey = `${source}|${ex}|${symbols.join(",")}|${JSON.stringify(leadParams)}`;
+  const leadKey = `${source}|${ex}|${bench.symbol}|${symbols.join(",")}|${JSON.stringify(leadParams)}`;
   const [lead, setLead] = useState<{ key: string; state: "loading" | "ready" | "error"; scores: Leadership[]; index: string; error?: string }>({ key: "", state: "loading", scores: [], index: "Nifty 500" });
   useEffect(() => {
     if (!symbols.length) return;
     let on = true;
     setLead(l => ({ key: leadKey, state: "loading", scores: l.key === leadKey ? l.scores : [], index: l.index }));
-    runLead({ data: { symbols, exchange: ex, source, params: leadParams } })
+    runLead({ data: { symbols, exchange: ex, source, params: leadParams, rsBench: bench.symbol } })
       .then(r => on && setLead({ key: leadKey, state: "ready", scores: r.scores, index: r.index }))
       .catch(e => on && setLead({ key: leadKey, state: "error", scores: [], index: "Nifty 500", error: e instanceof Error ? e.message : "Could not score the sector" }));
     return () => { on = false; };
@@ -182,11 +182,31 @@ function SectorCharts() {
   // ---- derived rows
   const benchEntry = entries[keyOf(bench.symbol)];
   const benchPct = benchEntry?.data?.periodChangePct ?? null;
+  // RS line: each bar's close ÷ the benchmark's close at the same time (or its latest bar before it).
+  // Blue dots (daily charts): days the server found a new 52-week RS high.
+  const benchBars = benchEntry?.data?.bars;
+  const rsOn = prefs.rsLine ?? true;
+  const rsLineFor = useCallback((bars: Bar[] | undefined, highs: string[] | undefined): RsLine | null => {
+    if (!rsOn || !bars?.length || !benchBars?.length) return null;
+    let j = 0;
+    const values = bars.map(b => {
+      while (j + 1 < benchBars.length && benchBars[j + 1]!.t <= b.t) j++;
+      const ic = benchBars[j]!.t <= b.t ? benchBars[j]!.c : null;
+      return ic ? b.c / ic : null;
+    });
+    let dots: Set<number> | undefined;
+    if (!isIntraday(tf) && highs?.length) {
+      const want = new Set(highs), day = (t: number) => new Date((t + 5.5 * 3600) * 1000).toISOString().slice(0, 10);
+      dots = new Set(bars.flatMap((b, i) => (want.has(day(b.t)) ? [i] : [])));
+    }
+    return { values, dots, bench: bench.name };
+  }, [rsOn, benchBars, tf, bench.name]);
   const rows = useMemo(() => {
     const base = (group?.stocks ?? []).map(st => {
       const e = entries[keyOf(st.symbol)];
       const chg = e?.data?.periodChangePct ?? null;
-      return { ...st, entry: e, chg, rs: relativeStrength(chg, benchPct), off52: downFromHigh(e?.data?.quote.price, e?.data?.quote.high52), lead: leadBySymbol.get(st.symbol) };
+      const lead = leadBySymbol.get(st.symbol);
+      return { ...st, entry: e, chg, rs: relativeStrength(chg, benchPct), off52: downFromHigh(e?.data?.quote.price, e?.data?.quote.high52), lead, rsLine: rsLineFor(e?.data?.bars, lead?.rsHighs) };
     });
     const nullLast = (a: number | null, b: number | null, dir: 1 | -1) => (a == null ? (b == null ? 0 : 1) : b == null ? -1 : (b - a) * dir);
     if (sort === "leader") base.sort((a, b) => nullLast(a.lead?.score ?? null, b.lead?.score ?? null, 1));
@@ -197,7 +217,7 @@ function SectorCharts() {
     if (sort === "nearHigh") base.sort((a, b) => nullLast(a.off52, b.off52, 1));
     if (sort === "offHigh") base.sort((a, b) => nullLast(a.off52, b.off52, -1));
     return base;
-  }, [group, entries, keyOf, benchPct, sort, leadBySymbol]);
+  }, [group, entries, keyOf, benchPct, sort, leadBySymbol, rsLineFor]);
   const loaded = rows.filter(r => r.entry?.state === "ready");
   const failed = rows.filter(r => r.entry?.state === "error").length;
   const avg = loaded.length ? loaded.reduce((a, r) => a + (r.chg ?? 0), 0) / loaded.length : null;
@@ -332,7 +352,8 @@ function SectorCharts() {
           params={leadParams} onParams={setSavedParams} />}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setPrefs({ ...prefs, emaLines: { ...emas, [k]: on } })} />
+          <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setPrefs({ ...prefs, emaLines: { ...emas, [k]: on } })}
+            rsLine={{ on: prefs.rsLine ?? true, bench: bench.name, onToggle: on => setPrefs({ ...prefs, rsLine: on }) }} />
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
             <span>RS = % change vs {bench.name} over the same period</span>
             <label className="flex items-center gap-1"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
@@ -379,7 +400,7 @@ function Stat({ label, value, className }: { label: string; value: string; class
   );
 }
 
-type Row = { symbol: string; name: string; info?: StockInfo | undefined; entry: Entry | undefined; chg: number | null; rs: number | null; off52: number | null; lead?: Leadership | undefined };
+type Row = { symbol: string; name: string; info?: StockInfo | undefined; entry: Entry | undefined; chg: number | null; rs: number | null; off52: number | null; lead?: Leadership | undefined; rsLine?: RsLine | null };
 type ViewProps = { row: Row; tf: Timeframe; period: Period; ex: Exchange };
 
 function Placeholder({ entry, height, onRetry }: { entry: Entry | undefined; height: number; onRetry: () => void }) {
@@ -490,7 +511,7 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
         )}
       </div>
       <ScoreStrip lead={row.lead} />
-      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={chartH} onRetry={onRetry} />}
       <div className="flex justify-between gap-2 font-mono text-[10px] text-muted-foreground">
         {d ? <><span>H {money(Math.max(...d.bars.map(b => b.h)))} · L {money(Math.min(...d.bars.map(b => b.l)))}</span><span className="flex items-center gap-2"><JoinedNote d={d} /><span>Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"} · <ExLabel d={d} ex={ex} /></span></span></> : <span>{ex}</span>}
@@ -513,7 +534,7 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
         {d && <span className="ml-auto flex items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-xs font-semibold" /><PeriodChange v={row.chg} period={period} className="text-xs" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
       </div>
       <ScoreStrip lead={row.lead} />
-      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={500} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={500} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={500} onRetry={onRetry} />}
     </article>
   );
@@ -558,7 +579,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
               <Button variant="primary" onClick={() => onStep(1)}>{pos === rows.length - 1 ? (lastSector ? "First sector" : "Next sector") : "Next stock"}<ChevronRight size={16} /></Button>
             </div>
           </div>
-          {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+          {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
             : <Placeholder entry={row.entry} height={480} onRetry={() => onPick(row.symbol)} />}
         </section>
         <aside className="flex w-full shrink-0 flex-col rounded-md border border-border bg-card p-4 xl:w-72">

@@ -76,13 +76,19 @@ type Props = {
   /** Price axis, time axis and the full hover readout. */
   axes?: boolean;
   label: string;
+  /** RS line: stock ÷ benchmark per bar, drawn in the lower part of the price area on its own scale. */
+  rs?: RsLine | null | undefined;
 };
+/** `values` line up with `bars` (null where the benchmark has no bar); `dots`: bar indexes of new 52-week RS highs. */
+export type RsLine = { values: Array<number | null>; dots?: ReadonlySet<number> | undefined; bench: string };
+const RS_COLOR = "#2563eb";
+const RS_BAND = 0.32; // share of the price area the RS line uses, at the bottom
 
 /**
  * Lightweight SVG candlestick chart with volume, 10/21/50 EMAs and (intraday)
  * VWAP. Plain paths, so a hundred of them on one page stay fast.
  */
-export function CandleChart({ bars, timeframe, period, height, baseLine, highLine, axes = false, label }: Props) {
+export function CandleChart({ bars, timeframe, period, height, baseLine, highLine, axes = false, label, rs }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   // Time axis on every chart tall enough for it (not the small Focus-view strip).
@@ -157,6 +163,20 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, highLin
     return { y, x, step, offset, wu, wd, bu, bd, vu, vd, emas, vwapD, seps, ticks, tickStep, vmax, xTicks };
   }, [bars, width, plotW, priceH, plotH, volH, baseLine, highLine, intraday, period, timeframe, showTime, shownEmas]);
 
+  // RS line: own scale in the bottom RS_BAND of the price area (no axis numbers); small strip charts skip it.
+  const r = useMemo(() => {
+    if (!g || !rs || height < 100) return null;
+    const vals = rs.values.filter((v): v is number => v != null);
+    if (vals.length < 2) return null;
+    const lo = Math.min(...vals), hi = Math.max(...vals), band = priceH * RS_BAND;
+    const ry = (v: number) => priceH - 4 - ((v - lo) / (hi - lo || 1)) * (band - 8);
+    let d = "", pen = false;
+    rs.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${g.x(i).toFixed(1)} ${ry(v).toFixed(1)}`; pen = true; });
+    const first = vals[0]!, last = vals[vals.length - 1]!;
+    const dots = [...(rs.dots ?? [])].filter(i => rs.values[i] != null).map(i => ({ i, x: g.x(i), y: ry(rs.values[i]!) }));
+    return { d, dots, first, chg: (last / first - 1) * 100, tagY: ry(last) };
+  }, [g, rs, height, priceH]);
+
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!g) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -188,6 +208,14 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, highLin
           <path d={g.bu} fill={UP} />
           <path d={g.bd} fill={DOWN} />
           {shownEmas.map(k => <path key={k} d={g.emas[k]} fill="none" stroke={EMA_COLORS[k]} strokeWidth={thin} strokeLinejoin="round" />)}
+          {r && <g pointerEvents="none">
+            <path d={r.d} fill="none" stroke={RS_COLOR} strokeWidth={axes ? 1.6 : 1.2} strokeLinejoin="round" />
+            {r.dots.map(p => <circle key={p.i} cx={p.x} cy={p.y} r={axes ? 3.5 : 2.5} fill={RS_COLOR} stroke="var(--card)" strokeWidth={1.5}><title>RS at a new 52-week high vs {rs!.bench}</title></circle>)}
+            {axes && <>
+              <rect x={plotW + 1} y={r.tagY - 8} width={right - 2} height={16} rx={3} fill={RS_COLOR} />
+              <text x={plotW + 4} y={r.tagY + 3.5} fontSize={9.5} fill="#fff" fontFamily="var(--font-mono)">RS {r.chg > 0 ? "+" : ""}{r.chg.toFixed(0)}%</text>
+            </>}
+          </g>}
           {axes && <>
             {/* Volume scale: separator at the top of the volume bars, labelled with the largest volume in view. */}
             <line x1={0} x2={plotW + right} y1={plotH - volH} y2={plotH - volH} stroke="var(--chart-grid)" strokeWidth={1} />
@@ -216,6 +244,9 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, highLin
           <b>{barLabel(hb.t, timeframe, period, true)}{intraday ? " IST" : ""}</b>
           <span>O {price(hb.o)} · H {price(hb.h)} · L {price(hb.l)} · C {price(hb.c)}</span>
           <span>Vol {compactVol(hb.v)}</span>
+          {r && hover != null && rs!.values[hover] != null && (
+            <span style={{ color: RS_COLOR }}>RS vs {rs!.bench} {((rs!.values[hover]! / r.first - 1) * 100 > 0 ? "+" : "")}{((rs!.values[hover]! / r.first - 1) * 100).toFixed(1)}% since period start{rs!.dots?.has(hover) ? " · new 52W high" : ""}</span>
+          )}
           {axes && shownEmas.length > 0 && (
             <span>
               {shownEmas.map((k, i) => (
@@ -230,7 +261,11 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, highLin
 }
 
 /** Key for the lines drawn on every chart; each EMA has a checkbox to show or hide it. */
-export function ChartKey({ intraday, emas, onToggleEma }: { intraday: boolean; emas: EmaVisibility; onToggleEma: (k: EmaKey, on: boolean) => void }) {
+export function ChartKey({ intraday, emas, onToggleEma, rsLine }: {
+  intraday: boolean; emas: EmaVisibility; onToggleEma: (k: EmaKey, on: boolean) => void;
+  /** RS line checkbox (pages that draw it). */
+  rsLine?: { on: boolean; bench: string; onToggle: (on: boolean) => void };
+}) {
   const sw = (color: string, text: string, dashed = false) => (
     <span className="flex items-center gap-1"><i className="block w-3.5" style={{ borderTop: `2px ${dashed ? "dashed" : "solid"} ${color}` }} />{text}</span>
   );
@@ -243,6 +278,13 @@ export function ChartKey({ intraday, emas, onToggleEma }: { intraday: boolean; e
           <span className={emas[k] ? "" : "line-through opacity-60"}>EMA {k.slice(1)}</span>
         </label>
       ))}
+      {rsLine && (
+        <label className="flex cursor-pointer items-center gap-1 hover:text-foreground" title={`RS line: stock ÷ ${rsLine.bench}, drawn in the lower part of each chart on its own scale. Blue dot = RS at a new 52-week high (daily charts).`}>
+          <input type="checkbox" checked={rsLine.on} onChange={e => rsLine.onToggle(e.target.checked)} className="size-3 cursor-pointer" style={{ accentColor: RS_COLOR }} />
+          <i className="block w-3.5" style={{ borderTop: `2px solid ${RS_COLOR}`, opacity: rsLine.on ? 1 : 0.35 }} />
+          <span className={rsLine.on ? "" : "line-through opacity-60"}>RS line <span className="text-[10px]">(÷ {rsLine.bench}, <i className="inline-block size-1.5 rounded-full align-middle" style={{ background: RS_COLOR }} /> = 52W RS high)</span></span>
+        </label>
+      )}
       {intraday && sw(VWAP, "VWAP", true)}
       {sw("var(--muted-foreground)", "Prev. close / period start", true)}
       <span className="flex items-center gap-1"><i className="block h-2.5 w-1.5 bg-positive/60" /><i className="block h-2.5 w-1.5 bg-failed/60" />Volume</span>
