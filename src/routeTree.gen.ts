@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BaseScannerRouteImport } from './routes/base-scanner'
 import { Route as LeadershipBoardRouteImport } from './routes/leadership-board'
 import { Route as MarketBreadthRouteImport } from './routes/market-breadth'
 import { Route as NearHighsRouteImport } from './routes/near-highs'
@@ -21,6 +22,11 @@ import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BaseScannerRoute = BaseScannerRouteImport.update({
+  id: '/base-scanner',
+  path: '/base-scanner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeadershipBoardRoute = LeadershipBoardRouteImport.update({
@@ -61,6 +67,7 @@ const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/base-scanner': typeof BaseScannerRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
@@ -71,6 +78,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/base-scanner': typeof BaseScannerRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
@@ -82,6 +90,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/base-scanner': typeof BaseScannerRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/base-scanner'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/base-scanner'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/base-scanner'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BaseScannerRoute: typeof BaseScannerRoute
   LeadershipBoardRoute: typeof LeadershipBoardRoute
   MarketBreadthRoute: typeof MarketBreadthRoute
   NearHighsRoute: typeof NearHighsRoute
@@ -141,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/base-scanner': {
+      id: '/base-scanner'
+      path: '/base-scanner'
+      fullPath: '/base-scanner'
+      preLoaderRoute: typeof BaseScannerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leadership-board': {
@@ -197,6 +217,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BaseScannerRoute: BaseScannerRoute,
   LeadershipBoardRoute: LeadershipBoardRoute,
   MarketBreadthRoute: MarketBreadthRoute,
   NearHighsRoute: NearHighsRoute,

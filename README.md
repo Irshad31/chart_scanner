@@ -5,6 +5,7 @@ Two pages for following Indian stocks sector by sector, using free Yahoo Finance
 - **Sector charts** (`/sector-charts`, also opens at `/`): every stock of one sector on a single page.
 - **Sector overview** (`/sector-overview`): every sector in one table.
 - **Theme signals** (`/theme-signals`): which themes show the early clues of a move.
+- **Base scanner** (`/base-scanner`): flat bases and tight consolidations, long and short, from 1-min to weekly charts.
 
 ## Run it
 
@@ -42,6 +43,17 @@ A weekly check of every theme (Screener Industry) for the clues a theme tends to
 5. **Trigger:** can't be detected from data. *Check the news* marks themes that are moving while median sales growth is under 10%.
 
 Themes are ranked by clues passed. Themes up 15+ points more than Nifty 500 over 3 months are listed separately as *already running*. Click a theme to see its stocks. The quarterly history comes from Screener company pages, so **run Sync from Screener once** after updating; until then the earnings clue shows only the latest quarter. Thresholds live in `src/lib/theme-signals/signals.ts` (`RULES`); `node --test src/lib/theme-signals/signals.test.ts` checks them.
+
+## Base scanner
+
+Finds **flat bases** and **tight consolidations** on 1m, 5m, 10m, 30m, 1h, 2h, 4h, 1D and 1W charts, long (base near the highs, breaking up) and short (base near the lows, breaking down). It scans the same stock list as the other pages, so **Sync from Screener** updates it too. Bars always come from Yahoo (10-min, 2-hr and 4-hr are built from 5-min and 1-hr bars).
+
+- **Timeframe** and **Session** pick what to scan; *Auto* re-scans during market hours. The first scan of a timeframe downloads the whole list in batches and can take a minute or two.
+- **Setups:** *Forming* (bases still building, with trigger, stop, target and distance to trigger) and *Breakouts* (with entry, result and whether volume confirmed it). Click a row for the chart, trade plan, position size and filter checks.
+- **Grade:** A = no filter failed (market, sector peers, relative strength, breakout volume, timing, room to target, liquidity, circuit risk), B = one failed, C = two or more.
+- **Stats** (win rate and average R per setup over the loaded history), **Journal** (saved in your browser, CSV export) and **Risk & rules** (1% position sizing, daily loss limit).
+
+1–10 min are same-day (base inside one session, squared off at 3:15); 30 min and up are swing (bases may span sessions, held to stop or 2R target, 21 EMA instead of VWAP). Rules: `RULES` and `TF_RULES` in `src/lib/base-scanner/engine.ts`; download: `src/lib/base-scanner/yahoo.ts`; page: `src/routes/base-scanner.tsx`.
 
 ## Data source: Yahoo or Zerodha
 

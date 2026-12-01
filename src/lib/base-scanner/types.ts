@@ -1,0 +1,104 @@
+// Shared types for the base scanner.
+
+export type Candle = { date: string; open: number; high: number; low: number; close: number; volume: number };
+export type StockSource = { symbol: string; name: string; sector: string };
+export type RawStock = StockSource & { candles: Candle[] };
+
+export const TIMEFRAMES = ["1m", "5m", "10m", "30m", "1h", "2h", "4h", "1d", "1wk"] as const;
+export type Timeframe = (typeof TIMEFRAMES)[number];
+export const timeframeLabels: Record<Timeframe, string> = {
+  "1m": "1-min", "5m": "5-min", "10m": "10-min", "30m": "30-min", "1h": "1-hr", "2h": "2-hr", "4h": "4-hr", "1d": "1-day", "1wk": "1-week",
+};
+// Minutes per bar; a day is one 375-minute NSE session (9:15–15:30), a week five.
+export const barMinutes: Record<Timeframe, number> = { "1m": 1, "5m": 5, "10m": 10, "30m": 30, "1h": 60, "2h": 120, "4h": 240, "1d": 375, "1wk": 1875 };
+// 1m, 5m and 10m are traded same-day (base inside one session, squared off at
+// 3:15). 30-min and up are swing: bases may span sessions and trades are held
+// overnight until the stop or the 2R target.
+export const isSwing = (tf: Timeframe) => !(tf === "1m" || tf === "5m" || tf === "10m");
+// What one entry in the session picker is on this timeframe.
+export const sessionNoun = (tf: Timeframe, plural = false) => (tf === "1wk" ? (plural ? "weeks" : "week") : plural ? "sessions" : "session");
+// On swing timeframes VWAP (a one-session line) is replaced by the 21 EMA.
+export const trendLineLabel = (tf: Timeframe) => (isSwing(tf) ? "21 EMA" : "VWAP");
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const shortDate = (date: string) => `${Number(date.slice(8, 10))} ${MONTHS[Number(date.slice(5, 7)) - 1] ?? ""}`;
+// How to name one bar ("YYYY-MM-DD HH:MM"): the time on 1- to 10-min charts, date
+// and time on 30-min to 4-hr, the date on daily, the week on weekly.
+export function barLabel(tf: Timeframe, date: string) {
+  if (!isSwing(tf)) return date.slice(11, 16);
+  if (tf === "1d") return shortDate(date);
+  if (tf === "1wk") return `Wk of ${shortDate(date)}`;
+  return `${shortDate(date)} ${date.slice(11, 16)}`;
+}
+
+export type Direction = "LONG" | "SHORT";
+export const PATTERNS = ["FLAT_BASE", "TIGHT_CONSOLIDATION"] as const;
+export type Pattern = (typeof PATTERNS)[number];
+export const patternLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight consolidation" };
+export const patternShort: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight cons." };
+export const patternRules: Record<Pattern, { LONG: string; SHORT: string }> = {
+  FLAT_BASE: {
+    LONG: "A long sideways stretch (20–60 bars on 5-min and 30-min to daily, 30–120 on 1-min, 10–30 on 10-min, 10–40 on weekly) near the highs after a rise of at least 4× ATR. Range stays within 5× ATR (tighter for shorter bases), price holds above a rising 50 EMA and volume is at or below normal. Trigger: close above the base high.",
+    SHORT: "The mirror image near the lows: a long sideways stretch after a fall of at least 4× ATR, below a falling 50 EMA, on quiet volume. Trigger: close below the base low.",
+  },
+  TIGHT_CONSOLIDATION: {
+    LONG: "A short range (5–15 bars on 5-min and 30-min to daily, 10–30 on 1-min, 4–8 on 10-min, 3–8 on weekly) of at most 1.5× ATR, near the highs after a rise of at least 3× ATR, riding a rising 21 EMA that is above a rising 50 EMA. Trigger: close above the range high.",
+    SHORT: "The mirror image: a very narrow short range near the lows, under a falling 21 EMA below a falling 50 EMA. Trigger: close below the range low.",
+  },
+};
+
+export type ScoreItem = { label: string; value: number; max: number };
+export type FilterKey = "market" | "sector" | "rs" | "volume" | "timing" | "room" | "liquidity" | "circuit";
+export type FilterState = "pass" | "fail" | "warn" | "na";
+export type FilterResult = { key: FilterKey; label: string; state: FilterState; note: string };
+export const filterLabels: Record<FilterKey, string> = {
+  market: "With the market", sector: "Sector agrees", rs: "Relative strength", volume: "Breakout volume",
+  timing: "Timing", room: "Room to target", liquidity: "Liquid stock", circuit: "Circuit risk",
+};
+
+export type Outcome = "OPEN" | "TARGET" | "STOP" | "CLOSED";
+export type Grade = "A" | "B" | "C";
+export type SetupKind = "FORMING" | "BREAKOUT";
+
+export type Zone = { startTime: string; endTime: string; startDate: string; endDate: string; high: number; low: number; bars: number; depthPct: number };
+
+export type Setup = {
+  id: string;
+  symbol: string; name: string; sector: string;
+  timeframe: Timeframe; session: string;
+  pattern: Pattern; direction: Direction; kind: SetupKind;
+  zone: Zone;
+  trigger: number; stop: number; target: number; risk: number; riskPct: number;
+  // Breakouts only:
+  time: string; entry: number; relVolume: number; volumeConfirmed: boolean;
+  outcome: Outcome; exitPrice: number; exitTime: string; resultR: number; maxR: number; reached1R: boolean;
+  distancePct: number; // forming: % from last price to the trigger
+  score: number; breakdown: ScoreItem[]; evidence: string[];
+  filters: FilterResult[]; grade: Grade;
+};
+
+export type Levels = { pdh: number; pdl: number; pdc: number; pwh: number | null; pwl: number | null };
+
+export type StockSummary = StockSource & { price: number; changePct: number; vwap: number; aboveVwap: boolean; turnoverCr: number; levels: Levels };
+
+export type MarketState = { symbol: string; name: string; price: number; changePct: number; aboveVwap: boolean; bias: Direction | "MIXED" };
+
+export type PatternStat = {
+  pattern: Pattern; direction: Direction;
+  signals: number; targets: number; stops: number; closed: number; winRate: number; avgR: number;
+  gradeA: number; gradeAWinRate: number; gradeAAvgR: number;
+};
+
+export type ScanResult = {
+  timeframe: Timeframe; swing: boolean;
+  breakoutSessions: number; // breakouts are listed from this many sessions (weeks on 1-week) up to the chosen one
+  session: string; sessions: string[]; asOf: string; sessionComplete: boolean;
+  market: MarketState[];
+  stocks: StockSummary[];
+  forming: Setup[]; breakouts: Setup[];
+  stats: PatternStat[]; statsSessions: number;
+  requested: number; loaded: number; generatedAt: string;
+};
+
+export type ChartBar = Candle & { ema21: number; ema50: number; vwap: number; session: string };
+export type ChartData = { symbol: string; timeframe: Timeframe; session: string; bars: ChartBar[]; levels: Levels | null };

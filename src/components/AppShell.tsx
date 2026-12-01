@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Activity, Boxes, LayoutList, Radar, Star, Table2, TrendingUp, type LucideIcon } from "lucide-react";
+import { Activity, Boxes, Crosshair, LayoutList, Radar, Star, Table2, TrendingUp, type LucideIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { marketPhase } from "@/lib/display";
 import { cn } from "@/lib/utils";
 
-type Page = "/sector-charts" | "/sector-overview" | "/leadership-board" | "/near-highs" | "/theme-signals" | "/market-breadth";
+type Page = "/sector-charts" | "/sector-overview" | "/leadership-board" | "/near-highs" | "/theme-signals" | "/market-breadth" | "/base-scanner";
 const PAGES: Array<{ to: Page; label: string; short: string; icon: LucideIcon }> = [
   { to: "/sector-charts", label: "Sector charts", short: "Charts", icon: LayoutList },
   { to: "/sector-overview", label: "Sector overview", short: "Overview", icon: Table2 },
@@ -14,6 +14,7 @@ const PAGES: Array<{ to: Page; label: string; short: string; icon: LucideIcon }>
   { to: "/near-highs", label: "Near 52W high", short: "52W high", icon: TrendingUp },
   { to: "/theme-signals", label: "Theme signals", short: "Themes", icon: Radar },
   { to: "/market-breadth", label: "Market breadth", short: "Breadth", icon: Activity },
+  { to: "/base-scanner", label: "Base scanner", short: "Bases", icon: Crosshair },
 ];
 
 /** NSE session status; re-checked every minute so it flips at 9:15 and 15:30. */
