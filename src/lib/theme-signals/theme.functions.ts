@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getStocks } from "@/lib/stock-list";
-import { getChart } from "@/lib/sector-charts/sector.functions";
+import { getChart } from "@/lib/sector-charts/chart-cache";
 import { DATA_SOURCES, EXCHANGES } from "@/lib/sector-charts/types";
 import type { Company } from "@/lib/screener/parse";
 import { themeSignals, type IndexReturns, type Quarter, type StockInput, type ThemeSignal } from "./signals";

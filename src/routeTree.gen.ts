@@ -15,6 +15,7 @@ import { Route as MarketBreadthRouteImport } from './routes/market-breadth'
 import { Route as NearHighsRouteImport } from './routes/near-highs'
 import { Route as SectorChartsRouteImport } from './routes/sector-charts'
 import { Route as SectorOverviewRouteImport } from './routes/sector-overview'
+import { Route as ThemeSignalsRouteImport } from './routes/theme-signals'
 import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const SectorOverviewRoute = SectorOverviewRouteImport.update({
   path: '/sector-overview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThemeSignalsRoute = ThemeSignalsRouteImport.update({
+  id: '/theme-signals',
+  path: '/theme-signals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
   id: '/zerodha/callback',
   path: '/zerodha/callback',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/near-highs': typeof NearHighsRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/theme-signals': typeof ThemeSignalsRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/near-highs': typeof NearHighsRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/theme-signals': typeof ThemeSignalsRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/near-highs': typeof NearHighsRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/theme-signals': typeof ThemeSignalsRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/near-highs'
     | '/sector-charts'
     | '/sector-overview'
+    | '/theme-signals'
     | '/zerodha/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/near-highs'
     | '/sector-charts'
     | '/sector-overview'
+    | '/theme-signals'
     | '/zerodha/callback'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/near-highs'
     | '/sector-charts'
     | '/sector-overview'
+    | '/theme-signals'
     | '/zerodha/callback'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   NearHighsRoute: typeof NearHighsRoute
   SectorChartsRoute: typeof SectorChartsRoute
   SectorOverviewRoute: typeof SectorOverviewRoute
+  ThemeSignalsRoute: typeof ThemeSignalsRoute
   ZerodhaCallbackRoute: typeof ZerodhaCallbackRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SectorOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/theme-signals': {
+      id: '/theme-signals'
+      path: '/theme-signals'
+      fullPath: '/theme-signals'
+      preLoaderRoute: typeof ThemeSignalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zerodha/callback': {
       id: '/zerodha/callback'
       path: '/zerodha/callback'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   NearHighsRoute: NearHighsRoute,
   SectorChartsRoute: SectorChartsRoute,
   SectorOverviewRoute: SectorOverviewRoute,
+  ThemeSignalsRoute: ThemeSignalsRoute,
   ZerodhaCallbackRoute: ZerodhaCallbackRoute,
 }
 export const routeTree = rootRouteImport

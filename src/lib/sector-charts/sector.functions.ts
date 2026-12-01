@@ -2,23 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getStocks, isKnownStock, sectorGroups } from "@/lib/stock-list";
 import { rsBySpans, scoreLeadership, type Leadership, type LeadershipInput, type LeadershipParams, type RsSpan } from "./leadership";
-import { fetchLiveQuote, fetchYahooChart } from "./market-data";
-import { fetchZerodhaChart } from "@/lib/zerodha/chart";
+import { fetchLiveQuote } from "./market-data";
+import { getChart } from "./chart-cache";
 import type { StockInfo } from "@/lib/stock-types";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
-
-// Short server cache so several tabs, or flipping back to a sector, do not
-// re-download: 45 seconds for 1-min bars, 1 minute for other intraday bars, 10 minutes for daily.
-const cache = new Map<string, { at: number; data: StockChart }>();
-const ttl = (tf: Timeframe) => (tf === "1m" ? 45_000 : isIntraday(tf) ? 60_000 : 600_000);
-export async function getChart(sym: string, exchange: Exchange, tf: Timeframe, period: Period, refresh = false, source: DataSource = "yahoo") {
-  const key = `${source}|${sym}|${exchange}|${tf}|${period}`, hit = cache.get(key);
-  if (!refresh && hit && Date.now() - hit.at < ttl(tf)) return hit.data;
-  const chart = source === "zerodha" ? await fetchZerodhaChart(sym, exchange, tf, period) : await fetchYahooChart(sym, exchange, tf, period);
-  cache.set(key, { at: Date.now(), data: chart });
-  if (cache.size > 4000) cache.delete(cache.keys().next().value!);
-  return chart;
-}
 const symbol = z.string().trim().min(1).max(25).regex(/^[A-Z0-9.&^-]+$/);
 
 export const listSectors = createServerFn({ method: "GET" }).handler(async () => sectorGroups());
