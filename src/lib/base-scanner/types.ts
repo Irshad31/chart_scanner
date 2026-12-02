@@ -32,10 +32,12 @@ export function barLabel(tf: Timeframe, date: string) {
 }
 
 export type Direction = "LONG" | "SHORT";
-export const PATTERNS = ["FLAT_BASE", "TIGHT_CONSOLIDATION"] as const;
+export const PATTERNS = ["FLAT_BASE", "TIGHT_CONSOLIDATION", "FLAG"] as const;
 export type Pattern = (typeof PATTERNS)[number];
-export const patternLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight consolidation" };
-export const patternShort: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight cons." };
+export const patternLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight consolidation", FLAG: "Flag" };
+export const patternShort: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight cons.", FLAG: "Flag" };
+// What the shaded zone is called on the chart.
+export const zoneLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight range", FLAG: "Flag" };
 export const patternRules: Record<Pattern, { LONG: string; SHORT: string }> = {
   FLAT_BASE: {
     LONG: "A long sideways stretch (20–60 bars on 5-min and 30-min to daily, 30–120 on 1-min, 10–30 on 10-min, 10–40 on weekly) near the highs after a rise of at least 4× ATR. Range stays within 5× ATR (tighter for shorter bases), price holds above a rising 50 EMA and volume is at or below normal. Trigger: close above the base high.",
@@ -44,6 +46,10 @@ export const patternRules: Record<Pattern, { LONG: string; SHORT: string }> = {
   TIGHT_CONSOLIDATION: {
     LONG: "A short range (5–15 bars on 5-min and 30-min to daily, 10–30 on 1-min, 4–8 on 10-min, 3–8 on weekly) of at most 1.5× ATR, near the highs after a rise of at least 3× ATR, riding a rising 21 EMA that is above a rising 50 EMA. Trigger: close above the range high.",
     SHORT: "The mirror image: a very narrow short range near the lows, under a falling 21 EMA below a falling 50 EMA. Trigger: close below the range low.",
+  },
+  FLAG: {
+    LONG: "A sharp pole, a rise of at least 3× ATR in a few bars (up to 8 on 5-min and 30-min to daily, 20 on 1-min, 6 on 10-min and weekly) of mostly green candles, then a short flag (3–8 bars; 6–20 on 1-min, 3–6 on 10-min and weekly) at most half the pole's height that stays in the top half of the pole on lighter volume than the pole. No moving-average rule, so it also catches the first leg out of a downtrend. Trigger: close above the flag high.",
+    SHORT: "The mirror image: a sharp drop in a few mostly red candles, then a short, quiet pause in the bottom half of the drop. Trigger: close below the flag low.",
   },
 };
 
@@ -61,6 +67,8 @@ export type Grade = "A" | "B" | "C";
 export type SetupKind = "FORMING" | "BREAKOUT";
 
 export type Zone = { startTime: string; endTime: string; startDate: string; endDate: string; high: number; low: number; bars: number; depthPct: number };
+// The sharp move a flag rests on (flags only).
+export type Pole = { startDate: string; endDate: string; high: number; low: number; bars: number; heightAtr: number };
 
 export type Setup = {
   id: string;
@@ -68,6 +76,7 @@ export type Setup = {
   timeframe: Timeframe; session: string;
   pattern: Pattern; direction: Direction; kind: SetupKind;
   zone: Zone;
+  pole: Pole | null; // flags only
   trigger: number; stop: number; target: number; risk: number; riskPct: number;
   // Breakouts only:
   time: string; entry: number; relVolume: number; volumeConfirmed: boolean;

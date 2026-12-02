@@ -178,7 +178,7 @@ export function RiskPanel({ risk, setRisk }: { risk: RiskSettings; setRisk: (r: 
         ]} />
       </Panel>
       <Panel title="The setups this page detects" className="lg:col-span-3">
-        <div className="grid gap-px bg-border md:grid-cols-2">
+        <div className="grid gap-px bg-border md:grid-cols-3">
           {PATTERNS.map(s => (
             <div key={s} className="bg-card p-3 text-xs">
               <b className="block font-semibold">{patternLabels[s]}</b>

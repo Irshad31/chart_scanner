@@ -3,12 +3,12 @@ import {
   Bar, CartesianGrid, ComposedChart, Customized, Line, ReferenceArea, ReferenceDot, ReferenceLine,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { barLabel, isSwing, type ChartData, type Setup, type Timeframe } from "@/lib/base-scanner/types";
+import { barLabel, isSwing, zoneLabels, type ChartData, type Setup, type Timeframe } from "@/lib/base-scanner/types";
 import { EMA_COLORS } from "@/lib/sector-charts/types";
 
 const money = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 // Same palette as the Sector charts candles: theme colours for up/down, the shared EMA colours.
-const UP = "var(--signal-positive)", DOWN = "var(--signal-failed)", VWAP = "#2563eb", EMA21 = EMA_COLORS.e21, EMA50 = EMA_COLORS.e50, ZONE = "var(--signal-watch)";
+const UP = "var(--signal-positive)", DOWN = "var(--signal-failed)", VWAP = "#2563eb", EMA21 = EMA_COLORS.e21, EMA50 = EMA_COLORS.e50, ZONE = "var(--signal-watch)", POLE = "var(--muted-foreground)";
 const PDH = "var(--signal-positive)", PDL = "var(--signal-failed)", PDC = "var(--muted-foreground)";
 
 type Row = ChartData["bars"][number] & { vwapA: number | null; vwapB: number | null };
@@ -48,7 +48,7 @@ export function BaseChart({ data, setups, selected, onSelect }: { data: ChartDat
     // Zoom to the selected base (90 bars before it, 70 after) so a short base on a
     // 1-min chart is not a sliver at the edge of a 375-bar session.
     if (selected && selected.symbol === data.symbol && rows.length > 180) {
-      const from = rows.findIndex(r => r.date === selected.zone.startDate), to = rows.findIndex(r => r.date === selected.zone.endDate);
+      const from = rows.findIndex(r => r.date === (selected.pole ?? selected.zone).startDate), to = rows.findIndex(r => r.date === selected.zone.endDate);
       if (from >= 0 && to >= 0) rows = rows.slice(Math.max(0, from - 90), Math.min(rows.length, to + 71));
     }
     const today = swing ? [] : rows.filter(r => r.session === data.session);
@@ -72,6 +72,7 @@ export function BaseChart({ data, setups, selected, onSelect }: { data: ChartDat
         label={{ value: `${label} ${money(y)}`, position: "insideBottomRight", fill: color, fontSize: 10 }} ifOverflow="hidden" />
     );
   const zone = selected && selected.symbol === data.symbol ? selected.zone : null;
+  const pole = selected && selected.symbol === data.symbol ? selected.pole : null;
 
   return (
     <div className="h-[380px] w-full">
@@ -98,9 +99,13 @@ export function BaseChart({ data, setups, selected, onSelect }: { data: ChartDat
           />
           <Bar yAxisId="vol" dataKey="volume" fill="var(--chart-volume)" opacity={0.35} isAnimationActive={false} />
           {sessionStart && <ReferenceLine yAxisId="price" x={sessionStart} stroke="var(--muted-foreground)" strokeDasharray="2 4" />}
-          {zone && (
+          {pole && (
+            <ReferenceArea yAxisId="price" x1={pole.startDate} x2={pole.endDate} y1={pole.low} y2={pole.high} fill={POLE} fillOpacity={0.08} stroke={POLE} strokeOpacity={0.5} strokeDasharray="3 3" ifOverflow="hidden"
+              label={{ value: "Pole", position: "insideTopLeft", fontSize: 10, fill: POLE }} />
+          )}
+          {zone && selected && (
             <ReferenceArea yAxisId="price" x1={zone.startDate} x2={zone.endDate} y1={zone.low} y2={zone.high} fill={ZONE} fillOpacity={0.14} stroke={ZONE} strokeOpacity={0.8} ifOverflow="hidden"
-              label={{ value: selected?.pattern === "FLAT_BASE" ? "Flat base" : "Tight range", position: "insideBottomLeft", fontSize: 10, fill: ZONE }} />
+              label={{ value: zoneLabels[selected.pattern], position: "insideBottomLeft", fontSize: 10, fill: ZONE }} />
           )}
           {level(L?.pdh, "PDH", PDH)}
           {level(L?.pdl, "PDL", PDL)}
@@ -142,7 +147,8 @@ export function ChartLegend({ timeframe }: { timeframe: Timeframe }) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
       {!swing && line(VWAP, "VWAP")}{line(EMA21, "EMA 21")}{line(EMA50, "EMA 50")}
-      <span className="flex items-center gap-1"><i className="block h-2.5 w-3.5 rounded-sm border border-watch bg-watch/15" />Base / range</span>
+      <span className="flex items-center gap-1"><i className="block h-2.5 w-3.5 rounded-sm border border-watch bg-watch/15" />Base / range / flag</span>
+      <span className="flex items-center gap-1"><i className="block h-2.5 w-3.5 rounded-sm border border-dashed border-muted-foreground bg-muted-foreground/10" />Flag pole</span>
       {levels && <>{line(PDH, "Prev. day high", true)}{line(PDL, "Prev. day low", true)}</>}{dot(UP, "Long signal")}{dot(DOWN, "Short signal")}
     </div>
   );

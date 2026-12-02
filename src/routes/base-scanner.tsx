@@ -15,12 +15,12 @@ import { loadChart, scanMarket } from "@/lib/base-scanner/scan.functions";
 import { PATTERNS, TIMEFRAMES, barLabel, patternLabels, patternShort, sessionNoun, timeframeLabels, trendLineLabel, type ChartData, type ScanResult, type Setup, type Timeframe } from "@/lib/base-scanner/types";
 import { cn } from "@/lib/utils";
 
-// Base scanner: flat bases and tight consolidations, long and short, on 1-min to weekly
+// Base scanner: flat bases, tight consolidations and flags, long and short, on 1-min to weekly
 // charts. Scans the shared stock list (src/data/nse-stocks.csv), so a Screener sync
 // updates it too. Rules live in src/lib/base-scanner/engine.ts.
 
 export const Route = createFileRoute("/base-scanner")({
-  head: () => ({ meta: [{ title: "Base scanner · NSE Sector Charts" }, { name: "description", content: "Flat base and tight consolidation setups on NSE charts from 1-minute to weekly, long and short." }] }),
+  head: () => ({ meta: [{ title: "Base scanner · NSE Sector Charts" }, { name: "description", content: "Flat base, tight consolidation and flag setups on NSE charts from 1-minute to weekly, long and short." }] }),
   component: BaseScanner,
 });
 
@@ -183,7 +183,7 @@ function BaseScanner() {
                     <div className="flex flex-wrap gap-2 border-b border-border p-3">
                       <SearchBox value={filters.q} onChange={q => setFilters({ ...filters, q })} placeholder="Stock or sector" label="Search setups" className="min-w-40 flex-1" />
                       <select aria-label="Pattern" className={selectClass} value={filters.pattern} onChange={e => setFilters({ ...filters, pattern: e.target.value })}>
-                        <option value="ALL">Both patterns</option>{PATTERNS.map(p => <option key={p} value={p}>{patternLabels[p]}</option>)}
+                        <option value="ALL">All patterns</option>{PATTERNS.map(p => <option key={p} value={p}>{patternLabels[p]}</option>)}
                       </select>
                       <select aria-label="Side" className={selectClass} value={filters.direction} onChange={e => setFilters({ ...filters, direction: e.target.value })}>
                         <option value="ALL">Long + short</option><option value="LONG">Long only</option><option value="SHORT">Short only</option>

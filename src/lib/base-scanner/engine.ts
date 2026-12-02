@@ -1,5 +1,5 @@
-// Base engine: flat base and tight consolidation on NSE bars from 1-minute to
-// weekly, long (breakout above a base near the highs) and short (breakdown
+// Base engine: flat base, tight consolidation and flag on NSE bars from 1-minute
+// to weekly, long (breakout above a base near the highs) and short (breakdown
 // below a base near the lows), with filters, grades, trade outcomes and
 // per-pattern statistics. 1m/5m/10m are same-day (base inside one session,
 // squared off at 3:15); 30-min and up are swing (bases span sessions, trades
@@ -8,7 +8,7 @@ import {
   PATTERNS, barMinutes, filterLabels, isSwing, trendLineLabel,
   type Candle, type ChartData, type Direction, type FilterResult, type FilterState, type Grade, type Levels, type MarketState,
   type Pattern, type PatternStat, type RawStock, type ScanResult, type ScoreItem, type Setup, type StockSummary, type Timeframe, type Zone,
-} from "./types";
+} from "./types.ts";
 
 // All thresholds in one place. Price distances are in ATR so the same rules
 // work for a ₹100 and a ₹10,000 stock; lengths are per timeframe (TF_RULES).
@@ -28,6 +28,16 @@ export const RULES = {
     minAboveEma21: 0.7, // ≥ 70% of closes on the trend side of the 21 EMA; 21 EMA beyond the 50 EMA, both trending
     minAdvanceAtr: 3, maxOverheadAtr: 1,
   },
+  // A sharp pole, then a short pause at its top. No moving-average or overhead
+  // rule, so it also fires on the first leg out of a downtrend.
+  flag: {
+    minPoleAtr: 3, // pole ≥ 3 × the normal bar size before it
+    minGreenShare: 0.6, // ≥ 60% of pole candles close up (down, for shorts)
+    poleStartAtr: 0.5, // the pole starts at the last bar within 0.5 × ATR of the window's low, not at an older equal low
+    maxFlagShare: 0.5, // flag range ≤ half the pole's height
+    maxRetrace: 0.5, // flag low stays in the top half of the pole
+    maxAbovePoleAtr: 0.5, // flag high no more than 0.5 × ATR above the pole top (beyond that the pole is still running)
+  },
   liquidityCr: 50, circuitPct: 9,
   squareOff: "15:15", lastEntry: "15:00",
 };
@@ -36,21 +46,22 @@ export const RULES = {
 // swing: bases may span sessions and trades are held overnight.
 // recentSessions: breakouts are listed from this many sessions up to the chosen one.
 // daysPerSession: trading days in one session (a weekly bar is five).
-type Cfg = { atrLookback: number; eventSpacing: number; flat: [number, number]; tight: [number, number]; swing: boolean; recentSessions: number; daysPerSession: number; barMin: number };
-const tf = (atrLookback: number, eventSpacing: number, flat: [number, number], tight: [number, number], t: Timeframe, recentSessions = 1, daysPerSession = 1): Cfg =>
-  ({ atrLookback, eventSpacing, flat, tight, swing: isSwing(t), recentSessions, daysPerSession, barMin: barMinutes[t] });
+// flag: flag length; pole: most bars the pole may take.
+type Cfg = { atrLookback: number; eventSpacing: number; flat: [number, number]; tight: [number, number]; flag: [number, number]; pole: number; swing: boolean; recentSessions: number; daysPerSession: number; barMin: number };
+const tf = (atrLookback: number, eventSpacing: number, flat: [number, number], tight: [number, number], [flag, pole]: [[number, number], number], t: Timeframe, recentSessions = 1, daysPerSession = 1): Cfg =>
+  ({ atrLookback, eventSpacing, flat, tight, flag, pole, swing: isSwing(t), recentSessions, daysPerSession, barMin: barMinutes[t] });
 export const TF_RULES: Record<Timeframe, Cfg> = {
-  "1m": tf(100, 30, [30, 120], [10, 30], "1m"), // flat base 30 min–2h, tight 10–30 min
-  "5m": tf(50, 10, [20, 60], [5, 15], "5m"), // flat base 1h40–5h, tight 25–75 min
-  "10m": tf(30, 5, [10, 30], [4, 8], "10m"), // flat base 1h40–5h, tight 40–80 min
-  "30m": tf(50, 10, [20, 60], [5, 15], "30m", 5), // flat base ≈1½–4½ sessions
-  "1h": tf(50, 10, [20, 60], [5, 15], "1h", 5), // flat base ≈3–8½ sessions
-  "2h": tf(50, 10, [20, 60], [5, 15], "2h", 5), // flat base 5–15 sessions
-  "4h": tf(50, 10, [20, 60], [5, 15], "4h", 5), // flat base 10–30 sessions
-  "1d": tf(50, 10, [20, 60], [5, 15], "1d", 10), // flat base 4–12 weeks, tight 1–3 weeks
-  "1wk": tf(26, 4, [10, 40], [3, 8], "1wk", 8, 5), // flat base 10–40 weeks, 3–8 weeks tight
+  "1m": tf(100, 30, [30, 120], [10, 30], [[6, 20], 20], "1m"), // flat base 30 min–2h, tight 10–30 min, flag 6–20 min on a pole of ≤ 20 min
+  "5m": tf(50, 10, [20, 60], [5, 15], [[3, 8], 8], "5m"), // flat base 1h40–5h, tight 25–75 min, flag 15–40 min
+  "10m": tf(30, 5, [10, 30], [4, 8], [[3, 6], 6], "10m"), // flat base 1h40–5h, tight 40–80 min, flag 30–60 min
+  "30m": tf(50, 10, [20, 60], [5, 15], [[3, 8], 8], "30m", 5), // flat base ≈1½–4½ sessions
+  "1h": tf(50, 10, [20, 60], [5, 15], [[3, 8], 8], "1h", 5), // flat base ≈3–8½ sessions
+  "2h": tf(50, 10, [20, 60], [5, 15], [[3, 8], 8], "2h", 5), // flat base 5–15 sessions
+  "4h": tf(50, 10, [20, 60], [5, 15], [[3, 8], 8], "4h", 5), // flat base 10–30 sessions
+  "1d": tf(50, 10, [20, 60], [5, 15], [[3, 8], 8], "1d", 10), // flat base 4–12 weeks, tight 1–3 weeks, flag 3–8 days
+  "1wk": tf(26, 4, [10, 40], [3, 8], [[3, 6], 6], "1wk", 8, 5), // flat base 10–40 weeks, 3–8 weeks tight, flag 3–6 weeks
 };
-const minZone = (cfg: Cfg) => Math.min(cfg.flat[0], cfg.tight[0]);
+const minZone = (cfg: Cfg) => Math.min(cfg.flat[0], cfg.tight[0], cfg.flag[0]);
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const round = (n: number, d = 2) => Number(n.toFixed(d));
@@ -78,7 +89,7 @@ type Prepared = {
   ema21: number[]; ema50: number[]; vwap: number[]; relVol: number[]; atr: number[];
   levels: (Levels | null)[]; turnoverCr: number;
   // Prefix sums and rolling windows so each base check is O(1).
-  atrSum: number[]; rvSum: number[]; above21Sum: number[]; above50Sum: number[]; priorLow: number[]; priorHigh: number[];
+  atrSum: number[]; rvSum: number[]; above21Sum: number[]; above50Sum: number[]; greenSum: number[]; priorLow: number[]; priorHigh: number[];
   cfg: Cfg;
 };
 const prefix = (v: number[]) => { const out = [0]; for (const x of v) out.push(out.at(-1)! + x); return out; };
@@ -127,6 +138,7 @@ function prepare(c: Candle[], cfg: Cfg = TF_RULES["5m"]): Prepared {
     c, sessions, sessionOf, ema21, ema50, vwap, relVol, atr, levels, turnoverCr,
     atrSum: prefix(atr), rvSum: prefix(relVol),
     above21Sum: prefix(c.map((b, i) => (b.close >= ema21[i]! ? 1 : 0))), above50Sum: prefix(c.map((b, i) => (b.close >= ema50[i]! ? 1 : 0))),
+    greenSum: prefix(c.map(b => (b.close > b.open ? 1 : 0))),
     priorLow, priorHigh, cfg,
   };
 }
@@ -137,7 +149,9 @@ const mirror = (c: Candle[]): Candle[] => c.map(b => ({ date: b.date, open: -b.o
 const atrBefore = (p: Prepared, start: number) => { const from = Math.max(0, start - p.cfg.atrLookback); return start - 1 >= from ? windowMean(p.atrSum, from, start - 1) : p.atr[0] ?? 0; };
 
 // ─── Base rules (written for the long side) ──────────────────────────────────
-type Metrics = { pattern: Pattern; start: number; end: number; hi: number; lo: number; len: number; rangeAtr: number; advanceAtr: number; trendShare: number; zoneRv: number; position: number; score: number; breakdown: ScoreItem[] };
+// trendShare: share of closes on the trend side of the EMA (flags: share of up candles in the pole).
+type PoleMetrics = { start: number; len: number; low: number; high: number; heightAtr: number; rv: number };
+type Metrics = { pattern: Pattern; start: number; end: number; hi: number; lo: number; len: number; rangeAtr: number; advanceAtr: number; trendShare: number; zoneRv: number; position: number; score: number; breakdown: ScoreItem[]; pole?: PoleMetrics };
 
 function flatBase(p: Prepared, end: number, sessionStart: number, ceiling = Infinity): Metrics | null {
   const R = RULES.flatBase, { c } = p, last = c[end], [minBars, maxBars] = p.cfg.flat;
@@ -194,7 +208,45 @@ function tightConsolidation(p: Prepared, end: number, sessionStart: number, ceil
   }
   return best;
 }
-const DETECT: Record<Pattern, typeof flatBase> = { FLAT_BASE: flatBase, TIGHT_CONSOLIDATION: tightConsolidation };
+// Flag: the bars start..end are the flag; the pole is the sharp move just before it.
+function flag(p: Prepared, end: number, sessionStart: number, ceiling = Infinity): Metrics | null {
+  const R = RULES.flag, { c } = p, last = c[end], [minBars, maxBars] = p.cfg.flag;
+  if (!last) return null;
+  let best: Metrics | null = null, hi = -Infinity, lo = Infinity;
+  for (let len = 1; len <= maxBars; len++) {
+    const start = end - len + 1, bar = c[start];
+    if (!bar || start <= sessionStart || start < 1) break; // the pole needs at least one bar before the flag, in the same session
+    hi = Math.max(hi, bar.high); lo = Math.min(lo, bar.low);
+    if (hi >= ceiling) break;
+    if (len < minBars) continue;
+    // The pole starts at the window's low (the last bar near it, so a flat
+    // stretch before the move is not counted) and runs to the bar before the flag.
+    const from = Math.max(sessionStart, start - p.cfg.pole), atr = atrBefore(p, from) || Infinity;
+    let windowLow = Infinity; for (let j = from; j < start; j++) windowLow = Math.min(windowLow, c[j]!.low);
+    let poleStart = start - 1; while (c[poleStart]!.low > windowLow + R.poleStartAtr * atr) poleStart--;
+    let poleLow = Infinity, poleHigh = -Infinity;
+    for (let j = poleStart; j < start; j++) { poleLow = Math.min(poleLow, c[j]!.low); poleHigh = Math.max(poleHigh, c[j]!.high); }
+    const height = poleHigh - poleLow, heightAtr = height / atr;
+    if (!(height > 0) || heightAtr < R.minPoleAtr) continue;
+    const green = windowMean(p.greenSum, poleStart, start - 1), poleRv = windowMean(p.rvSum, poleStart, start - 1), zoneRv = windowMean(p.rvSum, start, end);
+    const flagShare = (hi - lo) / height, retrace = (poleHigh - lo) / height;
+    if (green < R.minGreenShare || flagShare > R.maxFlagShare || retrace > R.maxRetrace || hi > poleHigh + R.maxAbovePoleAtr * atr || zoneRv >= poleRv) continue;
+    const position = hi > lo ? (last.close - lo) / (hi - lo) : 1;
+    const breakdown: ScoreItem[] = [
+      { label: "Pole strength", value: lerp(heightAtr, R.minPoleAtr, 8, 8, 30), max: 30 },
+      { label: "Flag tightness", value: lerp(flagShare, R.maxFlagShare, 6, 0.15, 30), max: 30 },
+      { label: "Holds the top", value: lerp(retrace, R.maxRetrace, 4, 0.15, 20), max: 20 },
+      { label: "Volume dry-up", value: lerp(zoneRv / poleRv, 1, 4, 0.4, 20), max: 20 },
+    ];
+    const score = breakdown.reduce((a, b) => a + b.value, 0);
+    if (!best || score >= best.score) best = {
+      pattern: "FLAG", start, end, hi, lo, len, rangeAtr: (hi - lo) / atr, advanceAtr: heightAtr, trendShare: green, zoneRv, position, score, breakdown,
+      pole: { start: poleStart, len: start - poleStart, low: poleLow, high: poleHigh, heightAtr, rv: poleRv },
+    };
+  }
+  return best;
+}
+const DETECT: Record<Pattern, typeof flatBase> = { FLAT_BASE: flatBase, TIGHT_CONSOLIDATION: tightConsolidation, FLAG: flag };
 
 // Breakout at bar i: a base that ended on bar i−1 (same session) and that bar i closed beyond.
 function breakoutAt(p: Prepared, pattern: Pattern, i: number, sessionStart: number) {
@@ -214,6 +266,15 @@ function evidence(m: Metrics, dir: Direction, tf: Timeframe, zone: Zone): string
     `Last close ${Math.round(m.position * 100)}% of the way ${long ? "up" : "down"} the range; ${pctTrend}% of closes ${long ? "above a rising" : "below a falling"} 50 EMA`,
     `Volume ${round(m.zoneRv, 2)}× normal during the base`,
   ];
+  if (m.pattern === "FLAG" && m.pole) {
+    const pole = m.pole, height = pole.high - pole.low;
+    return [
+      `Pole: ${long ? "rose" : "fell"} ${round(pole.heightAtr, 1)}× ATR in ${pole.len} bars (${duration(pole.len, tf)}), ${Math.round(m.trendShare * 100)}% ${long ? "green" : "red"} candles`,
+      `Flag: ${m.len} bars (${duration(m.len, tf)}), ${zone.depthPct}% deep, ${Math.round(((m.hi - m.lo) / height) * 100)}% of the pole's height`,
+      `Gave back ${Math.round(((pole.high - m.lo) / height) * 100)}% of the pole; last close ${Math.round(m.position * 100)}% of the way ${long ? "up" : "down"} the flag`,
+      `Volume ${round(m.zoneRv, 2)}× normal in the flag vs ${round(pole.rv, 2)}× in the pole`,
+    ];
+  }
   return [
     `${m.len}-bar range (${duration(m.len, tf)}), ${zone.depthPct}% (${round(m.rangeAtr, 1)}× ATR)`,
     `${pctTrend}% of closes ${long ? "above" : "below"} the 21 EMA; 21 EMA ${long ? "above" : "below"} the 50 EMA, both ${long ? "rising" : "falling"}`,
@@ -303,6 +364,11 @@ export function scan({ stocks, nifty, bankNifty = [], timeframe, sessionOffset =
     if (!L) return null;
     const high = long ? met.hi : -met.lo, low = long ? met.lo : -met.hi, sign = long ? 1 : -1;
     const zone: Zone = { startTime: time(p.c[met.start]!), endTime: time(p.c[met.end]!), startDate: p.c[met.start]!.date, endDate: p.c[met.end]!.date, high: round(high), low: round(low), bars: met.len, depthPct: round(pct(high, low)) };
+    const pm = met.pole;
+    const pole: Setup["pole"] = pm ? {
+      startDate: p.c[pm.start]!.date, endDate: p.c[pm.start + pm.len - 1]!.date,
+      high: round(long ? pm.high : -pm.low), low: round(long ? pm.low : -pm.high), bars: pm.len, heightAtr: round(pm.heightAtr, 1),
+    } : null;
     const trigger = long ? high : low, stop = long ? low : high;
     const entry = kind === "BREAKOUT" ? bar.close : trigger, risk = Math.abs(entry - stop);
     if (risk <= 0 || (risk / entry) * 100 < RULES.minRiskPct) return null;
@@ -329,7 +395,7 @@ export function scan({ stocks, nifty, bankNifty = [], timeframe, sessionOffset =
     return {
       id: `${timeframe}|${stock.symbol}|${bar.date}|${met.pattern}|${dir}|${kind}`,
       symbol: stock.symbol, name: stock.name, sector: stock.sector, timeframe, session: day(bar),
-      pattern: met.pattern, direction: dir, kind, zone,
+      pattern: met.pattern, direction: dir, kind, zone, pole,
       trigger: round(trigger), stop: round(stop), target: round(target), risk: round(risk), riskPct: round((risk / entry) * 100),
       time: t, entry: round(entry), relVolume: round(rv, 2), volumeConfirmed: kind === "BREAKOUT" && rv >= RULES.confirmVolume,
       outcome: out?.outcome ?? "OPEN", exitPrice: round(out?.exitPrice ?? bar.close), exitTime: out?.exitTime ?? t, resultR: out?.resultR ?? 0, maxR: out?.maxR ?? 0, reached1R: out?.reached1R ?? false,
