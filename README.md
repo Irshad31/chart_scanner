@@ -55,6 +55,27 @@ Finds **flat bases**, **tight consolidations** and **flags** (a sharp pole, then
 
 1–10 min are same-day (base inside one session, squared off at 3:15); 30 min and up are swing (bases may span sessions, held to stop or 2R target, 21 EMA instead of VWAP). Rules: `RULES` and `TF_RULES` in `src/lib/base-scanner/engine.ts`; download: `src/lib/base-scanner/yahoo.ts`; page: `src/routes/base-scanner.tsx`; `node --test src/lib/base-scanner/engine.test.ts` checks the flag rules.
 
+## Opening range
+
+Same-day breakouts, long and short, on its own page with its own rules (the Base scanner is not affected). Stop: the other side of the range or base. Target: 1R, 1.5R or 2R. Out at 3:15. Only finished candles count, and results are after 0.1% costs.
+
+- **First 5 / 15 / 30 min:** the first 5-min close beyond the high or low of the opening minutes, before 2:00.
+- **Quiet base (1-min):** the stock opens within 0.5% of yesterday's close, then builds a base that starts between 9:15 and 10:00, lasts 30+ minutes, sits within 1% of yesterday's close, is no wider than a fifth of a normal day's range and has the 21 and 50 EMA close together. The first 1-min close beyond it before 12:00 is the breakout. The chart also shows yesterday's last 30 candles. Yahoo's 1-min bars only go back about 4 sessions here.
+- **Waiting** lists stocks still inside their range or base, closest to the trigger first. **Checks** are context, not a filter.
+
+Tested on Yahoo bars for this stock list, after costs:
+
+| Setup | Sessions | Win rate at 1R | Average at 1R |
+| --- | --- | --- | --- |
+| Opening range, all 6 checks, sessions used to choose the checks | 17 (21 Oct – 13 Nov 2026) | 56–58% | +0.09R to +0.15R |
+| Opening range, all 6 checks, later sessions | 12 (16 Nov – 2 Dec 2026) | 47–49% | −0.04R to −0.07R |
+| Quiet base, every signal | 19 (4 Nov – 2 Dec 2026) | 50.9% | −0.13R |
+| Quiet base, all 3 checks (228 trades) | same | 54.4% | −0.03R |
+
+None of these is a proven edge. The stock list is today's list, which can flatter past results.
+
+Rules: `RULES` in `src/lib/opening-range/engine.ts` and `QUIET` in `src/lib/opening-range/quiet-base.ts`; page: `src/routes/opening-range.tsx`; `node --test src/lib/opening-range/*.test.ts` checks them.
+
 ## Data source: Yahoo or Zerodha
 
 The **Data & options** menu on each page (the button showing e.g. "Yahoo · NSE") picks where candles come from (remembered in your browser). Yahoo needs no setup. For Zerodha (Kite Connect):

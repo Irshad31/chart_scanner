@@ -14,6 +14,7 @@ import { Route as BaseScannerRouteImport } from './routes/base-scanner'
 import { Route as LeadershipBoardRouteImport } from './routes/leadership-board'
 import { Route as MarketBreadthRouteImport } from './routes/market-breadth'
 import { Route as NearHighsRouteImport } from './routes/near-highs'
+import { Route as OpeningRangeRouteImport } from './routes/opening-range'
 import { Route as SectorChartsRouteImport } from './routes/sector-charts'
 import { Route as SectorOverviewRouteImport } from './routes/sector-overview'
 import { Route as ThemeSignalsRouteImport } from './routes/theme-signals'
@@ -44,6 +45,11 @@ const NearHighsRoute = NearHighsRouteImport.update({
   path: '/near-highs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpeningRangeRoute = OpeningRangeRouteImport.update({
+  id: '/opening-range',
+  path: '/opening-range',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SectorChartsRoute = SectorChartsRouteImport.update({
   id: '/sector-charts',
   path: '/sector-charts',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
+  '/opening-range': typeof OpeningRangeRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
   '/theme-signals': typeof ThemeSignalsRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
+  '/opening-range': typeof OpeningRangeRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
   '/theme-signals': typeof ThemeSignalsRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
+  '/opening-range': typeof OpeningRangeRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
   '/theme-signals': typeof ThemeSignalsRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
+    | '/opening-range'
     | '/sector-charts'
     | '/sector-overview'
     | '/theme-signals'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
+    | '/opening-range'
     | '/sector-charts'
     | '/sector-overview'
     | '/theme-signals'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
+    | '/opening-range'
     | '/sector-charts'
     | '/sector-overview'
     | '/theme-signals'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   LeadershipBoardRoute: typeof LeadershipBoardRoute
   MarketBreadthRoute: typeof MarketBreadthRoute
   NearHighsRoute: typeof NearHighsRoute
+  OpeningRangeRoute: typeof OpeningRangeRoute
   SectorChartsRoute: typeof SectorChartsRoute
   SectorOverviewRoute: typeof SectorOverviewRoute
   ThemeSignalsRoute: typeof ThemeSignalsRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NearHighsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/opening-range': {
+      id: '/opening-range'
+      path: '/opening-range'
+      fullPath: '/opening-range'
+      preLoaderRoute: typeof OpeningRangeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sector-charts': {
       id: '/sector-charts'
       path: '/sector-charts'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   LeadershipBoardRoute: LeadershipBoardRoute,
   MarketBreadthRoute: MarketBreadthRoute,
   NearHighsRoute: NearHighsRoute,
+  OpeningRangeRoute: OpeningRangeRoute,
   SectorChartsRoute: SectorChartsRoute,
   SectorOverviewRoute: SectorOverviewRoute,
   ThemeSignalsRoute: ThemeSignalsRoute,
