@@ -8,10 +8,7 @@ export type Company = {
   broadIndustry: string;
   resultDate: string;
   fetchedAt: number;
-  quarters?: Quarter[]; // last 9 quarters, oldest first (absent in caches saved before this was added)
 };
-/** One quarter's results in ₹ crore; q is the quarter-end date, e.g. "2026-09-30". */
-export type Quarter = { q: string; sales: number | null; pat: number | null };
 export type Row = { path: string; name: string; marketCap: number | null; salesQtrVar: number | null; profitQtrVar: number | null; downPct: number | null };
 
 export const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -49,21 +46,6 @@ export function parseCompany(html: string): Company {
   // in a <strong>, take the plain text after the label (as the browser script did).
   const badge = html.match(/Upcoming result date:?([\s\S]{0,200}?)<\/(?:span|div|p)>/)?.[1] ?? "";
   const result = (badge.match(/<strong[^>]*>([^<]+)</)?.[1] ?? text(badge)).trim();
-  return { nse, bse, bseCode, sme, industry: cat("Industry"), broadIndustry: cat("Broad Industry"), resultDate: result, fetchedAt: Date.now(), quarters: parseQuarters(html) };
-}
-
-// ---- company page: the Quarterly Results table (Sales, or Revenue for banks, and Net Profit)
-export function parseQuarters(html: string, keep = 9): Quarter[] {
-  const at = html.indexOf('id="quarters"');
-  if (at < 0) return [];
-  const table = html.slice(at, html.indexOf("</table>", at));
-  const dates = [...table.matchAll(/data-date-key="([\d-]+)"/g)].map(m => m[1]!);
-  let sales: Array<number | null> = [], pat: Array<number | null> = [];
-  for (const m of table.matchAll(/<tr[^>]*>\s*<td class="text[^"]*">([\s\S]*?)<\/td>([\s\S]*?)<\/tr>/g)) {
-    const label = text(m[1]!), cells = () => [...m[2]!.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c => num(text(c[1]!)));
-    if (!sales.length && /^(Sales|Revenue)\b/.test(label)) sales = cells();
-    else if (!pat.length && /^Net Profit\b/.test(label)) pat = cells();
-  }
-  return dates.map((q, i) => ({ q, sales: sales[i] ?? null, pat: pat[i] ?? null })).slice(-keep);
+  return { nse, bse, bseCode, sme, industry: cat("Industry"), broadIndustry: cat("Broad Industry"), resultDate: result, fetchedAt: Date.now() };
 }
 

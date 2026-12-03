@@ -4,7 +4,6 @@ Two pages for following Indian stocks sector by sector, using free Yahoo Finance
 
 - **Sector charts** (`/sector-charts`, also opens at `/`): every stock of one sector on a single page.
 - **Sector overview** (`/sector-overview`): every sector in one table.
-- **Theme signals** (`/theme-signals`): which themes show the early clues of a move.
 - **Base scanner** (`/base-scanner`): flat bases, tight consolidations and flags, long and short, from 1-min to weekly charts.
 
 ## Run it
@@ -31,18 +30,6 @@ Open the address it prints (usually http://localhost:8080).
 ## Sector overview
 
 One row per sector: stocks, average day %, up/down today, average % and up/down over the period, sector vs index, strongest and weakest RS. Click a column heading to sort; click a row to open that sector in Sector charts. Above the table: market breadth across all stocks.
-
-## Theme signals
-
-A weekly check of every theme (Screener Industry) for the clues a theme tends to leave before a big move. It builds a watchlist; it doesn't give buy signals.
-
-1. **Earnings improving:** stocks whose latest quarter grew sales and net profit 15%+ year on year. Passes when 40%+ of the stocks that reported are improving, and that share is higher than the quarter before. The last 4 quarters are shown.
-2. **Near highs, small gain:** within 10% of the 52-week high with a 3-month gain of 15% or less. Passes at 40%+ of the theme.
-3. **Volume before price:** 5-session average volume 1.5× the 1-year average while the price moved 5% or less. Passes at 30%+.
-4. **Joining in:** 70%+ of the stocks up over 5 sessions, and the theme's median beats Nifty 500.
-5. **Trigger:** can't be detected from data. *Check the news* marks themes that are moving while median sales growth is under 10%.
-
-Themes are ranked by clues passed. Themes up 15+ points more than Nifty 500 over 3 months are listed separately as *already running*. Click a theme to see its stocks. The quarterly history comes from Screener company pages, so **run Sync from Screener once** after updating; until then the earnings clue shows only the latest quarter. Thresholds live in `src/lib/theme-signals/signals.ts` (`RULES`); `node --test src/lib/theme-signals/signals.test.ts` checks them.
 
 ## Base scanner
 
@@ -88,7 +75,7 @@ Historical candles need a Kite Connect plan with historical data. Zerodha allows
 
 ## Sync from Screener
 
-The **Sync from Screener** button (in the header) replaces the stock list with the stocks of a public Screener screen. Each sync reads every page of the screen and every company page (about 1 minute per 75 stocks), then shows market cap, quarterly sales and PAT growth, and the upcoming result date on each stock. It also saves the last 9 quarters of sales and net profit for Theme signals. The original list is kept once in `src/data/nse-stocks.backup.csv`. The sync writes files, so it works when the app runs on your own computer.
+The **Sync from Screener** button (in the header) replaces the stock list with the stocks of a public Screener screen. Each sync reads every page of the screen and every company page (about 1 minute per 75 stocks), then shows market cap, quarterly sales and PAT growth, and the upcoming result date on each stock. The original list is kept once in `src/data/nse-stocks.backup.csv`. The sync writes files, so it works when the app runs on your own computer.
 
 ## Changing things
 

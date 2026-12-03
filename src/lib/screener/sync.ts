@@ -103,7 +103,7 @@ async function run() {
     if (!symbol) { skipped.push(r.name); continue; }
     if (seen.has(symbol)) continue;
     seen.add(symbol);
-    out.push({ ...r, symbol, sector: c?.industry || c?.broadIndustry || "Other", c: c ?? { nse: symbol, bse: "", bseCode: "", sme: false, industry: "", broadIndustry: "", resultDate: "", fetchedAt: 0, quarters: [] } });
+    out.push({ ...r, symbol, sector: c?.industry || c?.broadIndustry || "Other", c: c ?? { nse: symbol, bse: "", bseCode: "", sme: false, industry: "", broadIndustry: "", resultDate: "", fetchedAt: 0 } });
   }
   if (!out.length) throw new Error("No usable symbols found; the list was not changed");
 
