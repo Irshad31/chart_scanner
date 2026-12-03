@@ -8,15 +8,21 @@ import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
 import { Field, Note, Progress, SearchBox, Segmented, Stat, Toolbar, ToolbarRow } from "@/components/controls";
 import { DataMenu, useDataSource } from "@/components/DataSource";
 import { useLocalState } from "@/hooks/use-local-state";
-import { listSectors, loadSectorStats, loadSectorStrength, loadStockChart, type SectorStrength, type StockStat } from "@/lib/sector-charts/sector.functions";
+import { listSectors, loadSectorStats, loadSectorStrength, loadStockChart, type StockStat, type StrengthResult } from "@/lib/sector-charts/sector.functions";
 import { SectorStrengthSection } from "@/components/sector-charts/SectorStrength";
+import { STAGE_PERIODS, STAGE_SORTS, StageTimeline } from "@/components/sector-charts/StageTimeline";
 import { BENCHMARKS, BENCH_KEYS, DAILY_PERIODS, EXCHANGES, PERIOD_LABEL, relativeStrength, type BenchKey, type Exchange } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 
 const SORT_KEYS = ["sector", "stocks", "day", "dayBreadth", "w1", "w1Breadth", "chg", "breadth", "rs"] as const;
 type SortKey = (typeof SORT_KEYS)[number];
+const VIEWS = ["today", "stages"] as const;
+const VIEW_LABEL = { today: "Today's table", stages: "Stage history" } as const;
 
 const search = z.object({
+  view: z.enum(VIEWS).optional().catch(undefined),
+  hist: z.enum(STAGE_PERIODS).optional().catch(undefined), // stage history: months shown and order
+  order: z.enum(STAGE_SORTS).optional().catch(undefined),
   period: z.enum(DAILY_PERIODS).optional().catch(undefined),
   ex: z.enum(EXCHANGES).optional().catch(undefined),
   bm: z.enum(BENCH_KEYS).optional().catch(undefined),
@@ -27,7 +33,7 @@ const search = z.object({
 export const Route = createFileRoute("/sector-overview")({
   validateSearch: search,
   loader: () => listSectors(),
-  head: () => ({ meta: [{ title: "Sector overview · NSE Sector Charts" }, { name: "description", content: "Every sector in one table: average change, advancers and decliners, and strength vs the index." }] }),
+  head: () => ({ meta: [{ title: "Sector overview · NSE Sector Charts" }, { name: "description", content: "Every sector in one table: average change, advancers and decliners, and strength vs the index, with the dates each sector was improving, strong, weakening or weak." }] }),
   component: SectorOverview,
 });
 
@@ -53,7 +59,7 @@ function SectorOverview() {
   const [prefs, setPrefs] = useLocalState("sector-overview-prefs", { hideSmall: false, strengthShown: false });
   const [q, setQ] = useState("");
 
-  const period = s.period ?? "1Y", ex: Exchange = s.ex ?? "NSE", bm: BenchKey = s.bm ?? "500";
+  const view = s.view ?? "today", period = s.period ?? "1Y", ex: Exchange = s.ex ?? "NSE", bm: BenchKey = s.bm ?? "500";
   const sort: SortKey = s.sort ?? "day", dir = s.dir ?? (sort === "sector" ? "asc" : "desc");
   const bench = BENCHMARKS[ex][bm];
   const [source, setSource] = useDataSource(); // Yahoo or Zerodha
@@ -137,7 +143,7 @@ function SectorOverview() {
     </th>
   );
   // ---- sector strength: loads once the table's data is in (shares the daily chart cache)
-  const [strength, setStrength] = useState<{ key: string; state: "loading" | "ready" | "error"; data: { sectors: SectorStrength[]; index: string; asOf: string | null } | null; error?: string }>({ key: "", state: "loading", data: null });
+  const [strength, setStrength] = useState<{ key: string; state: "loading" | "ready" | "error"; data: StrengthResult | null; error?: string }>({ key: "", state: "loading", data: null });
   const strengthKey = `${ex}|${source}`;
   const tableDone = progress.total > 0 && progress.done >= progress.total;
   useEffect(() => {
@@ -151,29 +157,51 @@ function SectorOverview() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableDone, strengthKey]);
 
+  const refresh = () => { setStrength({ key: "", state: "loading", data: null }); load(); };
+  const strengthData = strength.key === strengthKey ? strength.data : null, strengthState = strength.key === strengthKey ? strength.state : "loading";
+  const loading = (
+    <div className={cn("flex min-w-0 flex-col gap-1.5", view === "today" && "xl:ml-auto xl:w-[340px]")}>
+      <div className="flex items-center justify-between gap-2">
+        <Note>{busy ? <><LoaderCircle size={12} className="animate-spin" />Loading stocks</> : "All stocks"} <b className="font-mono text-foreground">{progress.done}/{progress.total}</b>{progress.failed > 0 && <span className="text-failed">· {progress.failed} no data</span>}</Note>
+        <Button size="sm" variant="ghost" onClick={refresh} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
+      </div>
+      <Progress done={progress.done} total={progress.total} />
+    </div>
+  );
+
   const openSector = (sector: string) => void navigate({ to: "/sector-charts", search: { sector, tf: "1d", period, ex, bm } });
 
   return (
     <div className="min-h-screen">
       <AppHeader page="/sector-overview"
-        extra={benchPct != null && <>{bench.name} <b className={cn("font-mono", tone(benchPct))}>{pct(benchPct)}</b>{PERIOD_LABEL[period].toLowerCase()}</>} />
+        extra={view === "today" && benchPct != null && <>{bench.name} <b className={cn("font-mono", tone(benchPct))}>{pct(benchPct)}</b>{PERIOD_LABEL[period].toLowerCase()}</>} />
 
       <AppMain title="Sector overview">
         <Toolbar label="Overview controls">
           <ToolbarRow>
-            <Field label="Period"><Segmented value={period} options={DAILY_PERIODS} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => set({ period: v })} /></Field>
+            <Field label="View"><Segmented value={view} options={VIEWS} label="View" render={v => VIEW_LABEL[v]} onChange={v => set({ view: v === "today" ? undefined : v })} /></Field>
+            {view === "today" && <Field label="Period"><Segmented value={period} options={DAILY_PERIODS} label="Period" render={v => PERIOD_LABEL[v]} onChange={v => set({ period: v })} /></Field>}
             <Field label="Find a sector" className="w-full sm:w-auto"><SearchBox value={q} onChange={setQ} placeholder="Sector name" label="Find a sector" className="sm:w-56" /></Field>
             <label className="flex h-8 items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={prefs.hideSmall} onChange={e => setPrefs({ ...prefs, hideSmall: e.target.checked })} />Skip sectors with 1–2 stocks</label>
             <div className="w-full sm:ml-auto sm:w-auto">
-              <DataMenu source={source} onSource={setSource} summary={[ex, `vs ${bench.name}`]}>
+              <DataMenu source={source} onSource={setSource} summary={view === "today" ? [ex, `vs ${bench.name}`] : [ex]}>
                 <Field label="Exchange"><Segmented value={ex} options={EXCHANGES} label="Exchange" onChange={v => set({ ex: v })} /></Field>
-                <Field label="Compare sectors with"><Segmented value={bm} options={BENCH_KEYS} label="Relative strength benchmark" render={v => BENCHMARKS[ex][v].name} onChange={v => set({ bm: v })} /></Field>
+                {view === "today" && <Field label="Compare sectors with"><Segmented value={bm} options={BENCH_KEYS} label="Relative strength benchmark" render={v => BENCHMARKS[ex][v].name} onChange={v => set({ bm: v })} /></Field>}
               </DataMenu>
             </div>
           </ToolbarRow>
         </Toolbar>
 
-        <SectorStrengthSection data={strength.key === strengthKey ? strength.data : null} state={strength.key === strengthKey ? strength.state : "loading"} error={strength.error}
+        {view === "stages" && (<>
+          <section aria-label="Loading" className="rounded-lg border border-border bg-card px-4 py-2.5">{loading}</section>
+          {strengthData
+            ? <StageTimeline data={strengthData} sectors={sectors} hideSmall={prefs.hideSmall} query={q}
+                period={s.hist ?? "3M"} onPeriod={v => set({ hist: v })} sort={s.order ?? "new"} onSort={v => set({ order: v })} onOpen={openSector} />
+            : <section className="rounded-lg border border-border bg-card px-4 py-16 text-center text-sm text-muted-foreground">{strengthState === "error" ? <span className="text-failed">{strength.error}</span> : tableDone ? "Working out each sector's stages…" : "Stages appear once every stock's prices have loaded, usually within a minute or two."}</section>}
+        </>)}
+
+        {view === "today" && (<>
+        <SectorStrengthSection data={strengthData} state={strengthState} error={strength.error}
           open={prefs.strengthShown ?? false} onToggle={() => setPrefs({ ...prefs, strengthShown: !(prefs.strengthShown ?? false) })} onPick={openSector} />
 
         {/* Market breadth */}
@@ -186,13 +214,7 @@ function SectorOverview() {
             <Stat label="Sectors up" value={`${sectorsUp} / ${rows.length}`} />
             <Stat label={`Beating ${bench.name}`} value={benchPct == null ? "–" : `${beating} / ${rows.length}`} />
           </div>
-          <div className="flex min-w-0 flex-col gap-1.5 xl:ml-auto xl:w-[340px]">
-            <div className="flex items-center justify-between gap-2">
-              <Note>{busy ? <><LoaderCircle size={12} className="animate-spin" />Loading stocks</> : "All stocks"} <b className="font-mono text-foreground">{progress.done}/{progress.total}</b>{progress.failed > 0 && <span className="text-failed">· {progress.failed} no data</span>}</Note>
-              <Button size="sm" variant="ghost" onClick={load} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
-            </div>
-            <Progress done={progress.done} total={progress.total} />
-          </div>
+          {loading}
         </section>
 
         {/* Sector table */}
@@ -231,8 +253,9 @@ function SectorOverview() {
             </table>
           </div>
         </section>
+        </>)}
       </AppMain>
-      <AppFooter>Daily closes from {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance"}; averages are equal-weighted. Click a sector to open its charts. Free data can be delayed. Not financial advice.</AppFooter>
+      <AppFooter>Daily closes from {source === "zerodha" ? "Zerodha (Kite Connect)" : "Yahoo Finance"}; averages are equal-weighted. Click a sector to {view === "today" ? "open its charts" : "open its chart and all its stages"}. Free data can be delayed. Not financial advice.</AppFooter>
     </div>
   );
 }

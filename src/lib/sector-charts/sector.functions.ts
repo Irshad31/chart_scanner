@@ -4,6 +4,7 @@ import { getStocks, isKnownStock, sectorGroups } from "@/lib/stock-list";
 import { rsBySpans, scoreLeadership, type Leadership, type LeadershipInput, type LeadershipParams, type RsSpan } from "./leadership";
 import { fetchLiveQuote } from "./market-data";
 import { getChart } from "./chart-cache";
+import { changePct, sectorLine, stageHistory, type Stage, type StageRun } from "./stages";
 import type { StockInfo } from "@/lib/stock-types";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
 const symbol = z.string().trim().min(1).max(60).regex(/^[A-Z0-9.&^-]+$/);
@@ -250,17 +251,22 @@ export type SectorStrength = {
   rank: number; rankAgo: number; // by 3-month strength, now and a month ago
   zone: "Leading" | "Weakening" | "Lagging" | "Improving";
 };
+/** One sector in the "Stage history" view (its own movement, no index). No runs: too few days of prices.
+ * line: its average price per day, comma-separated to keep the response small; the first is for dates[from]. */
+export type SectorStages = { sector: string; stocks: number; runs: StageRun[]; next: { stage: Stage; days: number } | null; line: string; from: number };
+export type StrengthResult = { sectors: SectorStrength[]; stages: SectorStages[]; dates: string[]; index: string; asOf: string | null };
 
 // Each sector's equal-weight daily index ÷ the broad index (Nifty 500 / BSE 500), from the
 // shared daily 1Y chart cache. Momentum = change over 21 trading days, strength = over 63.
+// Also every sector's past stages as date ranges, from its own movement alone (stages.ts).
 export const loadSectorStrength = createServerFn({ method: "POST" })
   .inputValidator((input: { exchange?: string; source?: string }) =>
     z.object({ exchange: z.enum(EXCHANGES).default("NSE"), source: z.enum(DATA_SOURCES).default("yahoo") }).parse(input))
-  .handler(async ({ data }): Promise<{ sectors: SectorStrength[]; index: string; asOf: string | null }> => {
+  .handler(async ({ data }): Promise<StrengthResult> => {
     const SHORT = 21, LONG = 63, IST = 5.5 * 3600, day = (t: number) => new Date((t + IST) * 1000).toISOString().slice(0, 10);
     const index = await getChart(data.exchange === "BSE" ? "BSE-500.BO" : "^CRSLDX", data.exchange, "1d", "1Y", false, data.source);
     const idx = new Map(index.bars.map(b => [day(b.t), b.c]));
-    const dates = [...idx.keys()].sort().slice(-(LONG + SHORT + 2));
+    const dates = [...idx.keys()].sort();
     const closes = new Map<string, Map<string, number>>();
     const stocks = getStocks();
     let next = 0;
@@ -272,16 +278,10 @@ export const loadSectorStrength = createServerFn({ method: "POST" })
     }));
     const bySector = new Map<string, Array<Map<string, number>>>();
     for (const s of stocks) { const c = closes.get(s.symbol); if (c) (bySector.get(s.sector) ?? bySector.set(s.sector, []).get(s.sector)!).push(c); }
-    const rows = [...bySector.entries()].filter(([, m]) => m.length >= 3).map(([sector, members]) => {
-      // equal-weight index: average daily return of the members that traded on both days
-      let level = 100; const rs = [level / idx.get(dates[0]!)!];
-      for (let i = 1; i < dates.length; i++) {
-        const rets = members.map(m => { const a = m.get(dates[i - 1]!), b = m.get(dates[i]!); return a && b ? b / a - 1 : null; }).filter((r): r is number => r != null && Math.abs(r) < 0.5);
-        level *= 1 + (rets.length ? rets.reduce((x, y) => x + y, 0) / rets.length : 0);
-        rs.push(level / idx.get(dates[i]!)!);
-      }
-      const chg = (n: number, end = rs.length - 1) => (rs[end]! / rs[end - n]! - 1) * 100;
-      return { sector, stocks: members.length, line: rs.slice(-LONG).map(v => Math.round(v * 1e6) / 1e6), strength: chg(LONG), momentum: chg(SHORT), strengthAgo: chg(LONG, rs.length - 1 - SHORT) };
+    const lines = [...bySector.entries()].map(([sector, members]) => ({ sector, stocks: members.length, own: sectorLine(members, dates) }));
+    const rows = lines.filter(x => x.stocks >= 3).map(({ sector, stocks, own }) => {
+      const rs = own.line.map((v, i) => v / idx.get(dates[i]!)!);
+      return { sector, stocks, line: rs.slice(-LONG).map(v => Math.round(v * 1e6) / 1e6), strength: changePct(rs, LONG), momentum: changePct(rs, SHORT), strengthAgo: changePct(rs, LONG, rs.length - 1 - SHORT) };
     });
     const rankOf = (key: "strength" | "strengthAgo") => new Map([...rows].sort((a, b) => b[key] - a[key]).map((r, i) => [r.sector, i + 1]));
     const now = rankOf("strength"), ago = rankOf("strengthAgo");
@@ -290,5 +290,6 @@ export const loadSectorStrength = createServerFn({ method: "POST" })
       rank: now.get(r.sector)!, rankAgo: ago.get(r.sector)!,
       zone: r.strength >= 0 ? (r.momentum >= 0 ? "Leading" : "Weakening") : (r.momentum >= 0 ? "Improving" : "Lagging"),
     }));
-    return { sectors, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", asOf: dates.at(-1) ?? null };
+    const stages = lines.map(x => ({ sector: x.sector, stocks: x.stocks, ...stageHistory(x.own, dates), line: x.own.line.slice(x.own.from).map(v => v.toFixed(2)).join(","), from: x.own.from }));
+    return { sectors, stages, dates, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", asOf: dates.at(-1) ?? null };
   });

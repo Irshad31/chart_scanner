@@ -3,7 +3,7 @@
 Two pages for following Indian stocks sector by sector, using free Yahoo Finance data:
 
 - **Sector charts** (`/sector-charts`, also opens at `/`): every stock of one sector on a single page.
-- **Sector overview** (`/sector-overview`): every sector in one table.
+- **Sector overview** (`/sector-overview`): every sector in one table, and the dates each was improving, strong, weakening or weak.
 - **Base scanner** (`/base-scanner`): flat bases, tight consolidations and flags, long and short, from 1-min to weekly charts.
 - **Cheat entry** (`/cheat-entry`): early breakouts from a small handle below the pivot, with a backtest, on 1-min to weekly charts.
 
@@ -31,6 +31,24 @@ Open the address it prints (usually http://localhost:8080).
 ## Sector overview
 
 One row per sector: stocks, average day %, up/down today, average % and up/down over the period, sector vs index, strongest and weakest RS. Click a column heading to sort; click a row to open that sector in Sector charts. Above the table: market breadth across all stocks.
+
+**Stage history** (the View switch) shows how each sector itself moved from date to date, for example *Weakening 9 Oct – 6 Nov −1.2%, Strong since 9 Nov +5.7%*. No index is involved: a sector is the equal-weight average price of its stocks, judged against its own 10-day and 50-day average (EMA).
+
+| Stage | 10-day average | 50-day average |
+| --- | --- | --- |
+| Improving (recovering) | above | below |
+| Strong (rising) | above | above |
+| Weakening (slipping) | below | above |
+| Weak (falling) | below | below |
+
+- Each row draws the sector's average price over its coloured stages. Click a sector for a large chart with its 10 and 50-day averages, and a list of all its stages in about the last 9 months.
+- The % is the sector's own change from the first to the last day of the stage.
+- A new stage counts once it has held 3 trading days, and is then dated from its first day, so its % includes days before it was confirmed. Until then the row says e.g. *maybe Strong, day 2 of 3*. Earlier dates don't change later.
+- Click a stage at the top to see only those sectors.
+- Sectors with under 50 trading days of prices are listed under *No stage yet*. With 1–2 stocks, one stock decides the stage.
+- *Sector strength* in Today's table is a different thing: it compares sectors with Nifty 500.
+
+Rules: `src/lib/sector-charts/stages.ts`; `node --test src/lib/sector-charts/stages.test.ts` checks them.
 
 ## Base scanner
 

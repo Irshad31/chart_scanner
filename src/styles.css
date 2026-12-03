@@ -104,6 +104,11 @@
   --signal-watch: oklch(0.72 0.15 82);
   --signal-failed: oklch(0.58 0.2 28);
   --signal-neutral: oklch(0.56 0.02 250);
+  /* Sector stages: checked for colour-blind separation on the card colour. */
+  --stage-improving: #2563eb;
+  --stage-strong: #15803d;
+  --stage-weakening: #d9a406;
+  --stage-weak: #dc2626;
   --chart-grid: oklch(0.9 0.01 245);
   --chart-price: oklch(0.44 0.12 235);
   --chart-area: oklch(0.7 0.11 235);
@@ -141,6 +146,7 @@
   --signal-watch: #f0b90b;
   --signal-failed: #f23645;
   --signal-neutral: #787b86;
+  --stage-weakening: #b88a00;
   --chart-grid: #232323;
   --chart-price: #2962ff;
   --chart-area: #2962ff;
