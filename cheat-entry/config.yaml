@@ -1,0 +1,74 @@
+# Every number the scanner uses. Percentages are written for the DAILY chart;
+# each timeframe multiplies the ones marked [scaled] by its own `scale` below.
+
+rules:
+  # 1. Trend
+  ema_fast: 21
+  ema_slow: 50
+  slow_rising_bars: 10          # EMA50 must be higher than this many bars ago
+  # 2. Pivot
+  pivot_bars: 60                # highest high of the previous N bars (fewer if the stock is younger)
+  min_bars: 30                  # ignore a stock until it has this many earlier bars
+  # 3. Handle
+  handle_bars: 7
+  handle_max_range_pct: 10      # [scaled] (highest high - lowest low) / lowest low
+  handle_min_gap_pct: 1         # [scaled] handle top at least this far below the pivot
+  # 4. Depth
+  max_depth_pct: 20             # [scaled] handle low no more than this far below the pivot
+  # 5. Volume dry-up
+  dry_up: true                  # false switches the rule off
+  dry_up_avg_bars: 50
+  # 6. CHEAT trigger
+  volume_avg_bars: 20           # averages never include the bar being tested
+  cheat_volume_x: 1.2
+  cheat_close_top_pct: 40       # close in the top 40% of the bar's range
+  circuit_pct: 4.9              # upper circuit: this far above the previous day's close, closing at the day's high
+  first_of_run_only: true       # count only the first bar of a run of CHEAT bars (later ones are listed as repeats)
+  # 7. BREAKOUT trigger
+  breakout_volume_x: 1.5
+  breakout_close_top_pct: 50    # "strong close": top half of the range
+  # 8. Near-miss
+  near_miss_max_failed: 2
+
+outcome:
+  worked_gain_pct: 10           # [scaled] WORKED = this gain came before the trigger low broke
+  r_targets: [1, 2, 3, 4]       # multiples of the risk (entry to stop)
+  min_risk_pct: 0.2             # a stop closer than this is left out of the R results
+
+status:
+  recent_days: 5                # "triggered in the last 5 days" (weeks on 1wk)
+  recent_within_pivot_pct: 5    # [scaled]
+  setting_up_within_pct: 2      # [scaled] close this near the trigger
+  extended_above_ema_pct: 8     # [scaled] above EMA21
+
+same_day:
+  last_entry: "14:00"           # no same-day signals from candles that close after this
+  square_off: "15:15"           # same-day trades are closed here
+
+# scale: roughly the square root of (minutes per bar / 375), because a 1-min chart moves far
+#   less in 7 bars than a daily one. Set it to 1 to use the daily percentages as written.
+# hold: same_day = out at square_off; days = out after hold_days trading days (weeks on 1wk).
+# cost_pct: brokerage, taxes and slippage for the round trip, % of price.
+# min_turnover_cr: average daily turnover (Rs crore) over the previous 20 days.
+# history_days: how much to download. Yahoo's limits: 1m 30 days, 5m to 30m 60 days, 1h 730 days.
+# backtest_days: how far back to list and test signals by default (left out: all of the history).
+# A rule can be overridden for one timeframe, used exactly as written, e.g.
+#   1h: {scale: 0.4, ..., rules: {pivot_bars: 90}}
+timeframes:
+  1m:  {scale: 0.05, hold: same_day, cost_pct: 0.1,  min_turnover_cr: 10, history_days: 29}
+  5m:  {scale: 0.12, hold: same_day, cost_pct: 0.1,  min_turnover_cr: 10, history_days: 58}
+  10m: {scale: 0.16, hold: same_day, cost_pct: 0.1,  min_turnover_cr: 10, history_days: 58}
+  15m: {scale: 0.20, hold: days, hold_days: 15, cost_pct: 0.25, min_turnover_cr: 10, history_days: 58}
+  30m: {scale: 0.28, hold: days, hold_days: 15, cost_pct: 0.25, min_turnover_cr: 10, history_days: 58}
+  1h:  {scale: 0.40, hold: days, hold_days: 15, cost_pct: 0.25, min_turnover_cr: 10, history_days: 725}
+  1d:  {scale: 1.0,  hold: days, hold_days: 15, cost_pct: 0.25, min_turnover_cr: 0,  history_days: 3650, backtest_days: 1825}
+  1wk: {scale: 2.2,  hold: days, hold_days: 15, cost_pct: 0.25, min_turnover_cr: 0,  history_days: 3650}
+
+data:
+  stock_list: ../src/data/nse-stocks.csv
+  cache_dir: .cache
+  output_dir: output
+  workers: 12                   # parallel downloads
+
+report:
+  chart_bars: 150               # candles per chart

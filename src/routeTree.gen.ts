@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BaseScannerRouteImport } from './routes/base-scanner'
+import { Route as CheatEntryRouteImport } from './routes/cheat-entry'
 import { Route as LeadershipBoardRouteImport } from './routes/leadership-board'
 import { Route as MarketBreadthRouteImport } from './routes/market-breadth'
 import { Route as NearHighsRouteImport } from './routes/near-highs'
@@ -27,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const BaseScannerRoute = BaseScannerRouteImport.update({
   id: '/base-scanner',
   path: '/base-scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheatEntryRoute = CheatEntryRouteImport.update({
+  id: '/cheat-entry',
+  path: '/cheat-entry',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeadershipBoardRoute = LeadershipBoardRouteImport.update({
@@ -68,6 +74,7 @@ const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/base-scanner': typeof BaseScannerRoute
+  '/cheat-entry': typeof CheatEntryRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/base-scanner': typeof BaseScannerRoute
+  '/cheat-entry': typeof CheatEntryRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/base-scanner': typeof BaseScannerRoute
+  '/cheat-entry': typeof CheatEntryRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/base-scanner'
+    | '/cheat-entry'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/base-scanner'
+    | '/cheat-entry'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/base-scanner'
+    | '/cheat-entry'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BaseScannerRoute: typeof BaseScannerRoute
+  CheatEntryRoute: typeof CheatEntryRoute
   LeadershipBoardRoute: typeof LeadershipBoardRoute
   MarketBreadthRoute: typeof MarketBreadthRoute
   NearHighsRoute: typeof NearHighsRoute
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/base-scanner'
       fullPath: '/base-scanner'
       preLoaderRoute: typeof BaseScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cheat-entry': {
+      id: '/cheat-entry'
+      path: '/cheat-entry'
+      fullPath: '/cheat-entry'
+      preLoaderRoute: typeof CheatEntryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leadership-board': {
@@ -218,6 +238,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BaseScannerRoute: BaseScannerRoute,
+  CheatEntryRoute: CheatEntryRoute,
   LeadershipBoardRoute: LeadershipBoardRoute,
   MarketBreadthRoute: MarketBreadthRoute,
   NearHighsRoute: NearHighsRoute,

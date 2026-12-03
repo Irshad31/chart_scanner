@@ -12,4 +12,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // The Python scanner's environment, downloads and reports: thousands of files the app never imports.
+  vite: { server: { watch: { ignored: ["**/cheat-entry/{.venv,.cache,output}/**"] } } },
 });

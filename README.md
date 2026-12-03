@@ -5,6 +5,7 @@ Two pages for following Indian stocks sector by sector, using free Yahoo Finance
 - **Sector charts** (`/sector-charts`, also opens at `/`): every stock of one sector on a single page.
 - **Sector overview** (`/sector-overview`): every sector in one table.
 - **Base scanner** (`/base-scanner`): flat bases, tight consolidations and flags, long and short, from 1-min to weekly charts.
+- **Cheat entry** (`/cheat-entry`): early breakouts from a small handle below the pivot, with a backtest, on 1-min to weekly charts.
 
 ## Run it
 
@@ -62,6 +63,17 @@ Tested on Yahoo bars for this stock list, after costs:
 None of these is a proven edge. The stock list is today's list, which can flatter past results.
 
 Rules: `RULES` in `src/lib/opening-range/engine.ts` and `QUIET` in `src/lib/opening-range/quiet-base.ts`; page: `src/routes/opening-range.tsx`; `node --test src/lib/opening-range/*.test.ts` checks them.
+
+## Cheat entry
+
+Early breakouts from a small, quiet handle below the pivot, on 1, 5, 10, 15 and 30 min, 1 hour, daily and weekly candles. The rules, downloads and backtest are a Python tool in `cheat-entry/`, set up once as its [README](cheat-entry/README.md) describes. The page runs it and shows the results, so like the Screener sync it works when the app runs on your own computer.
+
+- **Today:** each stock's group (triggered today, triggered in the last 5 days, setting up, extended, no setup) with trigger, pivot, handle, stops and risk.
+- **Past signals:** every cheat, breakout and near-miss in a period you choose, what happened after it, and the win rate at 1R to 4R for that period. Click one to see it on the chart.
+- **Per stock** and **Win rates**, the second for every timeframe next to random strong closes of the same stocks.
+- **Scan** downloads new candles and checks every stock on the chosen timeframe (about 2 to 5 minutes). It also writes an Excel file and an HTML report to `cheat-entry/output/`.
+
+Every number is in `cheat-entry/config.yaml`.
 
 ## Data source: Yahoo or Zerodha
 
