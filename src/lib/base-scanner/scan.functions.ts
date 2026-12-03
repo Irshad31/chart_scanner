@@ -41,7 +41,7 @@ export const scanMarket = createServerFn({ method: "GET" })
 
 export const loadChart = createServerFn({ method: "GET" })
   .inputValidator((input: { symbol: string; timeframe: Timeframe; session: string }) =>
-    z.object({ symbol: z.string().trim().min(1).max(25).regex(/^[A-Z0-9.&^-]+$/), timeframe, session: z.string().max(10) }).parse(input))
+    z.object({ symbol: z.string().trim().min(1).max(60).regex(/^[A-Z0-9.&^-]+$/), timeframe, session: z.string().max(10) }).parse(input))
   .handler(async ({ data }) => {
     const hit = cache.get(data.timeframe);
     const cached = hit && Date.now() - hit.at < 5 * CACHE_MS ? hit.stocks.find(s => s.symbol === data.symbol)?.candles : undefined;

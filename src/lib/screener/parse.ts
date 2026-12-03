@@ -26,7 +26,7 @@ export function parseScreen(html: string) {
     const link = m[1]!.match(/<a[^>]*href="(\/company\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/);
     if (!link) continue;
     const at = (i: number) => (i >= 0 ? num(text(cells[i] ?? "")) : null);
-    rows.push({ path: link[1]!, name: text(link[2]!), marketCap: at(ci.mcap), salesQtrVar: at(ci.sales), profitQtrVar: at(ci.profit), downPct: at(ci.down) });
+    rows.push({ path: link[1]!.replace(/&amp;/g, "&"), name: text(link[2]!), marketCap: at(ci.mcap), salesQtrVar: at(ci.sales), profitQtrVar: at(ci.profit), downPct: at(ci.down) });
   }
   return { pages, rows };
 }
@@ -35,7 +35,7 @@ export function parseScreen(html: string) {
 export function parseCompany(html: string): Company {
   let nse = "", bse = "", bseCode = "", sme = false;
   for (const m of html.matchAll(/<a[^>]*href="(https:\/\/www\.(?:nse|bse)india\.com[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
-    const href = m[1]!, label = text(m[2]!);
+    const href = m[1]!.replace(/&amp;/g, "&"), label = text(m[2]!);
     const n = href.match(/nseindia\.com\/get-quotes\/equity\?symbol=([^&"]+)/);
     if (n && !nse) { nse = decodeURIComponent(n[1]!).toUpperCase(); if (/SME/i.test(label)) sme = true; }
     const b = href.match(/bseindia\.com\/stock-share-price\/[^/]+\/([^/]+)\/(\d+)\//);

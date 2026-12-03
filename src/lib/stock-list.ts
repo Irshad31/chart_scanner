@@ -34,7 +34,8 @@ export function parseStockCsv(text: string): StockSource[] {
       marketCapCr: n(at(f, "marketCapCr")), salesQtrVarPct: n(at(f, "salesQtrVarPct")), profitQtrVarPct: n(at(f, "profitQtrVarPct")),
       upcomingResult: at(f, "upcomingResult") ?? "", sme: at(f, "sme") === "YES",
     } : undefined;
-    return { symbol: symbol.trim(), name: name.trim(), sector: sector.trim() || "Other", info };
+    // Older syncs saved "M&M" as "M&AMP;M".
+    return { symbol: symbol.trim().replace(/&AMP;/gi, "&"), name: name.trim(), sector: sector.trim() || "Other", info };
   }).filter(s => s.symbol);
 }
 

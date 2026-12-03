@@ -34,7 +34,7 @@ const search = z.object({
   layout: z.enum(LAYOUTS).optional().catch(undefined),
   sort: z.enum(SORTS).optional().catch(undefined),
   bm: z.enum(BENCH_KEYS).optional().catch(undefined),
-  stock: z.string().max(25).optional().catch(undefined),
+  stock: z.string().max(60).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/sector-charts")({

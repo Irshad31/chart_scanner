@@ -38,7 +38,7 @@ const search = z.object({
   mcap: z.enum(MCAPS).optional().catch(undefined),
   view: z.enum(["list", "scan"]).optional().catch(undefined),
   layout: z.enum(["focus", "grid"]).optional().catch(undefined),
-  stock: z.string().max(25).optional().catch(undefined),
+  stock: z.string().max(60).optional().catch(undefined),
   tf: z.enum(TIMEFRAMES).optional().catch(undefined),
   period: z.enum(PERIODS).optional().catch(undefined),
   page: z.number().int().min(0).optional().catch(undefined),

@@ -73,7 +73,7 @@ export const scanQuietBase = createServerFn({ method: "GET" })
   });
 
 const chartInput = (input: { symbol: string; session: string }) =>
-  z.object({ symbol: z.string().trim().min(1).max(25).regex(/^[A-Z0-9.&^-]+$/), session: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input);
+  z.object({ symbol: z.string().trim().min(1).max(60).regex(/^[A-Z0-9.&^-]+$/), session: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input);
 
 /** One session's finished 1-min bars for the chart. */
 export const loadQuietChart = createServerFn({ method: "GET" })

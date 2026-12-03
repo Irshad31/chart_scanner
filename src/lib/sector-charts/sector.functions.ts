@@ -6,7 +6,7 @@ import { fetchLiveQuote } from "./market-data";
 import { getChart } from "./chart-cache";
 import type { StockInfo } from "@/lib/stock-types";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
-const symbol = z.string().trim().min(1).max(25).regex(/^[A-Z0-9.&^-]+$/);
+const symbol = z.string().trim().min(1).max(60).regex(/^[A-Z0-9.&^-]+$/);
 
 export const listSectors = createServerFn({ method: "GET" }).handler(async () => sectorGroups());
 
