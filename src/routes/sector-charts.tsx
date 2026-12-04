@@ -8,6 +8,8 @@ import { Field, Note, Progress, Segmented, Stat, Toolbar, ToolbarRow, selectClas
 import { DataMenu, MenuNote, useDataSource } from "@/components/DataSource";
 import { Button } from "@/components/ui/button";
 import { CandleChart, ChartKey, EmaVisibilityContext, compactVol, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
+import { SectorStageStrip } from "@/components/sector-charts/SectorStageStrip";
+import type { StagePeriod } from "@/components/sector-charts/StageTrack";
 import { SectorPicker } from "@/components/sector-charts/SectorPicker";
 import { StockSearch } from "@/components/sector-charts/StockSearch";
 import { useLocalState } from "@/hooks/use-local-state";
@@ -73,7 +75,7 @@ function SectorCharts() {
   const navigate = useNavigate({ from: "/sector-charts" });
   const runChart = useServerFn(loadStockChart), runQuote = useServerFn(loadLiveQuote), runLead = useServerFn(loadLeadership);
 
-  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false, rsLine: true });
+  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false, rsLine: true, stageChart: false, stagePeriod: "3M" as StagePeriod });
   const cols: GridCols = GRID_COLS.includes(prefs.cols) ? prefs.cols : "1"; // older saved prefs may have no cols or "auto"
   // Default: EMA 10 off, EMA 21 and 50 on. (Saved as "emaLines": an earlier version saved all-on as "emas".)
   const emas: EmaVisibility = useMemo(() => ({ e10: prefs.emaLines?.e10 ?? false, e21: prefs.emaLines?.e21 ?? true, e50: prefs.emaLines?.e50 ?? true }), [prefs.emaLines]);
@@ -134,6 +136,7 @@ function SectorCharts() {
   useEffect(() => { loadQueue([bench.symbol, ...focusFirst]); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queueKey]);
   const refreshAll = () => loadQueue([bench.symbol, ...symbols], true);
+  const [refreshed, setRefreshed] = useState({ sector: "", times: 0 }); // Refresh also updates the open sector's stage history
   const refreshRef = useRef(refreshAll); refreshRef.current = refreshAll;
   useEffect(() => {
     if (!prefs.auto || !isIntraday(tf)) return;
@@ -304,12 +307,15 @@ function SectorCharts() {
               <Note>{busy ? <><LoaderCircle size={12} className="animate-spin" />Loading charts</> : "Charts loaded"} <b className="font-mono text-foreground">{loaded.length}/{total}</b>{failed > 0 && <span className="text-failed">· {failed} failed</span>}</Note>
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                 <label className="flex items-center gap-1 px-1" title="Refresh intraday charts during market hours"><input type="checkbox" checked={prefs.auto} onChange={e => setPrefs({ ...prefs, auto: e.target.checked })} />Auto</label>
-                <Button size="sm" variant="ghost" onClick={refreshAll} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
+                <Button size="sm" variant="ghost" onClick={() => { refreshAll(); setRefreshed(r => ({ sector: group?.sector ?? "", times: r.times + 1 })); }} disabled={busy}><RefreshCw size={13} className={busy ? "animate-spin" : ""} />Refresh</Button>
               </span>
             </div>
             <Progress done={done} total={total} />
           </div>
         </section>
+
+        {group && <SectorStageStrip sector={group.sector} exchange={ex} source={source} refreshes={refreshed.sector === group.sector ? refreshed.times : 0}
+          period={prefs.stagePeriod ?? "3M"} onPeriod={v => setPrefs({ ...prefs, stagePeriod: v })} open={prefs.stageChart ?? false} onToggle={() => setPrefs({ ...prefs, stageChart: !(prefs.stageChart ?? false) })} />}
 
         {group && <LeadershipPanel scores={lead.key === leadKey ? lead.scores : []} state={lead.key === leadKey ? lead.state : "loading"} error={lead.error} indexName={lead.index}
           open={prefs.rankingTable ?? false} onToggle={() => setPrefs({ ...prefs, rankingTable: !(prefs.rankingTable ?? false) })} onPick={openFocus}

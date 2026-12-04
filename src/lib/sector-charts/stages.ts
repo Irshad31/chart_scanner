@@ -27,6 +27,15 @@ export function ema(line: number[], n: number): number[] {
 }
 
 /**
+ * The stocks that count in a sector's stages. Every stock has the same weight, so one small SME
+ * stock could hide what the rest of the sector does: they count only when there is nothing else.
+ */
+export function stageMembers<T extends { sme?: boolean | undefined }>(stocks: T[]): T[] {
+  const main = stocks.filter(s => !s.sme);
+  return main.length ? main : stocks;
+}
+
+/**
  * The sector's average price, one value per date, starting at 100. Each day's move is the
  * average return of the members that traded on both days. `from` is the first date with a
  * member's price (later than the first date when every member listed recently).

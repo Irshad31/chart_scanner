@@ -10,7 +10,8 @@ import { DataMenu, useDataSource } from "@/components/DataSource";
 import { useLocalState } from "@/hooks/use-local-state";
 import { listSectors, loadSectorStats, loadSectorStrength, loadStockChart, type StockStat, type StrengthResult } from "@/lib/sector-charts/sector.functions";
 import { SectorStrengthSection } from "@/components/sector-charts/SectorStrength";
-import { STAGE_PERIODS, STAGE_SORTS, StageTimeline } from "@/components/sector-charts/StageTimeline";
+import { STAGE_SORTS, StageTimeline } from "@/components/sector-charts/StageTimeline";
+import { STAGE_PERIODS } from "@/components/sector-charts/StageTrack";
 import { BENCHMARKS, BENCH_KEYS, DAILY_PERIODS, EXCHANGES, PERIOD_LABEL, relativeStrength, type BenchKey, type Exchange } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 

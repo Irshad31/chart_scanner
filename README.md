@@ -25,6 +25,7 @@ Open the address it prints (usually http://localhost:8080).
 - **RS vs** (same menu): Nifty 500 (default) or Nifty 50 (Sensex / BSE 500 on BSE). RS = (1 + stock %) ÷ (1 + index %) − 1 over the same period.
 - **Sort:** down from 52-week high (default, least first), relative strength, % change, or A–Z.
 - **Layouts:** *Grid* (1–6 stocks per row; on daily bars the period follows: 1 → 1Y, 2 → 6M, 3 → 3M, 4–6 → 1M), *Focus* (one large chart with a live quote panel; keys ← →) and *List*. Keys `g` `f` `l`.
+- **Stage history** (below the summary): the open sector's own price line over its improving, strong, weakening and weak stages, with dates and % change. *Show chart* opens the large chart and the list of stages. Same rules as *Stage history* in Sector overview, always on daily prices.
 - **Sector summary:** average change over the period and today, up/down count, sector vs index, strongest and weakest RS.
 - Intraday charts refresh during market hours while *Auto* is ticked. The page address keeps the view, so it can be bookmarked.
 
@@ -32,7 +33,7 @@ Open the address it prints (usually http://localhost:8080).
 
 One row per sector: stocks, average day %, up/down today, average % and up/down over the period, sector vs index, strongest and weakest RS. Click a column heading to sort; click a row to open that sector in Sector charts. Above the table: market breadth across all stocks.
 
-**Stage history** (the View switch) shows how each sector itself moved from date to date, for example *Weakening 9 Oct – 6 Nov −1.2%, Strong since 9 Nov +5.7%*. No index is involved: a sector is the equal-weight average price of its stocks, judged against its own 10-day and 50-day average (EMA).
+**Stage history** (the View switch) shows how each sector itself moved from date to date, for example *Weakening 9 Oct – 6 Nov −1.2%, Strong since 9 Nov +5.7%*. No index is involved: a sector is the equal-weight average price of its stocks (without SME stocks, unless it has only those), judged against its own 10-day and 50-day average (EMA).
 
 | Stage | 10-day average | 50-day average |
 | --- | --- | --- |

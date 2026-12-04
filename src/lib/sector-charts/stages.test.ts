@@ -2,7 +2,7 @@
 // Run: node --test src/lib/sector-charts/stages.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SLOW, ema, holdStages, sectorLine, stageHistory, stageOf, type Stage } from "./stages.ts";
+import { SLOW, ema, holdStages, sectorLine, stageHistory, stageMembers, stageOf, type Stage } from "./stages.ts";
 
 const L: Record<string, Stage> = { I: "Improving", S: "Strong", W: "Weakening", X: "Weak" };
 const raw = (s: string) => [...s].map(c => L[c]!);
@@ -67,4 +67,20 @@ test("a sector whose stocks listed under 50 days ago has no stages", () => {
   const d = days(120), young = new Map(d.slice(80).map(x => [x, 100]));
   assert.deepEqual(stageHistory(sectorLine([young], d), d), { runs: [], next: null });
   assert.deepEqual(stageHistory(sectorLine([], d), d), { runs: [], next: null });
+});
+
+test("SME stocks do not count in a sector's stages, unless it has nothing else", () => {
+  const big = { sme: false, id: 1 }, unknown = { sme: undefined, id: 2 }, small = { sme: true, id: 3 };
+  assert.deepEqual(stageMembers([big, small, unknown]), [big, unknown]);
+  assert.deepEqual(stageMembers([small]), [small]);
+  assert.deepEqual(stageMembers([]), []);
+});
+
+test("one rising SME stock does not hide a falling sector", () => {
+  const dates = Array.from({ length: 90 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10));
+  const path = (after: number) => new Map(dates.map((d, i) => [d, 100 * 1.005 ** Math.min(i, 60) * after ** Math.max(0, i - 60)]));
+  const stocks = [{ sme: false, c: path(0.99) }, { sme: false, c: path(0.99) }, { sme: true, c: path(1.04) }];
+  const now = (s: typeof stocks) => stageHistory(sectorLine(s.map(x => x.c), dates), dates).runs.at(-1)!.stage;
+  assert.equal(now(stocks), "Strong");
+  assert.equal(now(stageMembers(stocks)), "Weak");
 });

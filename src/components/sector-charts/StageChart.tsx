@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { useWidth } from "@/components/sector-charts/StageTrack";
 import { STAGE_COLOR, pct, short, span, stageTone } from "@/components/sector-charts/stage-display";
 import { EMA_COLORS } from "@/lib/sector-charts/types";
 import { FAST, SLOW, ema, type StageRun } from "@/lib/sector-charts/stages";
@@ -12,12 +13,7 @@ export function StageChart({ name, line, from, dates, start, runs, ticks, period
   dates: string[]; start: number; // the dates shown, and the number of the first one
   runs: StageRun[]; ticks: number[]; periodLabel: string;
 }) {
-  const box = useRef<HTMLDivElement>(null), [W, setW] = useState(0), [hover, setHover] = useState<number | null>(null);
-  useEffect(() => {
-    const ro = new ResizeObserver(() => setW(box.current?.clientWidth ?? 0));
-    if (box.current) ro.observe(box.current);
-    return () => ro.disconnect();
-  }, []);
+  const [box, W] = useWidth(), [hover, setHover] = useState<number | null>(null);
   const { price, fast, slow } = useMemo(() => {
     const base = line[Math.max(0, start - 1 - from)] ?? NaN; // the close before the period
     const cut = (v: number[]) => dates.map((_, i) => { const x = v[start + i - from]; return x == null || Number.isNaN(x) ? null : (x / base - 1) * 100; });
