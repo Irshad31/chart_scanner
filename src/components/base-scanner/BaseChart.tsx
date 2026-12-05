@@ -72,6 +72,8 @@ export function BaseChart({ data, setups, selected, onSelect }: { data: ChartDat
         label={{ value: `${label} ${money(y)}`, position: "insideBottomRight", fill: color, fontSize: 10 }} ifOverflow="hidden" />
     );
   const zone = selected && selected.symbol === data.symbol ? selected.zone : null;
+  // A level base can start before the first bar shown: shade it from the chart's left edge.
+  const zoneStart = zone ? (rows[0] && zone.startDate < rows[0].date ? rows[0].date : zone.startDate) : "";
   const pole = selected && selected.symbol === data.symbol ? selected.pole : null;
 
   return (
@@ -104,7 +106,7 @@ export function BaseChart({ data, setups, selected, onSelect }: { data: ChartDat
               label={{ value: "Pole", position: "insideTopLeft", fontSize: 10, fill: POLE }} />
           )}
           {zone && selected && (
-            <ReferenceArea yAxisId="price" x1={zone.startDate} x2={zone.endDate} y1={zone.low} y2={zone.high} fill={ZONE} fillOpacity={0.14} stroke={ZONE} strokeOpacity={0.8} ifOverflow="hidden"
+            <ReferenceArea yAxisId="price" x1={zoneStart} x2={zone.endDate} y1={zone.low} y2={zone.high} fill={ZONE} fillOpacity={0.14} stroke={ZONE} strokeOpacity={0.8} ifOverflow="hidden"
               label={{ value: zoneLabels[selected.pattern], position: "insideBottomLeft", fontSize: 10, fill: ZONE }} />
           )}
           {level(L?.pdh, "PDH", PDH)}

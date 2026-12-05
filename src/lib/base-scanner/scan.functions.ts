@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getStocks, stocksVersion } from "@/lib/stock-list";
+import { stocksVersion } from "@/lib/stock-list";
+import { scannerStocks } from "./stocks";
 import { chartData, scan } from "./engine";
 import { fetchBars, fetchUniverse } from "./yahoo";
 import { TIMEFRAMES, type Candle, type RawStock, type Timeframe } from "./types";
@@ -17,7 +18,7 @@ async function loadAll(timeframe: Timeframe, force = false) {
   const hit = cache.get(timeframe);
   if (!force && hit && Date.now() - hit.at < CACHE_MS) return hit;
   const [stocks, nifty, bank] = await Promise.all([
-    fetchUniverse(getStocks(), timeframe),
+    fetchUniverse(scannerStocks(), timeframe),
     fetchBars("^NSEI", timeframe).catch(() => [] as Candle[]),
     fetchBars("^NSEBANK", timeframe).catch(() => [] as Candle[]),
   ]);
@@ -36,7 +37,7 @@ export const scanMarket = createServerFn({ method: "GET" })
     z.object({ timeframe, sessionOffset: z.number().int().min(0).max(9).default(0), refresh: z.boolean().default(false) }).default({}).parse(input))
   .handler(async ({ data }) => {
     const { stocks, nifty, bank } = await loadAll(data.timeframe, data.refresh);
-    return scan({ stocks, nifty, bankNifty: bank, timeframe: data.timeframe, sessionOffset: data.sessionOffset, requested: getStocks().length });
+    return scan({ stocks, nifty, bankNifty: bank, timeframe: data.timeframe, sessionOffset: data.sessionOffset, requested: scannerStocks().length });
   });
 
 export const loadChart = createServerFn({ method: "GET" })

@@ -229,7 +229,7 @@ function BaseScanner() {
                       </table>
                     </div>
                     <p className="mt-auto border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-                      Grade A: no filter failed (one caution allowed). B: one failed. C: two or more. Dots: market, sector, RS, volume, timing, room, liquidity, circuit.
+                      Grade A: no filter failed (one caution allowed). B: one failed. C: two or more. Dots: market, sector, RS, volume, breakout force, not extended, stop room, timing, room, liquidity, circuit.
                     </p>
                   </section>
                   <SetupDetail stock={stock} setup={selected} setups={all} chart={symbol ? charts[symbol] : undefined} chartState={chartState} risk={risk} onSelect={s => { setSelectedId(s.id); setList(s.kind); }} onJournal={addToJournal} />

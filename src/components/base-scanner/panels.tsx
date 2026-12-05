@@ -178,13 +178,13 @@ export function RiskPanel({ risk, setRisk }: { risk: RiskSettings; setRisk: (r: 
         ]} />
       </Panel>
       <Panel title="The setups this page detects" className="lg:col-span-3">
-        <div className="grid gap-px bg-border md:grid-cols-3">
+        <div className="grid gap-px bg-border md:grid-cols-2 xl:grid-cols-4">
           {PATTERNS.map(s => (
             <div key={s} className="bg-card p-3 text-xs">
               <b className="block font-semibold">{patternLabels[s]}</b>
               <p className="mt-2 text-muted-foreground"><span className="text-positive">Long:</span> {patternRules[s].LONG}</p>
               <p className="mt-1 text-muted-foreground"><span className="text-failed">Short:</span> {patternRules[s].SHORT}</p>
-              <p className="mt-1 text-muted-foreground">Stop: the other side of the base. Target: 2× risk. On 1- to 10-min charts a base must form inside one session; on 30-min to weekly it may span sessions and the trade is held overnight.</p>
+              <p className="mt-1 text-muted-foreground">{s === "LEVEL" ? "Stop: the other side of the base. Target: 2× risk. Same-day trade, squared off at 3:15. The base may start on earlier days." : "Stop: the other side of the base. Target: 2× risk. On 1- to 10-min charts a base must form inside one session; on 30-min to weekly it may span sessions and the trade is held overnight."}</p>
             </div>
           ))}
         </div>

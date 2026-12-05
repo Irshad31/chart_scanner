@@ -32,12 +32,15 @@ export function barLabel(tf: Timeframe, date: string) {
 }
 
 export type Direction = "LONG" | "SHORT";
-export const PATTERNS = ["FLAT_BASE", "TIGHT_CONSOLIDATION", "FLAG"] as const;
+export const PATTERNS = ["FLAT_BASE", "TIGHT_CONSOLIDATION", "FLAG", "LEVEL"] as const;
 export type Pattern = (typeof PATTERNS)[number];
-export const patternLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight consolidation", FLAG: "Flag" };
-export const patternShort: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight cons.", FLAG: "Flag" };
+export const patternLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight consolidation", FLAG: "Flag", LEVEL: "Level breakout" };
+export const patternShort: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight cons.", FLAG: "Flag", LEVEL: "Level break" };
 // What the shaded zone is called on the chart.
-export const zoneLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight range", FLAG: "Flag" };
+export const zoneLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight range", FLAG: "Flag", LEVEL: "Base" };
+// Level breakouts are built and checked on 5-min bars only.
+export const LEVEL_TIMEFRAMES: readonly Timeframe[] = ["5m"];
+export const scansPattern = (p: Pattern, tf: Timeframe) => p !== "LEVEL" || LEVEL_TIMEFRAMES.includes(tf);
 export const patternRules: Record<Pattern, { LONG: string; SHORT: string }> = {
   FLAT_BASE: {
     LONG: "A long sideways stretch (20–60 bars on 5-min and 30-min to daily, 30–120 on 1-min, 10–30 on 10-min, 10–40 on weekly) near the highs after a rise of at least 4× ATR. Range stays within 5× ATR (tighter for shorter bases), price holds above a rising 50 EMA and volume is at or below normal. Trigger: close above the base high.",
@@ -51,14 +54,19 @@ export const patternRules: Record<Pattern, { LONG: string; SHORT: string }> = {
     LONG: "A sharp pole, a rise of at least 3× ATR in a few bars (up to 8 on 5-min and 30-min to daily, 20 on 1-min, 6 on 10-min and weekly) of mostly green candles, then a short flag (3–8 bars; 6–20 on 1-min, 3–6 on 10-min and weekly) at most half the pole's height that stays in the top half of the pole on lighter volume than the pole. No moving-average rule, so it also catches the first leg out of a downtrend. Trigger: close above the flag high.",
     SHORT: "The mirror image: a sharp drop in a few mostly red candles, then a short, quiet pause in the bottom half of the drop. Trigger: close below the flag low.",
   },
+  LEVEL: {
+    LONG: "5-min only. A flat ceiling: price moves sideways under one level for at least 24 bars (2 hours; it may start on earlier days), touching it at least twice, with the base no more than 3% deep. No trend rule. Trigger: any close at least 0.1% above the level, including a gap at the open (a 9:15 breakout is judged at 9:20, as Yahoo gives the 9:15 bar no volume) and breakouts after 3:00 (listed, but too late to enter that day). After a breakout, a new base must form before the next one counts. Candle size, volume, how far it closed beyond the level and the stop distance are graded, not required: in the backtest the strongest breakouts closed 0.5–2% beyond on a candle 2.5× the base's average and 3× its volume.",
+    SHORT: "The mirror image: a flat floor touched at least twice, broken by a close at least 0.1% below it. Caution: in the backtest (Oct–Dec 2026, a rising market) breakdowns from quiet bases lost money under every filter tried.",
+  },
 };
 
 export type ScoreItem = { label: string; value: number; max: number };
-export type FilterKey = "market" | "sector" | "rs" | "volume" | "timing" | "room" | "liquidity" | "circuit";
+export type FilterKey = "market" | "sector" | "rs" | "volume" | "force" | "extended" | "stopRoom" | "timing" | "room" | "liquidity" | "circuit";
 export type FilterState = "pass" | "fail" | "warn" | "na";
 export type FilterResult = { key: FilterKey; label: string; state: FilterState; note: string };
 export const filterLabels: Record<FilterKey, string> = {
   market: "With the market", sector: "Sector agrees", rs: "Relative strength", volume: "Breakout volume",
+  force: "Breakout force", extended: "Not extended", stopRoom: "Stop room",
   timing: "Timing", room: "Room to target", liquidity: "Liquid stock", circuit: "Circuit risk",
 };
 

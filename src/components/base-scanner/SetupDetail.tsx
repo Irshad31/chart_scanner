@@ -7,6 +7,13 @@ import { positionSize, type RiskSettings } from "@/lib/base-scanner/risk";
 import { barLabel, isSwing, patternLabels, patternRules, timeframeLabels, trendLineLabel, type ChartData, type Setup, type StockSummary } from "@/lib/base-scanner/types";
 import { cn } from "@/lib/utils";
 
+// Base start–end. Same-day charts label bars by time only, so a base that began on an
+// earlier day (level breakouts) shows the start date too.
+function zoneSpan(tf: Setup["timeframe"], start: string, end: string) {
+  const from = !isSwing(tf) && start.slice(0, 10) !== end.slice(0, 10) ? barLabel("30m", start) : barLabel(tf, start);
+  return `${from}–${barLabel(tf, end)}`;
+}
+
 type Props = {
   stock: StockSummary | undefined;
   setup: Setup | null;
@@ -64,7 +71,7 @@ export function SetupDetail({ stock, setup, setups, chart, chartState, risk, onS
       <section className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-xs text-muted-foreground">
           <span>{timeframeLabels[tf]} · {span}</span>
-          <span className="ml-auto">{patternLabels[setup.pattern]} {barLabel(tf, setup.zone.startDate)}–{barLabel(tf, setup.zone.endDate)}</span>
+          <span className="ml-auto">{patternLabels[setup.pattern]} {zoneSpan(tf, setup.zone.startDate, setup.zone.endDate)}</span>
         </div>
         {chart ? (
           <BaseChart data={chart} setups={setups.filter(s => s.symbol === stock.symbol)} selected={setup} onSelect={onSelect} />
