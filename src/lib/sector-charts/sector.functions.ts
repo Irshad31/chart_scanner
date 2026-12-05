@@ -5,6 +5,7 @@ import { rsBySpans, scoreLeadership, type Leadership, type LeadershipInput, type
 import { fetchLiveQuote } from "./market-data";
 import { getChart } from "./chart-cache";
 import { changePct, sectorLine, stageHistory, stageMembers, type Stage, type StageRun } from "./stages";
+import { NIFTY_SECTORS, SLOW_W, MOM_W, onDates, weekEnds } from "./rotation";
 import type { StockInfo } from "@/lib/stock-types";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
 const symbol = z.string().trim().min(1).max(60).regex(/^[A-Z0-9.&^-]+$/);
@@ -289,7 +290,16 @@ export const loadSectorStages = createServerFn({ method: "POST" })
     return { row: stagesOf(data.sector, withCloses(stocks, closes), dates), dates };
   });
 
-export type StrengthResult = { sectors: SectorStrength[]; stages: SectorStages[]; dates: string[]; index: string; asOf: string | null };
+/** Weekly closes for the rotation charts: the last trading day of each week (the latest week may be partial). */
+export type RotationLines = { weeks: string[]; bench: number[]; rows: Array<{ name: string; stocks?: number; line: Array<number | null> }> };
+/** Your sectors (5+ stocks, without SME stocks like the stages); all: the same average over every stock. */
+export type SectorRotation = RotationLines & { all: Array<number | null> };
+export type StrengthResult = { sectors: SectorStrength[]; stages: SectorStages[]; rotation: SectorRotation; dates: string[]; index: string; asOf: string | null };
+
+const weekly = (dates: string[]) => { const ends = weekEnds(dates); return { weeks: ends.map(i => dates[i]!), pick: (line: Array<number | null>) => ends.map(i => (line[i] == null ? null : Math.round(line[i]! * 1e4) / 1e4)) }; };
+/** A sector's average price over its stocks without SME stocks, null before its first price. */
+const ownLine = (members: Member[], dates: string[]) => { const { line, from } = sectorLine(stageMembers(members).map(m => m.closes), dates); return line.map((v, i) => (i < from ? null : v)); };
+
 
 // Each sector's equal-weight daily index ÷ the broad index (Nifty 500 / BSE 500), from the
 // shared daily 1Y chart cache. Momentum = change over 21 trading days, strength = over 63.
@@ -318,5 +328,24 @@ export const loadSectorStrength = createServerFn({ method: "POST" })
       zone: r.strength >= 0 ? (r.momentum >= 0 ? "Leading" : "Weakening") : (r.momentum >= 0 ? "Improving" : "Lagging"),
     }));
     const stages = lines.map(x => stagesOf(x.sector, x.members, dates));
-    return { sectors, stages, dates, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", asOf: dates.at(-1) ?? null };
+    const wk = weekly(dates), rotation: SectorRotation = {
+      weeks: wk.weeks, bench: wk.pick(dates.map(d => idx.get(d)!)) as number[], all: wk.pick(ownLine(lines.flatMap(x => x.members), dates)),
+      rows: lines.filter(x => x.stocks >= 5).map(x => ({ name: x.sector, stocks: x.stocks, line: wk.pick(ownLine(x.members, dates)) })),
+    };
+    return { sectors, stages, rotation, dates, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500", asOf: dates.at(-1) ?? null };
+  });
+
+/** Weekly closes of the Nifty sector indices and Nifty 500, for the second rotation chart. missing: indices without enough history. */
+export const loadIndexRotation = createServerFn({ method: "POST" })
+  .inputValidator((input: { source?: string }) => z.object({ source: z.enum(DATA_SOURCES).default("yahoo") }).parse(input))
+  .handler(async ({ data }): Promise<RotationLines & { missing: string[] }> => {
+    const index = await broadIndex("NSE", data.source), dates = [...new Set(index.bars.map(b => istDay(b.t)))].sort();
+    const closes = new Map(index.bars.map(b => [istDay(b.t), b.c])), wk = weekly(dates);
+    const rows = await Promise.all(NIFTY_SECTORS.map(async ix => {
+      try {
+        const c = await getChart(ix.symbol, "NSE", "1d", "1Y", false, data.source), line = wk.pick(onDates(new Map(c.bars.map(b => [istDay(b.t), b.c])), dates));
+        return line.filter(v => v != null).length >= SLOW_W + MOM_W ? { name: ix.name, line } : null;
+      } catch { return null; }
+    }));
+    return { weeks: wk.weeks, bench: wk.pick(dates.map(d => closes.get(d)!)) as number[], rows: rows.filter(r => r !== null), missing: NIFTY_SECTORS.filter((_, i) => !rows[i]).map(ix => ix.name) };
   });

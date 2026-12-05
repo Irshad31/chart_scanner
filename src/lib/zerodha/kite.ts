@@ -12,6 +12,7 @@
 // Zerodha allows 3 historical requests a second, so calls are queued.
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { NIFTY_SECTORS } from "@/lib/sector-charts/rotation";
 
 const API = "https://api.kite.trade";
 const SESSION_FILE = ".zerodha-session.json";
@@ -136,6 +137,8 @@ const INDEX_NAMES: Record<string, { exchange: "NSE" | "BSE"; names: string[] }> 
   "^CRSLDX": { exchange: "NSE", names: ["NIFTY 500"] },
   "^BSESN": { exchange: "BSE", names: ["SENSEX"] },
   "BSE-500.BO": { exchange: "BSE", names: ["BSE500", "BSE 500", "SNSX500"] },
+  // Nifty sector indices (Sector overview's rotation chart)
+  ...Object.fromEntries(NIFTY_SECTORS.map(ix => [ix.symbol, { exchange: "NSE" as const, names: [ix.kite, ix.kite.replace(" AND ", " & ")] }])),
 };
 
 /**

@@ -51,6 +51,14 @@ One row per sector: stocks, average day %, up/down today, average % and up/down 
 
 Rules: `src/lib/sector-charts/stages.ts`; `node --test src/lib/sector-charts/stages.test.ts` checks them.
 
+**Sector rotation** (in *Sector strength*, below the Gaining / Weakening lists) has two rotation charts on the same week: your sectors on top, the Nifty sector indices below. Each trail is a line's last 4, 8 or 12 weeks, the big dot its newest week.
+
+- Across (RS-Ratio): the line ÷ the benchmark, its 4-week average against its 13-week average; 100 = its usual level. Up (RS-Momentum): how RS-Ratio changed over 4 weeks.
+- Quadrants: *Leading* (strong and gaining), *Weakening* (strong but fading), *Lagging* (weak and fading), *Improving* (weak but gaining). Lines usually turn clockwise.
+- Your sectors: those with 5+ stocks, without SME stocks, compared with the same average over all your stocks (or Nifty 500 with the switch; most sectors then lean the same way, because Nifty 500 follows large companies). It starts with the 12 largest; *Showing … sectors* picks others. Click a trail to open its charts.
+- Nifty sector indices: compared with Nifty 500. Yahoo has no price history for some (Private Bank, Healthcare, Consumer Durables, Media, Oil & Gas, Commodities); Zerodha may have them.
+- The week slider moves both charts back in time. Rules: `src/lib/sector-charts/rotation.ts` (`rotation.test.ts`).
+
 ## Base scanner
 
 Finds **flat bases**, **tight consolidations** and **flags** (a sharp pole, then a short pause at its top) on 1m, 5m, 10m, 30m, 1h, 2h, 4h, 1D and 1W charts, long (base near the highs, breaking up) and short (base near the lows, breaking down). It scans the same stock list as the other pages, so **Sync from Screener** updates it too. Bars always come from Yahoo (10-min, 2-hr and 4-hr are built from 5-min and 1-hr bars).

@@ -9,7 +9,7 @@ import { Field, Note, Progress, SearchBox, Segmented, Stat, Toolbar, ToolbarRow 
 import { DataMenu, useDataSource } from "@/components/DataSource";
 import { useLocalState } from "@/hooks/use-local-state";
 import { listSectors, loadSectorStats, loadSectorStrength, loadStockChart, type StockStat, type StrengthResult } from "@/lib/sector-charts/sector.functions";
-import { SectorStrengthSection } from "@/components/sector-charts/SectorStrength";
+import { ROTATION_DEFAULTS, SectorStrengthSection } from "@/components/sector-charts/SectorStrength";
 import { STAGE_SORTS, StageTimeline } from "@/components/sector-charts/StageTimeline";
 import { STAGE_PERIODS } from "@/components/sector-charts/StageTrack";
 import { BENCHMARKS, BENCH_KEYS, DAILY_PERIODS, EXCHANGES, PERIOD_LABEL, relativeStrength, type BenchKey, type Exchange } from "@/lib/sector-charts/types";
@@ -57,7 +57,7 @@ function SectorOverview() {
   const navigate = useNavigate({ from: "/sector-overview" });
   const runStats = useServerFn(loadSectorStats), runChart = useServerFn(loadStockChart), runStrength = useServerFn(loadSectorStrength);
   // strengthShown: Sector strength section starts hidden (replaces the older "strengthOpen", which defaulted to shown)
-  const [prefs, setPrefs] = useLocalState("sector-overview-prefs", { hideSmall: false, strengthShown: false });
+  const [prefs, setPrefs] = useLocalState("sector-overview-prefs", { hideSmall: false, strengthShown: false, rotation: ROTATION_DEFAULTS });
   const [q, setQ] = useState("");
 
   const view = s.view ?? "today", period = s.period ?? "1Y", ex: Exchange = s.ex ?? "NSE", bm: BenchKey = s.bm ?? "500";
@@ -203,7 +203,8 @@ function SectorOverview() {
 
         {view === "today" && (<>
         <SectorStrengthSection data={strengthData} state={strengthState} error={strength.error}
-          open={prefs.strengthShown ?? false} onToggle={() => setPrefs({ ...prefs, strengthShown: !(prefs.strengthShown ?? false) })} onPick={openSector} />
+          open={prefs.strengthShown ?? false} onToggle={() => setPrefs({ ...prefs, strengthShown: !(prefs.strengthShown ?? false) })} onPick={openSector}
+          source={source} rotationPrefs={{ ...ROTATION_DEFAULTS, ...prefs.rotation }} onRotationPrefs={p => setPrefs({ ...prefs, rotation: { ...ROTATION_DEFAULTS, ...prefs.rotation, ...p } })} />
 
         {/* Market breadth */}
         <section aria-label="Market breadth" className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 xl:flex-row xl:items-center">

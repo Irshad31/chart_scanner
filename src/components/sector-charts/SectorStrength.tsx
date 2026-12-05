@@ -1,8 +1,15 @@
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, ChevronUp, LoaderCircle, TriangleAlert } from "lucide-react";
-import type { SectorStrength } from "@/lib/sector-charts/sector.functions";
+import { Field, Segmented } from "@/components/controls";
+import { ROTATION_NOTE, RotationChart } from "@/components/sector-charts/SectorRotation";
+import { short } from "@/components/sector-charts/stage-display";
+import { loadIndexRotation, type SectorRotation, type SectorStrength } from "@/lib/sector-charts/sector.functions";
+import { firstPoint, rotation } from "@/lib/sector-charts/rotation";
+import type { DataSource } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 
-const ZONE_COLOR: Record<SectorStrength["zone"], string> = { Leading: "#16a34a", Weakening: "#d97706", Lagging: "#dc2626", Improving: "#2563eb" };
 const ZONE_TEXT: Record<SectorStrength["zone"], string> = { Leading: "text-positive", Weakening: "text-watch", Lagging: "text-failed", Improving: "text-[#2563eb]" };
 const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
 const LIST_ROWS = 12;
@@ -53,52 +60,64 @@ function List({ title, sub, rows, up, index, onPick }: { title: string; sub: str
   );
 }
 
-/** Strength (3M) vs momentum (1M) map; labels placed greedily so they never overlap. */
-function SectorMap({ sectors, index, onPick }: { sectors: SectorStrength[]; index: string; onPick: (s: string) => void }) {
-  const pts = sectors.filter(s => s.stocks >= 5);
-  if (!pts.length) return null;
-  const W = 1200, H = 520, pad = 46;
-  const xm = Math.max(1, ...pts.map(p => Math.abs(p.strength))) * 1.12, ym = Math.max(1, ...pts.map(p => Math.abs(p.momentum))) * 1.15;
-  const X = (v: number) => pad + ((v + xm) / (2 * xm)) * (W - 2 * pad), Y = (v: number) => H - pad - ((v + ym) / (2 * ym)) * (H - 2 * pad);
-  // label the biggest movers and extremes first; skip a label if it would overlap one already placed
-  const priority = [...pts].sort((a, b) => Math.abs(b.momentum) + Math.abs(b.strength) / 2 - (Math.abs(a.momentum) + Math.abs(a.strength) / 2));
-  const boxes: Array<[number, number, number, number]> = [], labels = new Map<string, { x: number; y: number; anchor: "start" | "end" }>();
-  for (const p of priority.slice(0, 22)) {
-    const name = p.sector.length > 24 ? `${p.sector.slice(0, 23)}…` : p.sector, w = name.length * 5.6, cx = X(p.strength), cy = Y(p.momentum);
-    const anchor = cx + 8 + w > W - pad ? "end" : "start", x0 = anchor === "start" ? cx + 7 : cx - 7 - w;
-    const box: [number, number, number, number] = [x0, cy - 8, x0 + w, cy + 4];
-    if (boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
-    boxes.push(box); labels.set(p.sector, { x: anchor === "start" ? cx + 7 : cx - 7, y: cy + 3, anchor });
-  }
+export type RotationPrefs = { trail: number; vs: "all" | "index"; sectors: string[] | null; indices: string[] | null };
+export const ROTATION_DEFAULTS: RotationPrefs = { trail: 8, vs: "all", sectors: null, indices: null };
+const TRAILS = [4, 8, 12] as const, LARGEST = 12;
+const lastUpTo = (weeks: string[], date: string | null) => { if (!date) return weeks.length - 1; let i = weeks.length - 1; while (i > 0 && weeks[i]! > date) i--; return i; };
+
+/** Two rotation charts: your sectors (A), then the Nifty sector indices (B), on the same week. */
+function Rotation({ data, index, source, prefs, onPrefs, onPick }: {
+  data: SectorRotation; index: string; source: DataSource; prefs: RotationPrefs; onPrefs: (p: Partial<RotationPrefs>) => void; onPick: (s: string) => void;
+}) {
+  const runIdx = useServerFn(loadIndexRotation);
+  const idx = useQuery({ queryKey: ["index-rotation", source], queryFn: () => runIdx({ data: { source } }), staleTime: 600_000, retry: 1 });
+  const [date, setDate] = useState<string | null>(null); // week shown; null = the latest
+  const benchA = useMemo(() => (prefs.vs === "all" ? data.all.map(v => v ?? 0) : data.bench), [data, prefs.vs]);
+  const A = useMemo(() => data.rows.map(r => ({ name: r.name, note: `${r.stocks} stocks`, pts: rotation(r.line, benchA) })), [data, benchA]);
+  const B = useMemo(() => (idx.data ? idx.data.rows.map(r => ({ name: r.name, pts: rotation(r.line, idx.data.bench) })) : []), [idx.data]);
+  const largest = useMemo(() => [...data.rows].sort((a, b) => (b.stocks ?? 0) - (a.stocks ?? 0)).slice(0, LARGEST).map(r => r.name), [data]);
+  const first = Math.max(0, Math.min(...A.map(s => firstPoint(s.pts)).filter(i => i >= 0))), endA = lastUpTo(data.weeks, date), weekShown = data.weeks[endA];
+  const common = { trail: prefs.trail };
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Sector strength map">
-      <rect x={X(0)} y={pad} width={W - pad - X(0)} height={Y(0) - pad} fill="#16a34a" fillOpacity={0.06} />
-      <rect x={X(0)} y={Y(0)} width={W - pad - X(0)} height={H - pad - Y(0)} fill="#d97706" fillOpacity={0.07} />
-      <rect x={pad} y={Y(0)} width={X(0) - pad} height={H - pad - Y(0)} fill="#dc2626" fillOpacity={0.06} />
-      <rect x={pad} y={pad} width={X(0) - pad} height={Y(0) - pad} fill="#2563eb" fillOpacity={0.06} />
-      <line x1={pad} x2={W - pad} y1={Y(0)} y2={Y(0)} stroke="var(--muted-foreground)" strokeOpacity={0.5} />
-      <line x1={X(0)} x2={X(0)} y1={pad} y2={H - pad} stroke="var(--muted-foreground)" strokeOpacity={0.5} />
-      <text x={W - pad - 6} y={pad + 16} textAnchor="end" fontSize={12} fontWeight={700} fill="#16a34a">LEADING · strong &amp; getting stronger</text>
-      <text x={W - pad - 6} y={H - pad - 8} textAnchor="end" fontSize={12} fontWeight={700} fill="#d97706">WEAKENING · strong but fading</text>
-      <text x={pad + 6} y={H - pad - 8} fontSize={12} fontWeight={700} fill="#dc2626">LAGGING · weak &amp; getting weaker</text>
-      <text x={pad + 6} y={pad + 16} fontSize={12} fontWeight={700} fill="#2563eb">IMPROVING · weak but gaining</text>
-      <text x={W / 2} y={H - 10} textAnchor="middle" fontSize={11} fill="var(--muted-foreground)">Strength: vs {index} over 3 months →</text>
-      <text x={14} y={H / 2} textAnchor="middle" fontSize={11} fill="var(--muted-foreground)" transform={`rotate(-90 14 ${H / 2})`}>Momentum: last month →</text>
-      {pts.map(p => (
-        <g key={p.sector} onClick={() => onPick(p.sector)} className="cursor-pointer">
-          <title>{`${p.sector} · ${p.stocks} stocks · ${p.zone}\nStrength 3M ${pct(p.strength)} · Momentum 1M ${pct(p.momentum)} · rank #${p.rankAgo} → #${p.rank}`}</title>
-          <circle cx={X(p.strength)} cy={Y(p.momentum)} r={3 + Math.sqrt(p.stocks)} fill={ZONE_COLOR[p.zone]} fillOpacity={0.75} />
-          {labels.has(p.sector) && <text x={labels.get(p.sector)!.x} y={labels.get(p.sector)!.y} textAnchor={labels.get(p.sector)!.anchor} fontSize={10.5} fill="var(--foreground)">{p.sector.length > 24 ? `${p.sector.slice(0, 23)}…` : p.sector}</text>}
-        </g>
-      ))}
-    </svg>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-2 text-xs">
+        <div><h3 className="text-sm font-semibold">Sector rotation</h3><span className="text-[11px] text-muted-foreground">your sectors on top, the Nifty sector indices below, same week</span></div>
+        <Field label="Trail"><Segmented value={prefs.trail} options={TRAILS} label="Trail length in weeks" render={v => `${v} weeks`} onChange={v => onPrefs({ trail: v })} /></Field>
+        <Field label={`Week ending ${weekShown ? short(weekShown) : ""}${date ? "" : " (latest)"}`}>
+          <span className="flex h-8 items-center gap-2">
+            <input type="range" min={first} max={data.weeks.length - 1} value={endA} aria-label="Week shown" className="w-48 accent-primary sm:w-64"
+              onChange={e => { const i = Number(e.target.value); setDate(i >= data.weeks.length - 1 ? null : data.weeks[i]!); }} />
+            {date && <button type="button" onClick={() => setDate(null)} className="rounded-md border border-border px-2 py-0.5 hover:bg-accent">Latest</button>}
+          </span>
+        </Field>
+      </div>
+      <RotationChart {...common} title="Your sectors" noun="sectors" series={A} weeks={data.weeks} end={endA} bench={prefs.vs === "all" ? "all stocks" : index}
+        shown={prefs.sectors ?? largest} onShow={names => onPrefs({ sectors: names })} onPick={onPick}
+        presets={[{ label: `${LARGEST} largest`, names: largest }, { label: "All", names: A.map(s => s.name) }, { label: "None", names: [] }]}
+        controls={<Segmented value={prefs.vs} options={["all", "index"] as const} label="Compare your sectors with" onChange={v => onPrefs({ vs: v })}
+          render={v => (v === "all" ? "vs all stocks" : `vs ${index}`)} title={v => (v === "all" ? "The same equal-weight average over every stock: shows which sectors lead the rest of your list" : `The ${index} index, which large companies dominate`)} />}
+        footer={<span className="text-muted-foreground">sectors with 5+ stocks, without SME stocks · click a trail to open its charts</span>} />
+      {idx.data ? (
+        <RotationChart {...common} title="Nifty sector indices" noun="indices" series={B} weeks={idx.data.weeks} end={lastUpTo(idx.data.weeks, weekShown ?? null)} bench="Nifty 500"
+          shown={prefs.indices ?? B.map(s => s.name)} onShow={names => onPrefs({ indices: names })}
+          presets={[{ label: "All", names: B.map(s => s.name) }, { label: "None", names: [] }]}
+          controls={<span className="text-muted-foreground">vs Nifty 500</span>}
+          footer={idx.data.missing.length > 0 && <span className="text-muted-foreground" title={idx.data.missing.join(", ")}>{source === "yahoo" ? "Yahoo has" : "Zerodha has"} no price history for {idx.data.missing.length} more: {idx.data.missing.map(n => n.replace("Nifty ", "")).join(", ")}</span>} />
+      ) : (
+        <div className="rounded-lg border border-border px-3 py-10 text-center text-xs text-muted-foreground">
+          {idx.error ? <span className="text-failed">{idx.error.message}</span> : <span className="inline-flex items-center gap-1"><LoaderCircle size={12} className="animate-spin" />Loading the Nifty sector indices…</span>}
+        </div>
+      )}
+      <p className="text-[11px] leading-relaxed text-muted-foreground">{ROTATION_NOTE}</p>
+    </div>
   );
 }
 
-/** "Sector strength": gaining vs weakening lists and the strength/momentum map. */
-export function SectorStrengthSection({ data, state, error, open, onToggle, onPick }: {
-  data: { sectors: SectorStrength[]; index: string; asOf: string | null } | null; state: "loading" | "ready" | "error"; error?: string | undefined;
+/** "Sector strength": gaining vs weakening lists and the sector rotation charts. */
+export function SectorStrengthSection({ data, state, error, open, onToggle, onPick, source, rotationPrefs, onRotationPrefs }: {
+  data: { sectors: SectorStrength[]; rotation: SectorRotation; index: string; asOf: string | null } | null; state: "loading" | "ready" | "error"; error?: string | undefined;
   open: boolean; onToggle: () => void; onPick: (sector: string) => void;
+  source: DataSource; rotationPrefs: RotationPrefs; onRotationPrefs: (p: Partial<RotationPrefs>) => void;
 }) {
   const sectors = data?.sectors ?? [], index = data?.index ?? "Nifty 500";
   const gaining = sectors.filter(s => s.momentum > 0).sort((a, b) => b.momentum - a.momentum);
@@ -124,10 +143,7 @@ export function SectorStrengthSection({ data, state, error, open, onToggle, onPi
             <List title="Gaining strength" sub="rising vs the index over the last month" rows={gaining} up index={index} onPick={onPick} />
             <List title="Weakening" sub="falling vs the index over the last month" rows={weakening} up={false} index={index} onPick={onPick} />
           </div>
-          <div className="overflow-hidden rounded-lg border border-border">
-            <div className="border-b border-border bg-muted/50 px-3 py-2 text-sm font-semibold">Sector map <span className="block text-[11px] font-normal text-muted-foreground sm:inline">sectors with 5+ stocks · dot size = stocks · hover a dot for details, click to open</span></div>
-            <div className="thin-scrollbar overflow-x-auto"><div className="min-w-[640px]"><SectorMap sectors={sectors} index={index} onPick={onPick} /></div></div>
-          </div>
+          {data && <Rotation data={data.rotation} index={index} source={source} prefs={rotationPrefs} onPrefs={onRotationPrefs} onPick={onPick} />}
         </div>
       )}
     </section>
