@@ -177,7 +177,7 @@ type PoleMetrics = { start: number; len: number; low: number; high: number; heig
 type Metrics = { pattern: Pattern; start: number; end: number; hi: number; lo: number; len: number; rangeAtr: number; advanceAtr: number; trendShare: number; zoneRv: number; position: number; score: number; breakdown: ScoreItem[]; pole?: PoleMetrics; level?: LevelMetrics };
 // Level breakouts: touches of the level, base depth as a share of a normal day's range (null
 // before 5 sessions of history), and the breakout candle (breakouts only).
-type LevelMetrics = { touches: number; widthDay: number | null; candle?: { barVsBase: number; volVsBase: number; extPct: number } };
+type LevelMetrics = { touches: number; tol: number; widthDay: number | null; candle?: { barVsBase: number; volVsBase: number; extPct: number } };
 
 function flatBase(p: Prepared, end: number, sessionStart: number, ceiling = Infinity): Metrics | null {
   const R = RULES.flatBase, { c } = p, last = c[end], [minBars, maxBars] = p.cfg.flat;
@@ -310,7 +310,7 @@ function levelBase(p: Prepared, end: number, floor: number, limit = Infinity): M
   ];
   return {
     pattern: "LEVEL", start: first, end, hi, lo: baseLo, len, rangeAtr: (hi - baseLo) / (atrBefore(p, first) || Infinity), advanceAtr: 0, trendShare: 0, zoneRv, position,
-    score: breakdown.reduce((a, b) => a + b.value, 0), breakdown, level: { touches, widthDay },
+    score: breakdown.reduce((a, b) => a + b.value, 0), breakdown, level: { touches, tol, widthDay },
   };
 }
 
@@ -344,9 +344,25 @@ function levelBreakoutAt(p: Prepared, i: number, last: { at: number; level: numb
 }
 
 // A level base still building at bar `end`, its last close within 1% of the level.
+// The trigger is the nearest valid level above the price, as a breakout would see it: try
+// each higher high walking back as the cut-off, innermost first. A next level within the
+// first one's touch range (8,115 vs 8,120) is the same level on a longer base, so use that.
 function formingLevel(p: Prepared, end: number, floor: number): Metrics | null {
-  const met = levelBase(p, end, floor), last = p.c[end];
-  return met && last && ((met.hi - last.close) / Math.abs(met.hi)) * 100 <= RULES.level.formingWithinPct ? met : null;
+  const R = RULES.level, last = p.c[end];
+  if (!last) return null;
+  const limits: number[] = [];
+  let max = last.high;
+  for (let j = end - 1; j >= Math.max(0, floor, end - R.maxBars); j--) if (p.c[j]!.high > max) { max = p.c[j]!.high; limits.push(max); }
+  limits.push(Infinity);
+  let nearest: Metrics | null = null, best: Metrics | null = null;
+  for (const limit of limits) {
+    const met = levelBase(p, end, floor, limit);
+    if (!met) continue;
+    if (nearest && met.hi - nearest.hi > nearest.level!.tol) break;
+    nearest ??= met;
+    best = met;
+  }
+  return best && ((best.hi - last.close) / Math.abs(best.hi)) * 100 <= R.formingWithinPct ? best : null;
 }
 
 const DETECT: Record<Exclude<Pattern, "LEVEL">, typeof flatBase> = { FLAT_BASE: flatBase, TIGHT_CONSOLIDATION: tightConsolidation, FLAG: flag };
@@ -526,7 +542,9 @@ export function scan({ stocks, nifty, bankNifty = [], timeframe, sessionOffset =
       // A caution, not a fail: the evidence comes from quiet-base trades, and most 5-min
       // flat bases, tight ranges and flags have stops this close.
       (risk / entry) * 100 < RULES.minStopPct ? f("stopRoom", "warn", `Stop only ${round((risk / entry) * 100)}% away: in the backtest, noise and costs stopped out most stops under ${RULES.minStopPct}%`) : f("stopRoom", "pass", `Stop ${round((risk / entry) * 100)}% away`),
-      timing(t, cfg.swing),
+      // Timing belongs to the breakout: a base still forming is not judged by the time of the
+      // bar it was seen on (at the close that would fail every one of them).
+      kind === "FORMING" && !cfg.swing ? f("timing", "na", `Checked at the breakout: no entries before 9:20 or after ${RULES.lastEntry.replace(/^15/, "3")}`) : timing(t, cfg.swing),
       blocker ? f("room", "fail", `${blocker[0]} ${money(blocker[1])} sits before the 2R target`) : f("room", "pass", "No major level before the 2R target"),
       f("liquidity", p.turnoverCr >= RULES.liquidityCr ? "pass" : "fail", `Avg. ₹${Math.round(p.turnoverCr).toLocaleString("en-IN")} cr traded per day`),
       weekly ? f("circuit", "na", "Circuit bands are daily; not checked on weekly bars") :
@@ -617,19 +635,15 @@ export function scan({ stocks, nifty, bankNifty = [], timeframe, sessionOffset =
   };
 }
 
-// Bars and indicators for one stock's chart: the chosen session (1-min), it and
-// the one before (5- and 10-min), or the last 200 bars up to it (swing).
-const SWING_CHART_BARS = 200;
+// Bars and indicators for one stock's chart, up to the end of the chosen session: on 5-min,
+// that session and the two before it; on every other timeframe, the last 200 candles
+// (fewer if the download is shorter).
+const CHART_BARS = 200, CHART_SESSIONS_5M = 3;
 export function chartData(symbol: string, timeframe: Timeframe, candles: Candle[], session: string): ChartData {
   const cfg = TF_RULES[timeframe], p = prepare(candles, cfg), k = p.sessions.findIndex(s => s.date === session), idx = k >= 0 ? k : p.sessions.length - 1;
   const bar = (j: number) => ({ ...p.c[j]!, ema21: round(p.ema21[j]!), ema50: round(p.ema50[j]!), vwap: round(p.vwap[j]!), session: day(p.c[j]!) });
-  let bars: ChartData["bars"] = [];
-  if (cfg.swing) {
-    const end = p.sessions[idx]?.end ?? -1;
-    for (let j = Math.max(0, end - SWING_CHART_BARS + 1); j <= end; j++) bars.push(bar(j));
-  } else {
-    const keep = p.sessions.slice(Math.max(0, idx - (timeframe === "1m" ? 0 : 1)), idx + 1);
-    bars = keep.flatMap(s => Array.from({ length: s.end - s.start + 1 }, (_, m) => bar(s.start + m)));
-  }
+  const end = p.sessions[idx]?.end ?? -1, bars: ChartData["bars"] = [];
+  const from = timeframe === "5m" ? (p.sessions[Math.max(0, idx - CHART_SESSIONS_5M + 1)]?.start ?? 0) : Math.max(0, end - CHART_BARS + 1);
+  for (let j = from; j <= end; j++) bars.push(bar(j));
   return { symbol, timeframe, session: p.sessions[idx]?.date ?? session, bars, levels: p.levels[idx] ?? null };
 }

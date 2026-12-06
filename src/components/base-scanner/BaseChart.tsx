@@ -43,14 +43,10 @@ export function BaseChart({ data, setups, selected, onSelect }: { data: ChartDat
   // Swing charts span many sessions: no VWAP (it resets daily) and no session divider.
   const swing = isSwing(data.timeframe), longBars = data.timeframe === "1d" || data.timeframe === "1wk";
   const { rows, sessionStart, domain, volMax } = useMemo(() => {
-    const sessions = swing ? [] : [...new Set(data.bars.map(b => b.session))];
-    let rows: Row[] = data.bars.map(b => ({ ...b, vwapA: b.session === sessions[0] ? b.vwap : null, vwapB: b.session === sessions[1] ? b.vwap : null }));
-    // Zoom to the selected base (90 bars before it, 70 after) so a short base on a
-    // 1-min chart is not a sliver at the edge of a 375-bar session.
-    if (selected && selected.symbol === data.symbol && rows.length > 180) {
-      const from = rows.findIndex(r => r.date === (selected.pole ?? selected.zone).startDate), to = rows.findIndex(r => r.date === selected.zone.endDate);
-      if (from >= 0 && to >= 0) rows = rows.slice(Math.max(0, from - 90), Math.min(rows.length, to + 71));
-    }
+    // VWAP resets each session: the chosen session solid, earlier ones dashed, with a gap at
+    // each session's first bar so the dashed line does not join one day to the next.
+    const current = data.session;
+    const rows: Row[] = data.bars.map((b, i) => ({ ...b, vwapA: !swing && b.session !== current && data.bars[i - 1]?.session === b.session ? b.vwap : null, vwapB: !swing && b.session === current ? b.vwap : null }));
     const today = swing ? [] : rows.filter(r => r.session === data.session);
     const L = longBars ? null : data.levels, prices = rows.flatMap(r => [r.high, r.low]);
     // Keep yesterday's levels in view only if they are reasonably close to today's prices.
@@ -77,7 +73,7 @@ export function BaseChart({ data, setups, selected, onSelect }: { data: ChartDat
   const pole = selected && selected.symbol === data.symbol ? selected.pole : null;
 
   return (
-    <div className="h-[380px] w-full">
+    <div className="h-[380px] w-full xl:h-[520px]">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--chart-grid)" vertical={false} />

@@ -50,7 +50,8 @@ function BaseScanner() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [charts, setCharts] = useState<Record<string, ChartData>>({});
   const [chartState, setChartState] = useState<"idle" | "loading" | "error">("idle");
-  const [filters, setFilters] = useState({ q: "", pattern: "ALL", direction: "ALL", grade: "AB" });
+  const [topHeight, setTopHeight] = useState(0); // stock line + chart, so the list matches it on wide screens
+  const [filters, setFilters] = useState({ q: "", pattern: "ALL", direction: "ALL", grade: "ALL" });
   const [risk, setRisk] = useLocalState("base-risk", DEFAULT_RISK);
   const [journal, setJournal] = useLocalList<JournalEntry>("base-journal");
   const request = useRef(0);
@@ -89,6 +90,36 @@ function BaseScanner() {
   const all = useMemo(() => [...(result?.forming ?? []), ...(result?.breakouts ?? [])], [result]);
   const selected = all.find(s => s.id === selectedId) ?? rows[0] ?? null;
   const symbol = selected?.symbol ?? null, stock = result?.stocks.find(s => s.symbol === symbol);
+
+  // ↑ / ↓ move through the list (and so the chart), unless you are typing in a field.
+  const listRef = useRef<HTMLDivElement>(null);
+  const stepRef = useRef<(by: number) => void>(() => {});
+  stepRef.current = (by: number) => {
+    if (!rows.length) return;
+    const at = rows.findIndex(s => s.id === selected?.id);
+    const next = rows[at < 0 ? 0 : Math.min(rows.length - 1, Math.max(0, at + by))]!;
+    setSelectedId(next.id);
+    // Keep the row visible by scrolling the list box only: scrollIntoView would also scroll the page.
+    requestAnimationFrame(() => {
+      const box = listRef.current, row = box?.querySelector<HTMLElement>(`[data-setup="${CSS.escape(next.id)}"]`);
+      if (!box || !row) return;
+      const b = box.getBoundingClientRect(), r = row.getBoundingClientRect(), head = box.querySelector("thead")?.getBoundingClientRect().height ?? 0;
+      if (r.top < b.top + head) box.scrollTop -= b.top + head - r.top;
+      else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom;
+    });
+  };
+  useEffect(() => {
+    if (view !== "setups") return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName))) return;
+      e.preventDefault();
+      stepRef.current(e.key === "ArrowDown" ? 1 : -1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [view]);
 
   useEffect(() => {
     if (!symbol || !result || charts[symbol]) return;
@@ -173,8 +204,8 @@ function BaseScanner() {
                   )}
                 </section>
 
-                <div className="grid gap-3 xl:grid-cols-[minmax(520px,0.85fr)_minmax(650px,1.15fr)]">
-                  <section aria-label="Setups" className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
+                <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+                  <section aria-label="Setups" style={topHeight ? ({ "--list-h": `${topHeight}px` } as React.CSSProperties) : undefined} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card xl:h-[var(--list-h)] xl:self-start">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
                       <Seg value={list} options={LISTS} label="Setup list" onChange={v => { setList(v); setSelectedId(null); }}
                         render={v => v === "FORMING" ? <><Hourglass size={13} />Forming ({result.forming.length})</> : <><Zap size={13} />Breakouts ({result.breakouts.length})</>} />
@@ -192,17 +223,17 @@ function BaseScanner() {
                         <option value="A">Grade A</option><option value="AB">Grade A + B</option><option value="ALL">All grades</option>
                       </select>
                     </div>
-                    <div className="thin-scrollbar max-h-[480px] overflow-auto xl:max-h-[766px]">
+                    <div ref={listRef} className="thin-scrollbar max-h-[480px] overflow-auto xl:max-h-none xl:min-h-0 xl:flex-1">
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 z-10 bg-muted text-muted-foreground">
                           {list === "FORMING"
-                            ? <tr>{["Stock / setup", "Trigger", "Stop / target", "To trigger", "Qty", "Grade", "Score"].map(h => <th key={h} className={th}>{h}</th>)}</tr>
+                            ? <tr>{["Stock / setup", "Grade", "Score"].map(h => <th key={h} className={th}>{h}</th>)}</tr>
                             : <tr>{[result.swing ? "Bar" : "Time", "Stock / setup", "Entry", "Stop / target", "Qty", "Grade", "Status"].map(h => <th key={h} className={th}>{h}</th>)}</tr>}
                         </thead>
                         <tbody>
                           {rows.length === 0 && (
-                            <tr><td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">
-                              {(list === "FORMING" ? result.forming : result.breakouts).length ? "Nothing matches these filters. Try “All grades”." : list === "FORMING" ? (result.sessionComplete ? "No bases at the close. Forming bases show up during market hours." : "No bases forming right now.") : `No breakouts in the ${breakoutSpan === "this session" ? "session" : breakoutSpan} yet.`}
+                            <tr><td colSpan={list === "FORMING" ? 3 : 7} className="px-3 py-10 text-center text-muted-foreground">
+                              {(list === "FORMING" ? result.forming : result.breakouts).length ? `Nothing matches these filters.${filters.grade === "ALL" ? "" : " Try “All grades”."}` : list === "FORMING" ? (result.sessionComplete ? "No bases at the close. Forming bases show up during market hours." : "No bases forming right now.") : `No breakouts in the ${breakoutSpan === "this session" ? "session" : breakoutSpan} yet.`}
                             </td></tr>
                           )}
                           {rows.map(s => {
@@ -216,9 +247,9 @@ function BaseScanner() {
                             const stopTarget = <td className={td}><span className="block text-failed">{money(s.stop)}</span><span className="block text-positive">{money(s.target)}</span></td>;
                             const grade = <td className={td}><span className="flex flex-col gap-1"><b className="font-medium">{s.grade}</b><FilterDots filters={s.filters} /></span></td>;
                             return (
-                              <tr key={s.id} onClick={() => setSelectedId(s.id)} aria-selected={on} className={cn("cursor-pointer border-t border-border hover:bg-accent", on && "bg-primary/5")}>
+                              <tr key={s.id} data-setup={s.id} onClick={() => setSelectedId(s.id)} aria-selected={on} className={cn("cursor-pointer border-t border-border hover:bg-accent", on && "bg-primary/5")}>
                                 {list === "FORMING" ? (
-                                  <>{name}<td className={td}>{money(s.trigger)}</td>{stopTarget}<td className={td}>{signed(s.distancePct)}</td><td className={td}>{qty.toLocaleString("en-IN")}</td>{grade}<td className={td}>{s.score}</td></>
+                                  <>{name}{grade}<td className={td}>{s.score}</td></>
                                 ) : (
                                   <><td className={cn(td, "whitespace-nowrap")}>{barLabel(s.timeframe, `${s.session} ${s.time}`)}</td>{name}<td className={td}>{money(s.entry)}</td>{stopTarget}<td className={td}>{qty.toLocaleString("en-IN")}</td>{grade}<td className={td}><OutcomeBadge outcome={s.outcome} r={s.resultR} /></td></>
                                 )}
@@ -229,10 +260,11 @@ function BaseScanner() {
                       </table>
                     </div>
                     <p className="mt-auto border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-                      Grade A: no filter failed (one caution allowed). B: one failed. C: two or more. Dots: market, sector, RS, volume, breakout force, not extended, stop room, timing, room, liquidity, circuit.
+                      Grade A: no filter failed (one caution allowed). B: one failed. C: two or more. Dots: market, sector, RS, volume, breakout force, not extended, stop room, timing, room, liquidity, circuit. ↑ ↓ move through the list.
                     </p>
                   </section>
-                  <SetupDetail stock={stock} setup={selected} setups={all} chart={symbol ? charts[symbol] : undefined} chartState={chartState} risk={risk} onSelect={s => { setSelectedId(s.id); setList(s.kind); }} onJournal={addToJournal} />
+                  <SetupDetail stock={stock} setup={selected} setups={all} chart={symbol ? charts[symbol] : undefined} chartState={chartState} risk={risk} onSelect={s => { setSelectedId(s.id); setList(s.kind); }} onJournal={addToJournal} onTopHeight={setTopHeight}
+                    nav={{ at: rows.findIndex(s => s.id === selected?.id), total: rows.length, onStep: by => stepRef.current(by) }} />
                 </div>
               </>
             )}

@@ -1,4 +1,5 @@
-import { BookPlus, LineChart, LoaderCircle } from "lucide-react";
+import { useCallback, useRef } from "react";
+import { BookPlus, ChevronLeft, ChevronRight, LineChart, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChartLegend, BaseChart } from "@/components/base-scanner/BaseChart";
 import { DirBadge, FilterIcon, GradeBadge, Metrics, OutcomeBadge, Panel, Points, upDown } from "@/components/base-scanner/common";
@@ -23,9 +24,20 @@ type Props = {
   risk: RiskSettings;
   onSelect: (s: Setup) => void;
   onJournal: (s: Setup) => void;
+  /** Place of this setup in the list as filtered (-1 if not in it), and a step to the previous / next one. */
+  nav?: { at: number; total: number; onStep: (by: number) => void };
+  /** Height of the stock line + chart, so the page can make the setup list the same height. */
+  onTopHeight?: (px: number) => void;
 };
 
-export function SetupDetail({ stock, setup, setups, chart, chartState, risk, onSelect, onJournal }: Props) {
+export function SetupDetail({ stock, setup, setups, chart, chartState, risk, onSelect, onJournal, nav, onTopHeight }: Props) {
+  const observer = useRef<ResizeObserver | null>(null);
+  const topRef = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    if (!el || !onTopHeight) return;
+    observer.current = new ResizeObserver(() => onTopHeight(el.offsetHeight));
+    observer.current.observe(el);
+  }, [onTopHeight]);
   if (!stock || !setup) {
     return (
       <section className="rounded-lg border border-border bg-card">
@@ -37,7 +49,7 @@ export function SetupDetail({ stock, setup, setups, chart, chartState, risk, onS
   const forming = setup.kind === "FORMING", long = setup.direction === "LONG";
   const tf = setup.timeframe, swing = isSwing(tf), at = (s: Setup) => barLabel(s.timeframe, `${s.session} ${s.time}`);
   const first = chart?.bars[0], last = chart?.bars.at(-1);
-  const span = !chart || !first || !last ? "loading" : swing ? `${barLabel(tf, first.date)} – ${barLabel(tf, last.date)}` : first.session === chart.session ? chart.session : `${first.session} and ${chart.session}`;
+  const span = !chart || !first || !last ? "loading" : swing ? `${barLabel(tf, first.date)} – ${barLabel(tf, last.date)}` : first.session === chart.session ? chart.session : `${first.session} to ${chart.session}`;
   const others = setups.filter(s => s.symbol === stock.symbol && s.id !== setup.id);
 
   const sizing = forming ? [{ ok: true, text: `Enter ${long ? "long" : "short"} on a ${timeframeLabels[setup.timeframe]} close ${long ? "above" : "below"} ${money(setup.trigger)}, stop at ${money(setup.stop)}.` }] : [];
@@ -55,6 +67,7 @@ export function SetupDetail({ stock, setup, setups, chart, chartState, risk, onS
 
   return (
     <div className="min-w-0 space-y-3">
+      <div ref={topRef} className="space-y-3">
       {/* Stock line, like the Focus view's header in Sector charts */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
         <div className="min-w-0">
@@ -66,6 +79,13 @@ export function SetupDetail({ stock, setup, setups, chart, chartState, risk, onS
           <span className={cn("text-xs", upDown(stock.changePct))}>{signed(stock.changePct)} {tf === "1wk" ? "this week" : "today"}</span>
           <span className="text-xs text-muted-foreground"> · {stock.aboveVwap ? "above" : "below"} {trendLineLabel(tf)}</span>
         </div>
+        {nav && nav.total > 0 && (
+          <div className="flex items-center gap-1.5 border-l border-border pl-3">
+            <Button size="sm" variant="outline" disabled={nav.at === 0} onClick={() => nav.onStep(-1)} title="Previous setup (↑)"><ChevronLeft size={14} /> Prev</Button>
+            <span className="min-w-[64px] text-center font-mono text-[11px] text-muted-foreground">{nav.at < 0 ? "–" : nav.at + 1} of {nav.total}</span>
+            <Button size="sm" variant="outline" disabled={nav.at === nav.total - 1} onClick={() => nav.onStep(1)} title="Next setup (↓)">Next <ChevronRight size={14} /></Button>
+          </div>
+        )}
       </div>
 
       <section className="overflow-hidden rounded-lg border border-border bg-card">
@@ -76,12 +96,13 @@ export function SetupDetail({ stock, setup, setups, chart, chartState, risk, onS
         {chart ? (
           <BaseChart data={chart} setups={setups.filter(s => s.symbol === stock.symbol)} selected={setup} onSelect={onSelect} />
         ) : (
-          <div className="empty-state h-[380px]">
+          <div className="empty-state h-[380px] xl:h-[520px]">
             {chartState === "error" ? <p>Could not load this chart from Yahoo Finance.</p> : <><LoaderCircle className="animate-spin" size={18} /><p>Loading chart…</p></>}
           </div>
         )}
         <ChartLegend timeframe={tf} />
       </section>
+      </div>
 
       <div className="grid gap-3 lg:grid-cols-3">
         <Panel title={patternLabels[setup.pattern]} aside={<><DirBadge dir={setup.direction} /><GradeBadge grade={setup.grade} /></>}>

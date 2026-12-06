@@ -143,12 +143,21 @@ test("the mirror image (a close below a flat floor) is a short level breakout, w
   assert.ok(found[0]!.evidence.some(e => e.startsWith("Caution")));
 });
 
+test("a forming base is measured against the nearest level, not an older, higher one (Eicher, 4 Dec)", () => {
+  // Two quiet days under 101, then 40 bars under a lower ceiling at 100.7, closing at 100.6.
+  const inner = Array.from({ length: 40 }, (_, k) => ({ open: 100.3, close: k === 39 ? 100.6 : k % 2 ? 100.4 : 100.25, high: [5, 18, 32].includes(k) ? 100.7 : 100.5, low: 100.1, volume: 10000 }));
+  const found = levels(lvRun(sessions5m([...Array.from({ length: 8 }, activeDay), quietDay(), quietDay(), inner])).forming);
+  assert.equal(found.length, 1);
+  assert.equal(found[0]!.trigger, 100.7);
+});
+
 test("a base just under its level at the end of the session is a forming level breakout", () => {
   const top = Array.from({ length: 6 }, () => ({ open: 100.8, close: 100.85, high: 100.95, low: 100.7, volume: 8000 }));
   const found = levels(lvRun(sessions5m([...Array.from({ length: 8 }, activeDay), quietDay(), quietDay(), [...quietDay(24), ...top]])).forming);
   assert.equal(found.length, 1);
   assert.equal(found[0]!.trigger, 101);
   assert.equal(state(found[0]!, "force"), "na");
+  assert.equal(state(found[0]!, "timing"), "na", "timing is judged at the breakout, not at the closing bar");
 });
 
 test("a flag that gives back most of the pole is not a flag", () => {
