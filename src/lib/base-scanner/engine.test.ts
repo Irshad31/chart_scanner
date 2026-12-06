@@ -160,6 +160,49 @@ test("a base just under its level at the end of the session is a forming level b
   assert.equal(state(found[0]!, "timing"), "na", "timing is judged at the breakout, not at the closing bar");
 });
 
+// ─── Quiet base (5-min, long only) ───────────────────────────────────────────
+const quiets = (setups: ReturnType<typeof lvRun>["breakouts"]) => setups.filter(s => s.pattern === "QUIET_BASE");
+
+test("a quiet base over two sessions, then a big candle on heavy volume, is a quiet-base breakout", () => {
+  const found = quiets(lvRun(sessions5m(lvDays(strong))).breakouts);
+  assert.equal(found.length, 1);
+  const s = found[0]!;
+  assert.equal(s.direction, "LONG");
+  assert.equal(s.trigger, 101);
+  assert.equal(s.stop, 99.5);
+  assert.equal(s.entry, 101.8);
+  assert.ok(s.zone.bars >= 150, `base spans the quiet sessions (${s.zone.bars} bars)`);
+  assert.equal(state(s, "force"), "pass");
+});
+
+test("a quiet-base breakout that closes more than 2% above the base is skipped", () => {
+  assert.equal(quiets(lvRun(sessions5m(lvDays({ open: 100.8, close: 103.5, high: 103.6, low: 100.7, volume: 50000 }))).breakouts).length, 0);
+});
+
+test("a quiet-base breakout on ordinary volume is skipped", () => {
+  assert.equal(quiets(lvRun(sessions5m(lvDays({ open: 100.8, close: 101.8, high: 102, low: 100.7, volume: 15000 }))).breakouts).length, 0);
+});
+
+test("a quiet-base breakout in the first candle is judged at 9:20 on both candles", () => {
+  const b915 = { open: 100.5, close: 101.2, high: 101.3, low: 100.4, volume: 0 }, b920 = { open: 101.2, close: 101.8, high: 102, low: 101.1, volume: 50000 };
+  const found = quiets(lvRun(sessions5m([...Array.from({ length: 8 }, activeDay), quietDay(), quietDay(), [b915, b920]])).breakouts);
+  assert.equal(found.length, 1);
+  assert.equal(found[0]!.time, "09:20");
+});
+
+test("quiet bases are not scanned on the short side", () => {
+  const r = lvRun(sessions5m(lvDays(strong).map(d => d.map(flip))));
+  assert.equal(quiets(r.breakouts).length, 0);
+  assert.equal(quiets(r.forming).length, 0);
+});
+
+test("a quiet base near its high at the end of the session is a forming quiet base", () => {
+  const top = Array.from({ length: 6 }, () => ({ open: 100.8, close: 100.85, high: 100.95, low: 100.7, volume: 8000 }));
+  const found = quiets(lvRun(sessions5m([...Array.from({ length: 8 }, activeDay), quietDay(), quietDay(), [...quietDay(24), ...top]])).forming);
+  assert.equal(found.length, 1);
+  assert.equal(found[0]!.trigger, 101);
+});
+
 test("a flag that gives back most of the pole is not a flag", () => {
   const deep = Array.from({ length: 4 }, (_, k) => ({ open: 104, close: k % 2 ? 104.5 : 103.5, high: 110, low: 103, volume: 500 }));
   assert.equal(flags(run(dated([...flat(80), ...pole(), ...deep])).forming).length, 0);

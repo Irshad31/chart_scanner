@@ -52,6 +52,18 @@ export const RULES = {
     forceBar: 2.5, forceVol: 3, // breakout candle vs the base's average candle and volume (backtest: the strongest)
     formingWithinPct: 1, // forming: last close within 1% of the level
   },
+  // Quiet base (5-min, long only): a long, dead-quiet stretch (may span sessions, no trend
+  // rule) broken by a big candle on heavy volume. The thresholds are the ones that held up in
+  // a backtest on this stock list (5-min, 39 sessions, Oct–Dec 2026).
+  quietBase: {
+    minBars: 48, maxBars: 300, // 4 hours to 4 sessions of 5-min bars
+    maxWidthPct: 2.5, maxWidthDay: 0.8, // high to low ≤ 2.5% of price and ≤ 0.8 × a normal day's range
+    minBarVsBase: 2.5, minVolVsBase: 3, // breakout candle vs the base's average candle and volume
+    minExtPct: 0.5, maxExtPct: 2, // close 0.5–2% above the base: closer fails more often, further is chasing
+    minRiskPct: 1, maxRiskPct: 4, // stop (base low) distance; tighter stops were mostly noise
+    minTurnoverCr: 5,
+    formingPosition: 0.75, // forming: last close in the top quarter of the base
+  },
   // Same-day timeframes only (the backtest was on 5-min bars).
   extendedPct: { warn: 2, fail: 4 }, // breakout close this far beyond the trigger
   minStopPct: 1, // a stop closer than this is mostly noise and costs
@@ -174,7 +186,9 @@ const atrBefore = (p: Prepared, start: number) => { const from = Math.max(0, sta
 // ─── Base rules (written for the long side) ──────────────────────────────────
 // trendShare: share of closes on the trend side of the EMA (flags: share of up candles in the pole).
 type PoleMetrics = { start: number; len: number; low: number; high: number; heightAtr: number; rv: number };
-type Metrics = { pattern: Pattern; start: number; end: number; hi: number; lo: number; len: number; rangeAtr: number; advanceAtr: number; trendShare: number; zoneRv: number; position: number; score: number; breakdown: ScoreItem[]; pole?: PoleMetrics; level?: LevelMetrics };
+type Metrics = { pattern: Pattern; start: number; end: number; hi: number; lo: number; len: number; rangeAtr: number; advanceAtr: number; trendShare: number; zoneRv: number; position: number; score: number; breakdown: ScoreItem[]; pole?: PoleMetrics; level?: LevelMetrics; quiet?: QuietMetrics };
+// Quiet bases: width as a share of a normal day's range, and the breakout candle (breakouts only).
+type QuietMetrics = { widthDay: number; candle?: { barVsBase: number; volVsBase: number; extPct: number } };
 // Level breakouts: touches of the level, base depth as a share of a normal day's range (null
 // before 5 sessions of history), and the breakout candle (breakouts only).
 type LevelMetrics = { touches: number; tol: number; widthDay: number | null; candle?: { barVsBase: number; volVsBase: number; extPct: number } };
@@ -365,10 +379,68 @@ function formingLevel(p: Prepared, end: number, floor: number): Metrics | null {
   return best && ((best.hi - last.close) / Math.abs(best.hi)) * 100 <= R.formingWithinPct ? best : null;
 }
 
-const DETECT: Record<Exclude<Pattern, "LEVEL">, typeof flatBase> = { FLAT_BASE: flatBase, TIGHT_CONSOLIDATION: tightConsolidation, FLAG: flag };
+// Quiet base ending on bar `end`: the longest stretch back (across sessions, not before
+// `floor`) that stays within both width limits. `daySession` is the session whose normal
+// day range is the yardstick (the breakout's, which may be the day after the base ends).
+// Long side only.
+function quietBase(p: Prepared, end: number, floor: number, daySession = p.sessionOf[end]!): Metrics | null {
+  const R = RULES.quietBase, { c } = p, last = c[end], dayRange = p.dayRange[daySession];
+  if (!last || !dayRange || end < floor) return null;
+  const ref = Math.abs(last.close);
+  let hi = -Infinity, lo = Infinity, len = 0;
+  for (let j = end; j >= Math.max(0, floor) && len < R.maxBars; j--) {
+    const h = Math.max(hi, c[j]!.high), l = Math.min(lo, c[j]!.low);
+    if (((h - l) / ref) * 100 > R.maxWidthPct || h - l > R.maxWidthDay * dayRange) break;
+    hi = h; lo = l; len++;
+  }
+  if (len < R.minBars) return null;
+  const start = end - len + 1, widthDay = (hi - lo) / dayRange, zoneRv = windowMean(p.rvSum, start, end);
+  const position = hi > lo ? (last.close - lo) / (hi - lo) : 1;
+  const breakdown: ScoreItem[] = [
+    { label: "Base length", value: lerp(len, R.minBars, 8, 150, 30), max: 30 },
+    { label: "Tight vs a normal day", value: lerp(widthDay, R.maxWidthDay, 6, 0.3, 30), max: 30 },
+    { label: "Price near the trigger", value: lerp(position, 0.5, 4, 1, 20), max: 20 },
+    { label: "Volume dry-up", value: lerp(zoneRv, 1, 4, 0.5, 20), max: 20 },
+  ];
+  return {
+    pattern: "QUIET_BASE", start, end, hi, lo, len, rangeAtr: (hi - lo) / (atrBefore(p, start) || Infinity), advanceAtr: 0, trendShare: 0, zoneRv, position,
+    score: breakdown.reduce((a, b) => a + b.value, 0), breakdown, quiet: { widthDay },
+  };
+}
+
+// Quiet-base breakout on bar i. Yahoo gives the 9:15 bar no volume, so a breakout in the
+// first candle is judged at 9:20 on the two candles together; nothing triggers at 9:15.
+// After a quiet-base breakout the next one needs a new base (`floor`: the bar after it).
+function quietBreakoutAt(p: Prepared, i: number, floor: number): Metrics | null {
+  const R = RULES.quietBase, { c } = p, bar = c[i];
+  if (!bar || time(bar) === "09:15" || time(bar) > RULES.lastEntry) return null;
+  const first = time(bar) === "09:20" && p.sessionOf[i - 1] === p.sessionOf[i];
+  const end = first ? i - 2 : i - 1, open = first ? c[i - 1]! : bar;
+  const candle = { high: Math.max(open.high, bar.high), low: Math.min(open.low, bar.low), close: bar.close };
+  if (p.turnoverCr < R.minTurnoverCr || !c[end] || c[end]!.high >= candle.close) return null;
+  const met = quietBase(p, end, floor, p.sessionOf[i]!);
+  if (!met || !(candle.close > met.hi)) return null;
+  const extPct = ((candle.close - met.hi) / Math.abs(met.hi)) * 100, riskPct = ((candle.close - met.lo) / Math.abs(candle.close)) * 100;
+  if (extPct < R.minExtPct || extPct >= R.maxExtPct || riskPct < R.minRiskPct || riskPct >= R.maxRiskPct) return null;
+  let barSum = 0, volSum = 0, volN = 0;
+  for (let j = met.start; j <= met.end; j++) { barSum += c[j]!.high - c[j]!.low; if (time(c[j]!) !== "09:15") { volSum += c[j]!.volume; volN++; } }
+  const barVsBase = (candle.high - candle.low) / (barSum / met.len || Infinity), volVsBase = volN && volSum ? bar.volume / (volSum / volN) : 0;
+  if (barVsBase < R.minBarVsBase || volVsBase < R.minVolVsBase) return null;
+  return { ...met, quiet: { widthDay: met.quiet!.widthDay, candle: { barVsBase, volVsBase, extPct } } };
+}
+
+// A quiet base still building at bar `end`: last close in its top quarter, and wide enough
+// that the stop would be at least 1% away. Same liquidity rule as the breakout.
+function formingQuietBase(p: Prepared, end: number, floor: number): Metrics | null {
+  const R = RULES.quietBase, met = p.turnoverCr >= R.minTurnoverCr ? quietBase(p, end, floor) : null;
+  if (!met || met.position < R.formingPosition) return null;
+  return ((met.hi - met.lo) / Math.abs(met.hi)) * 100 >= R.minRiskPct ? met : null;
+}
+
+const DETECT: Record<Exclude<Pattern, "LEVEL" | "QUIET_BASE">, typeof flatBase> = { FLAT_BASE: flatBase, TIGHT_CONSOLIDATION: tightConsolidation, FLAG: flag };
 
 // Breakout at bar i: a base that ended on bar i−1 (same session) and that bar i closed beyond.
-function breakoutAt(p: Prepared, pattern: Exclude<Pattern, "LEVEL">, i: number, sessionStart: number) {
+function breakoutAt(p: Prepared, pattern: Exclude<Pattern, "LEVEL" | "QUIET_BASE">, i: number, sessionStart: number) {
   const bar = p.c[i];
   const mz = minZone(p.cfg);
   if (!bar || i - sessionStart < mz + 1) return null;
@@ -379,6 +451,17 @@ function breakoutAt(p: Prepared, pattern: Exclude<Pattern, "LEVEL">, i: number, 
 // Plain-language evidence, in real prices and the right direction.
 function evidence(m: Metrics, dir: Direction, tf: Timeframe, zone: Zone): string[] {
   const long = dir === "LONG", pctTrend = Math.round(m.trendShare * 100);
+  if (m.pattern === "QUIET_BASE" && m.quiet) {
+    const q = m.quiet, multi = zone.startDate.slice(0, 10) !== zone.endDate.slice(0, 10);
+    return [
+      `Quiet for ${m.len} bars (${duration(m.len, tf)}${multi ? `, since ${zone.startDate.slice(5, 10)} ${zone.startTime}` : ""}), ${zone.depthPct}% wide: ${round(q.widthDay, 2)}× a normal day's range`,
+      `Volume ${round(m.zoneRv, 2)}× normal during the base`,
+      q.candle
+        ? `Breakout candle ${round(q.candle.barVsBase, 1)}× the base's average candle on ${round(q.candle.volVsBase, 1)}× its volume, closed ${round(q.candle.extPct, 2)}% above the base`
+        : `Last close ${Math.round(m.position * 100)}% of the way up the base. Wait for a big candle on heavy volume closing 0.5–2% above it`,
+      "Small edge in the backtest (+0.04R to +0.07R a trade after costs): a watchlist, not a sure thing",
+    ];
+  }
   if (m.pattern === "LEVEL" && m.level) {
     const L = m.level, multi = zone.startDate.slice(0, 10) !== zone.endDate.slice(0, 10), level = long ? zone.high : zone.low;
     const word = long ? "ceiling" : "floor", beyond = long ? "above" : "below";
@@ -459,8 +542,8 @@ function timing(t: string, swing: boolean): FilterResult {
 // Level breakouts: was the breakout candle big and busy compared with the base? In the
 // backtest the strongest were 2.5× the base's average candle on 3× its volume.
 function forceFilter(m: Metrics): FilterResult {
-  const R = RULES.level, c = m.level?.candle;
-  if (m.pattern !== "LEVEL") return f("force", "na", "Measured on level breakouts only");
+  const R = RULES.level, c = m.level?.candle ?? m.quiet?.candle;
+  if (m.pattern !== "LEVEL" && m.pattern !== "QUIET_BASE") return f("force", "na", "Measured on level breakouts and quiet bases only");
   if (!c) return f("force", "na", `Check at the breakout: a candle ${R.forceBar}× the base's average on ${R.forceVol}× its volume`);
   const big = c.barVsBase >= R.forceBar, busy = c.volVsBase >= R.forceVol;
   const note = `Candle ${round(c.barVsBase, 1)}× the base's average, volume ${round(c.volVsBase, 1)}×`;
@@ -568,16 +651,17 @@ export function scan({ stocks, nifty, bankNifty = [], timeframe, sessionOffset =
     for (const [dir, P] of [["LONG", stock.p], ["SHORT", stock.m]] as Array<[Direction, Prepared]>) {
       // Same-day timeframes keep a base inside one session; on swing timeframes the whole history is one span.
       const spans = cfg.swing ? [{ start: 0, end: P.c.length - 1 }] : P.sessions;
-      const patterns = PATTERNS.filter(x => scansPattern(x, timeframe));
+      const patterns = PATTERNS.filter(x => scansPattern(x, timeframe, dir));
       // Level breakouts: bases span sessions, and after a breakout the next base must start
       // after it (levelAt lists the bars where level breakouts fired).
-      const levelAt: Array<{ at: number; level: number }> = [];
+      const levelAt: Array<{ at: number; level: number }> = [], quietAt: number[] = [];
       for (const s of spans) {
         if (!cfg.swing && !P.levels[P.sessionOf[s.start]!]) continue;
         const lastAt = new Map<Pattern, number>();
         for (let i = s.start + 1; i <= s.end; i++) for (const pattern of patterns) {
           let met: Metrics | null;
-          if (pattern === "LEVEL") {
+          if (pattern === "QUIET_BASE") met = quietBreakoutAt(P, i, (quietAt.at(-1) ?? -1) + 1);
+          else if (pattern === "LEVEL") {
             const last = levelAt.at(-1) ?? null;
             met = levelBreakoutAt(P, i, last);
             // Small steps up the same zone soon after a breakout are not new setups.
@@ -589,13 +673,13 @@ export function scan({ stocks, nifty, bankNifty = [], timeframe, sessionOffset =
           }
           if (!met) continue;
           const setup = build(stock, met, dir, "BREAKOUT", i);
-          if (setup) { breakouts.push(setup); lastAt.set(pattern, i); if (pattern === "LEVEL") levelAt.push({ at: i, level: met.hi }); }
+          if (setup) { breakouts.push(setup); lastAt.set(pattern, i); if (pattern === "LEVEL") levelAt.push({ at: i, level: met.hi }); if (pattern === "QUIET_BASE") quietAt.push(i); }
         }
       }
       // Bases still forming at the last bar of the chosen session.
       const s = P.sessions.find(x => x.date === session);
       if (s) for (const pattern of patterns) {
-        const met = pattern === "LEVEL" ? formingLevel(P, s.end, (levelAt.filter(x => x.at <= s.end).at(-1)?.at ?? -1) + 1) : DETECT[pattern](P, s.end, cfg.swing ? 0 : s.start);
+        const met = pattern === "QUIET_BASE" ? formingQuietBase(P, s.end, (quietAt.filter(x => x <= s.end).at(-1) ?? -1) + 1) : pattern === "LEVEL" ? formingLevel(P, s.end, (levelAt.filter(x => x.at <= s.end).at(-1)?.at ?? -1) + 1) : DETECT[pattern](P, s.end, cfg.swing ? 0 : s.start);
         const setup = met ? build(stock, met, dir, "FORMING", s.end) : null;
         if (setup) forming.push(setup);
       }
@@ -618,7 +702,7 @@ export function scan({ stocks, nifty, bankNifty = [], timeframe, sessionOffset =
   const k0 = sessions.indexOf(session), recent = new Set(sessions.slice(Math.max(0, k0 - cfg.recentSessions + 1), k0 + 1));
   const win = (g: Setup[]) => (g.length ? round((g.filter(x => x.outcome === "TARGET").length / g.length) * 100, 1) : 0);
   const avgR = (g: Setup[]) => (g.length ? round(mean(g.map(x => x.resultR))) : 0);
-  const stats: PatternStat[] = PATTERNS.flatMap(pattern => (scansPattern(pattern, timeframe) ? (["LONG", "SHORT"] as Direction[]) : []).map(direction => {
+  const stats: PatternStat[] = PATTERNS.flatMap(pattern => (["LONG", "SHORT"] as Direction[]).filter(d => scansPattern(pattern, timeframe, d)).map(direction => {
     const g = done.filter(x => x.pattern === pattern && x.direction === direction), a = g.filter(x => x.grade === "A");
     return { pattern, direction, signals: g.length, targets: g.filter(x => x.outcome === "TARGET").length, stops: g.filter(x => x.outcome === "STOP").length, closed: g.filter(x => x.outcome === "CLOSED").length, winRate: win(g), avgR: avgR(g), gradeA: a.length, gradeAWinRate: win(a), gradeAAvgR: avgR(a) };
   }));

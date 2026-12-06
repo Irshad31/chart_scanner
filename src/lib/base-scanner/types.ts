@@ -32,15 +32,17 @@ export function barLabel(tf: Timeframe, date: string) {
 }
 
 export type Direction = "LONG" | "SHORT";
-export const PATTERNS = ["FLAT_BASE", "TIGHT_CONSOLIDATION", "FLAG", "LEVEL"] as const;
+export const PATTERNS = ["FLAT_BASE", "TIGHT_CONSOLIDATION", "FLAG", "LEVEL", "QUIET_BASE"] as const;
 export type Pattern = (typeof PATTERNS)[number];
-export const patternLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight consolidation", FLAG: "Flag", LEVEL: "Level breakout" };
-export const patternShort: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight cons.", FLAG: "Flag", LEVEL: "Level break" };
+export const patternLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight consolidation", FLAG: "Flag", LEVEL: "Level breakout", QUIET_BASE: "Quiet base" };
+export const patternShort: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight cons.", FLAG: "Flag", LEVEL: "Level break", QUIET_BASE: "Quiet base" };
 // What the shaded zone is called on the chart.
-export const zoneLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight range", FLAG: "Flag", LEVEL: "Base" };
-// Level breakouts are built and checked on 5-min bars only.
+export const zoneLabels: Record<Pattern, string> = { FLAT_BASE: "Flat base", TIGHT_CONSOLIDATION: "Tight range", FLAG: "Flag", LEVEL: "Base", QUIET_BASE: "Quiet base" };
+// Level breakouts and quiet bases are built and checked on 5-min bars only; the quiet base
+// is long only (its short side lost money in the backtest).
 export const LEVEL_TIMEFRAMES: readonly Timeframe[] = ["5m"];
-export const scansPattern = (p: Pattern, tf: Timeframe) => p !== "LEVEL" || LEVEL_TIMEFRAMES.includes(tf);
+export const scansPattern = (p: Pattern, tf: Timeframe, dir: Direction) =>
+  p === "LEVEL" ? LEVEL_TIMEFRAMES.includes(tf) : p === "QUIET_BASE" ? LEVEL_TIMEFRAMES.includes(tf) && dir === "LONG" : true;
 export const patternRules: Record<Pattern, { LONG: string; SHORT: string }> = {
   FLAT_BASE: {
     LONG: "A long sideways stretch (20–60 bars on 5-min and 30-min to daily, 30–120 on 1-min, 10–30 on 10-min, 10–40 on weekly) near the highs after a rise of at least 4× ATR. Range stays within 5× ATR (tighter for shorter bases), price holds above a rising 50 EMA and volume is at or below normal. Trigger: close above the base high.",
@@ -57,6 +59,10 @@ export const patternRules: Record<Pattern, { LONG: string; SHORT: string }> = {
   LEVEL: {
     LONG: "5-min only. A flat ceiling: price moves sideways under one level for at least 24 bars (2 hours; it may start on earlier days), touching it at least twice, with the base no more than 3% deep. No trend rule. Trigger: any close at least 0.1% above the level, including a gap at the open (a 9:15 breakout is judged at 9:20, as Yahoo gives the 9:15 bar no volume) and breakouts after 3:00 (listed, but too late to enter that day). After a breakout, a new base must form before the next one counts. Candle size, volume, how far it closed beyond the level and the stop distance are graded, not required: in the backtest the strongest breakouts closed 0.5–2% beyond on a candle 2.5× the base's average and 3× its volume.",
     SHORT: "The mirror image: a flat floor touched at least twice, broken by a close at least 0.1% below it. Caution: in the backtest (Oct–Dec 2026, a rising market) breakdowns from quiet bases lost money under every filter tried.",
+  },
+  QUIET_BASE: {
+    LONG: "5-min only. A long, dead-quiet stretch: at least 48 bars (4 hours, may start on earlier days) within 2.5% and within 0.8× a normal day's range, with no trend rule. Trigger: a candle closes 0.5–2% above the base, at least 2.5× the base's average candle on at least 3× its volume (a 9:15 breakout is judged at 9:20, as Yahoo gives the 9:15 bar no volume). The stop (base low) must be 1–4% away and the stock must trade at least ₹5 cr a day. After a breakout the next one needs a new base. Backtest on this list (39 sessions, Oct–Dec 2026): +0.04R to +0.07R a trade after costs, a small edge: treat it as a watchlist.",
+    SHORT: "Not scanned: in the same backtest quiet-base breakdowns lost money under every filter tried (the market rose about 14% in that period).",
   },
 };
 
