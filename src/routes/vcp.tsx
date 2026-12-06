@@ -4,12 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, ChevronRight, Layers, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
-import { Field, Note, SearchBox, Segmented as Seg, Stat, Toolbar, ToolbarRow, selectClass } from "@/components/controls";
+import { Field, MultiSegmented, Note, SearchBox, Segmented as Seg, Stat, Toolbar, ToolbarRow, selectClass } from "@/components/controls";
 import { Metrics, Panel, Pill, Points, td, th, upDown } from "@/components/base-scanner/common";
 import { VcpChart, VcpLegend } from "@/components/vcp/VcpChart";
 import { money, signed } from "@/lib/base-scanner/display";
 import { loadVcpChart, runVcp } from "@/lib/vcp/vcp.functions";
-import { VCP_TFS, scoreBand, tfLabel, type VcpChart as ChartData, type VcpResult, type VcpRow } from "@/lib/vcp/types";
+import { VCP_TFS, scoreBand, tfLabel, type VcpChart as ChartData, type VcpTf, type VcpResult, type VcpRow } from "@/lib/vcp/types";
 import { cn } from "@/lib/utils";
 
 // VCP: volatility contraction patterns on 1, 5 and 10-minute charts, as in "VCP Scanner Spec",
@@ -24,7 +24,6 @@ export const Route = createFileRoute("/vcp")({
   component: VcpPage,
 });
 
-const TFS = ["ALL", "1", "5", "10", "30", "60", "375"] as const;
 const STATUSES = ["ALL", "breakout", "forming"] as const;
 const MIN_SCORES = [0, 55, 70, 85] as const;
 /** Candidate times are "MM/DD HH:MM": the time on intraday charts (breakouts fall on the session), the date on daily ones. */
@@ -39,7 +38,7 @@ function VcpPage() {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [message, setMessage] = useState("Loading 1-minute bars from Yahoo Finance…");
   const [offset, setOffset] = useState(0);
-  const [tf, setTf] = useState<(typeof TFS)[number]>("ALL");
+  const [tfs, setTfs] = useState<VcpTf[]>([1, 5]); // default 1 and 5-min; none picked = all timeframes
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("ALL");
   const [minScore, setMinScore] = useState<number>(55);
   const [q, setQ] = useState("");
@@ -78,8 +77,8 @@ function VcpPage() {
     return { rows: [...(result?.rows ?? []), ...(h?.rows ?? [])].sort((a, b) => b.score - a.score), stocks: [...(result?.stocks ?? []), ...(h?.stocks ?? []).filter(s => !result?.stocks.some(x => x.symbol === s.symbol))] };
   }, [result, higher]);
   const rows = useMemo(() => merged.rows.filter(r =>
-    (tf === "ALL" || r.tf === Number(tf)) && (status === "ALL" || r.status === status) && r.score >= minScore &&
-    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tf, status, minScore, q]);
+    (!tfs.length || tfs.includes(r.tf)) && (status === "ALL" || r.status === status) && r.score >= minScore &&
+    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tfs, status, minScore, q]);
   const selected = rows.find(r => r.id === selectedId) ?? rows[0] ?? null;
   const chartKey = selected ? `${selected.symbol}|${selected.tf}|${selected.session}` : null;
 
@@ -134,7 +133,7 @@ function VcpPage() {
                 {[...(result?.sessions ?? [])].reverse().map((d, i) => <option key={d} value={i}>{i === 0 ? `${d} (latest)` : d}</option>)}
               </select>
             </Field>
-            <Field label="Timeframe"><Seg value={tf} options={TFS} label="Timeframe" render={v => (v === "ALL" ? "All" : tfLabel(Number(v)))} onChange={v => { setTf(v); setSelectedId(null); }} /></Field>
+            <Field label="Timeframe"><MultiSegmented value={tfs} options={VCP_TFS} label="Timeframe" render={tfLabel} onChange={v => { setTfs(v); setSelectedId(null); }} /></Field>
             <Field label="Status"><Seg value={status} options={STATUSES} label="Status" render={v => (v === "ALL" ? "All" : v === "breakout" ? "Breakouts" : "Forming")} onChange={v => { setStatus(v); setSelectedId(null); }} /></Field>
             <Field label="Score">
               <select aria-label="Minimum score" className={selectClass} value={minScore} onChange={e => { setMinScore(Number(e.target.value)); setSelectedId(null); }}>

@@ -32,6 +32,28 @@ export function Segmented<T extends string | number>({ value, options, label, on
   );
 }
 
+/** Several-choice version of Segmented: "All" (nothing picked) first, then each option toggles on and off. Picking every option goes back to All. */
+export function MultiSegmented<T extends string | number>({ value, options, label, onChange, render, allLabel = "All" }: {
+  value: readonly T[]; options: readonly T[]; label: string; onChange: (v: T[]) => void; render?: (v: T) => ReactNode; allLabel?: string;
+}) {
+  const btn = (on: boolean) => cn("flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded px-2.5 text-xs font-medium transition-colors",
+    on ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground");
+  const toggle = (o: T) => {
+    const next = value.includes(o) ? value.filter(v => v !== o) : options.filter(v => v === o || value.includes(v));
+    onChange(next.length === options.length ? [] : next);
+  };
+  return (
+    <div role="group" aria-label={label} title="Click several to combine them" className="no-scrollbar flex max-w-full gap-0.5 overflow-x-auto rounded-md bg-muted p-0.5">
+      <button type="button" aria-pressed={!value.length} onClick={() => onChange([])} className={btn(!value.length)}>{allLabel}</button>
+      {options.map(o => (
+        <button key={String(o)} type="button" aria-pressed={value.includes(o)} onClick={() => toggle(o)} className={btn(value.includes(o))}>
+          {render ? render(o) : String(o)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Label over a big number. */
 export function Stat({ label, value, sub, className }: { label: ReactNode; value: ReactNode; sub?: ReactNode; className?: string }) {
   return (
