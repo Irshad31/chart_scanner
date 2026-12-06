@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Activity, Boxes, Crosshair, Flag, LayoutList, Star, Table2, Timer, TrendingUp, type LucideIcon } from "lucide-react";
+import { Activity, Boxes, Crosshair, Flag, LayoutList, Star, Table2, Timer, TrendingUp, Zap, type LucideIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { marketPhase } from "@/lib/display";
 import { cn } from "@/lib/utils";
 
-type Page = "/sector-charts" | "/sector-overview" | "/leadership-board" | "/near-highs" | "/market-breadth" | "/base-scanner" | "/opening-range" | "/cheat-entry";
+type Page = "/sector-charts" | "/sector-overview" | "/leadership-board" | "/near-highs" | "/market-breadth" | "/base-scanner" | "/intraday" | "/opening-range" | "/cheat-entry";
 const PAGES: Array<{ to: Page; label: string; short: string; icon: LucideIcon }> = [
   { to: "/sector-charts", label: "Sector charts", short: "Charts", icon: LayoutList },
   { to: "/sector-overview", label: "Sector overview", short: "Overview", icon: Table2 },
@@ -14,6 +14,7 @@ const PAGES: Array<{ to: Page; label: string; short: string; icon: LucideIcon }>
   { to: "/near-highs", label: "Near 52W high", short: "52W high", icon: TrendingUp },
   { to: "/market-breadth", label: "Market breadth", short: "Breadth", icon: Activity },
   { to: "/base-scanner", label: "Base scanner", short: "Bases", icon: Crosshair },
+  { to: "/intraday", label: "Intraday", short: "Intraday", icon: Zap },
   { to: "/opening-range", label: "Opening range", short: "ORB", icon: Timer },
   { to: "/cheat-entry", label: "Cheat entry", short: "Cheat", icon: Flag },
 ];

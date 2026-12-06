@@ -16,7 +16,7 @@ type AxisLike = { scale?: ((v: unknown) => number) & { bandwidth?: () => number 
 type LayerProps = { data?: Row[]; xAxisMap?: Record<string, AxisLike>; yAxisMap?: Record<string, AxisLike>; offset?: { width: number } };
 
 // OHLC candles drawn with the chart's own axis scales.
-function Candles({ data = [], xAxisMap = {}, yAxisMap = {}, offset }: LayerProps) {
+export function Candles({ data = [], xAxisMap = {}, yAxisMap = {}, offset }: LayerProps) {
   const x = Object.values(xAxisMap)[0]?.scale, y = Object.values(yAxisMap).find(a => a.yAxisId === "price")?.scale;
   if (!x || !y || !offset) return null;
   const band = typeof x.bandwidth === "function" ? x.bandwidth() : offset.width / Math.max(1, data.length);

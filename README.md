@@ -72,6 +72,17 @@ Finds **flat bases**, **tight consolidations** and **flags** (a sharp pole, then
 
 1–10 min are same-day (base inside one session, squared off at 3:15); 30 min and up are swing (bases may span sessions, held to stop or 2R target, 21 EMA instead of VWAP). Rules: `RULES` and `TF_RULES` in `src/lib/base-scanner/engine.ts`; download: `src/lib/base-scanner/yahoo.ts`; page: `src/routes/base-scanner.tsx`; `node --test src/lib/base-scanner/engine.test.ts` checks the flag and level-breakout rules.
 
+## Intraday
+
+The intraday base-breakout playbook (NSE, 5-min), on its own page. Bars come from the same Yahoo downloads as the Base scanner (5-min for the trigger and exits, daily for the watchlist).
+
+- **Watchlist (Pass 1):** the evening checks on the day before the chosen session, 1 point each: narrowest range of 7 days, range under 3%, volume under 70% of the 20-day average, close in the top 30% of the range, close > EMA 20 > EMA 50, within 5% of the 20-day high. Stocks scoring 4+ that trade at least ₹5 cr a day. *Next session* runs the same checks on the chosen session once it has closed.
+- **Signals (Pass 2):** an 18+ bar base under 2% wide (it may be yesterday, for opening drives), then a 5-min close above it on 5× the last 20 bars' volume, above VWAP, green and closing in its upper half. A 9:15 breakout is judged at 9:20 (Yahoo gives the 9:15 bar no volume). Watchlist stocks only, or all stocks. Tags: day volume 2×+, round number, prior-day high. Warnings: illiquid, up 10%+ on the day, late gap chase, weak market, after an earlier climax, more than 5% above the base, after 3:00.
+- **Trade and exits:** entry at the trigger candle's close (style A); stop at the trigger candle's low or the base midpoint, whichever is closer. 25% at 2R, 50% on the first exhaustion signal (climax bar, +12% within an hour, wick cluster, failed second push, stall, gap-up first hour), 25% on a chandelier trail (2.5× ATR below the high, after 2R). Breakeven at 1R; a close back inside the base before 1R exits everything; after exhaustion the runner exits on a close below the 9 EMA or the prior bar's low; out at 15:15. Each trade also shows hold-to-close and fixed-2R results.
+- **Stats:** average results per setup type over the finished sessions loaded (about 11).
+
+Not simulated: first-flag (style B) entries, the upper-circuit rule, overnight (BTST) carries; surveillance lists (ASM/GSM, T2T) are not checked. On 39 sessions of the earlier backtest and the ~11 sessions loaded here, breakouts like these averaged about 0R across the whole list. Rules: `src/lib/intraday/engine.ts`; page: `src/routes/intraday.tsx`; `node --test src/lib/intraday/engine.test.ts` checks them.
+
 ## Opening range
 
 Same-day breakouts, long and short, on its own page with its own rules (the Base scanner is not affected). Stop: the other side of the range or base. Target: 1R, 1.5R or 2R. Out at 3:15. Only finished candles count, and results are after 0.1% costs.

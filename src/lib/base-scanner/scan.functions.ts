@@ -13,7 +13,7 @@ const CACHE_MS = 60 * 1000;
 type Cached = { at: number; stocks: RawStock[]; nifty: Candle[]; bank: Candle[] };
 const cache = new Map<Timeframe, Cached>();
 let cacheVersion = stocksVersion();
-async function loadAll(timeframe: Timeframe, force = false) {
+export async function loadAll(timeframe: Timeframe, force = false) {
   if (cacheVersion !== stocksVersion()) { cache.clear(); cacheVersion = stocksVersion(); }
   const hit = cache.get(timeframe);
   if (!force && hit && Date.now() - hit.at < CACHE_MS) return hit;
@@ -30,6 +30,11 @@ async function loadAll(timeframe: Timeframe, force = false) {
   if (cacheVersion === stocksVersion()) cache.set(timeframe, fresh); // not if the list changed mid-download
   return fresh;
 }
+/** A stock's bars from a recent download (up to 5 minutes old), if there is one. */
+export function cachedCandles(timeframe: Timeframe, symbol: string) {
+  const hit = cache.get(timeframe);
+  return hit && Date.now() - hit.at < 5 * CACHE_MS ? hit.stocks.find(s => s.symbol === symbol)?.candles : undefined;
+}
 const timeframe = z.enum(TIMEFRAMES).default("5m");
 
 export const scanMarket = createServerFn({ method: "GET" })
@@ -44,7 +49,5 @@ export const loadChart = createServerFn({ method: "GET" })
   .inputValidator((input: { symbol: string; timeframe: Timeframe; session: string }) =>
     z.object({ symbol: z.string().trim().min(1).max(60).regex(/^[A-Z0-9.&^-]+$/), timeframe, session: z.string().max(10) }).parse(input))
   .handler(async ({ data }) => {
-    const hit = cache.get(data.timeframe);
-    const cached = hit && Date.now() - hit.at < 5 * CACHE_MS ? hit.stocks.find(s => s.symbol === data.symbol)?.candles : undefined;
-    return chartData(data.symbol, data.timeframe, cached ?? (await fetchBars(data.symbol, data.timeframe)), data.session);
+    return chartData(data.symbol, data.timeframe, cachedCandles(data.timeframe, data.symbol) ?? (await fetchBars(data.symbol, data.timeframe)), data.session);
   });
