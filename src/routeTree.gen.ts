@@ -11,14 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BaseScannerRouteImport } from './routes/base-scanner'
+import { Route as BasesRouteImport } from './routes/bases'
 import { Route as CheatEntryRouteImport } from './routes/cheat-entry'
 import { Route as IntradayRouteImport } from './routes/intraday'
 import { Route as LeadershipBoardRouteImport } from './routes/leadership-board'
 import { Route as MarketBreadthRouteImport } from './routes/market-breadth'
 import { Route as NearHighsRouteImport } from './routes/near-highs'
-import { Route as OpeningRangeRouteImport } from './routes/opening-range'
 import { Route as SectorChartsRouteImport } from './routes/sector-charts'
 import { Route as SectorOverviewRouteImport } from './routes/sector-overview'
+import { Route as VcpRouteImport } from './routes/vcp'
 import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const BaseScannerRoute = BaseScannerRouteImport.update({
   id: '/base-scanner',
   path: '/base-scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasesRoute = BasesRouteImport.update({
+  id: '/bases',
+  path: '/bases',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheatEntryRoute = CheatEntryRouteImport.update({
@@ -56,11 +62,6 @@ const NearHighsRoute = NearHighsRouteImport.update({
   path: '/near-highs',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OpeningRangeRoute = OpeningRangeRouteImport.update({
-  id: '/opening-range',
-  path: '/opening-range',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SectorChartsRoute = SectorChartsRouteImport.update({
   id: '/sector-charts',
   path: '/sector-charts',
@@ -69,6 +70,11 @@ const SectorChartsRoute = SectorChartsRouteImport.update({
 const SectorOverviewRoute = SectorOverviewRouteImport.update({
   id: '/sector-overview',
   path: '/sector-overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VcpRoute = VcpRouteImport.update({
+  id: '/vcp',
+  path: '/vcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
@@ -80,41 +86,44 @@ const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/base-scanner': typeof BaseScannerRoute
+  '/bases': typeof BasesRoute
   '/cheat-entry': typeof CheatEntryRoute
   '/intraday': typeof IntradayRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
-  '/opening-range': typeof OpeningRangeRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/vcp': typeof VcpRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/base-scanner': typeof BaseScannerRoute
+  '/bases': typeof BasesRoute
   '/cheat-entry': typeof CheatEntryRoute
   '/intraday': typeof IntradayRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
-  '/opening-range': typeof OpeningRangeRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/vcp': typeof VcpRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/base-scanner': typeof BaseScannerRoute
+  '/bases': typeof BasesRoute
   '/cheat-entry': typeof CheatEntryRoute
   '/intraday': typeof IntradayRoute
   '/leadership-board': typeof LeadershipBoardRoute
   '/market-breadth': typeof MarketBreadthRoute
   '/near-highs': typeof NearHighsRoute
-  '/opening-range': typeof OpeningRangeRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/vcp': typeof VcpRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRouteTypes {
@@ -122,54 +131,58 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/base-scanner'
+    | '/bases'
     | '/cheat-entry'
     | '/intraday'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
-    | '/opening-range'
     | '/sector-charts'
     | '/sector-overview'
+    | '/vcp'
     | '/zerodha/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/base-scanner'
+    | '/bases'
     | '/cheat-entry'
     | '/intraday'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
-    | '/opening-range'
     | '/sector-charts'
     | '/sector-overview'
+    | '/vcp'
     | '/zerodha/callback'
   id:
     | '__root__'
     | '/'
     | '/base-scanner'
+    | '/bases'
     | '/cheat-entry'
     | '/intraday'
     | '/leadership-board'
     | '/market-breadth'
     | '/near-highs'
-    | '/opening-range'
     | '/sector-charts'
     | '/sector-overview'
+    | '/vcp'
     | '/zerodha/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BaseScannerRoute: typeof BaseScannerRoute
+  BasesRoute: typeof BasesRoute
   CheatEntryRoute: typeof CheatEntryRoute
   IntradayRoute: typeof IntradayRoute
   LeadershipBoardRoute: typeof LeadershipBoardRoute
   MarketBreadthRoute: typeof MarketBreadthRoute
   NearHighsRoute: typeof NearHighsRoute
-  OpeningRangeRoute: typeof OpeningRangeRoute
   SectorChartsRoute: typeof SectorChartsRoute
   SectorOverviewRoute: typeof SectorOverviewRoute
+  VcpRoute: typeof VcpRoute
   ZerodhaCallbackRoute: typeof ZerodhaCallbackRoute
 }
 
@@ -187,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/base-scanner'
       fullPath: '/base-scanner'
       preLoaderRoute: typeof BaseScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bases': {
+      id: '/bases'
+      path: '/bases'
+      fullPath: '/bases'
+      preLoaderRoute: typeof BasesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cheat-entry': {
@@ -224,13 +244,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NearHighsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/opening-range': {
-      id: '/opening-range'
-      path: '/opening-range'
-      fullPath: '/opening-range'
-      preLoaderRoute: typeof OpeningRangeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sector-charts': {
       id: '/sector-charts'
       path: '/sector-charts'
@@ -243,6 +256,13 @@ declare module '@tanstack/react-router' {
       path: '/sector-overview'
       fullPath: '/sector-overview'
       preLoaderRoute: typeof SectorOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vcp': {
+      id: '/vcp'
+      path: '/vcp'
+      fullPath: '/vcp'
+      preLoaderRoute: typeof VcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zerodha/callback': {
@@ -258,14 +278,15 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BaseScannerRoute: BaseScannerRoute,
+  BasesRoute: BasesRoute,
   CheatEntryRoute: CheatEntryRoute,
   IntradayRoute: IntradayRoute,
   LeadershipBoardRoute: LeadershipBoardRoute,
   MarketBreadthRoute: MarketBreadthRoute,
   NearHighsRoute: NearHighsRoute,
-  OpeningRangeRoute: OpeningRangeRoute,
   SectorChartsRoute: SectorChartsRoute,
   SectorOverviewRoute: SectorOverviewRoute,
+  VcpRoute: VcpRoute,
   ZerodhaCallbackRoute: ZerodhaCallbackRoute,
 }
 export const routeTree = rootRouteImport

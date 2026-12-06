@@ -83,26 +83,26 @@ The intraday base-breakout playbook (NSE, 5-min), on its own page. Bars come fro
 
 Not simulated: first-flag (style B) entries, the upper-circuit rule, overnight (BTST) carries; surveillance lists (ASM/GSM, T2T) are not checked. On 39 sessions of the earlier backtest and the ~11 sessions loaded here, breakouts like these averaged about 0R across the whole list. Rules: `src/lib/intraday/engine.ts`; page: `src/routes/intraday.tsx`; `node --test src/lib/intraday/engine.test.ts` checks them.
 
-## Opening range
+## VCP
 
-Same-day breakouts, long and short, on its own page with its own rules (the Base scanner is not affected). Stop: the other side of the range or base. Target: 1R, 1.5R or 2R. Out at 3:15. Only finished candles count, and results are after 0.1% costs.
+Volatility contraction patterns on 1, 5 and 10-minute charts, following "VCP Scanner Spec" v1.0, plus 30-minute, 1-hour and daily charts. The detection in `src/lib/vcp/vcp.ts` is a TypeScript port of the spec's reference `vcp.js` with rules R1–R10, the score and the defaults unchanged; on 128 stock-days of real 1-minute data it gives identical output to the reference.
 
-- **First 5 / 15 / 30 min:** the first 5-min close beyond the high or low of the opening minutes, before 2:00.
-- **Quiet base (1-min):** the stock opens within 0.5% of yesterday's close, then builds a base that starts between 9:15 and 10:00, lasts 30+ minutes, sits within 1% of yesterday's close, is no wider than a fifth of a normal day's range and has the 21 and 50 EMA close together. The first 1-min close beyond it before 12:00 is the breakout. The chart also shows yesterday's last 30 candles. Yahoo's 1-min bars only go back about 4 sessions here.
-- **Waiting** lists stocks still inside their range or base, closest to the trigger first. **Checks** are context, not a filter.
+- **Data:** Yahoo 1-minute bars from the Base scanner's downloads (about 4–5 sessions, so the latest two sessions can be scanned); 5 and 10-minute bars are built from them, aligned to 09:15. Per stock: the target day, the previous session (where a base may start) and one more (trend warm-up).
+- **30-minute, 1-hour and daily:** the same `scanVCP` (rules and score unchanged) with this app's settings in `src/lib/vcp/higher.ts`, since the spec covers 1/5/10 minutes only: swing strengths and ZigZag multiples like the 5/10-minute ones, a 3× noise first contraction, and longer windows. 30-min: base may start up to 5 sessions back, breakout (or last low) on the target day, 8 sessions of history; 1-hr: 10 sessions back, 14 of history; daily: 120 sessions back, breakout in the last 5 sessions, 250 of history. Bars: 59 days of 5-minute bars (the Base breakouts download) for 30/60, the Base scanner's daily bars for daily. Not backtested.
+- **Detection:** swing highs and lows from fractal pivots and ZigZag (several strengths, pooled); contractions from a base high, each shallower than the last, the last at most 60% of the first, lows holding, pivot in the upper half of the base, a minimum length, a prior uptrend (R8). Breakout = the first close above the pivot (the high of the last contraction); otherwise *forming*. Best 3 non-overlapping candidates per stock and timeframe, scored 0–100 (contractions, shrinking, tightness, volume dry-up, prior advance, breakout volume).
+- **Page:** every pattern across all six timeframes in one list; 1/5/10-min results show first and 30-min/1-hr/daily merge in when their scan finishes (about 15–60 s, mostly the download) (filter by timeframe, status and score; under 55 hidden by default), each with a review chart (contraction lines, pivot, breakout bar), its levels and score. Best move after the breakout and close vs pivot look ahead: review only.
 
-Tested on Yahoo bars for this stock list, after costs:
+Checked against the spec: its synthetic test matches exactly, and 9 of its 10 real-data rows for 4 Dec 2026 match on Yahoo data (EPACKPEB 1-minute differs: Yahoo's bars miss the spike the first contraction starts from). Backtest on the spec's 8 stocks over 16 sessions of 1-minute data (entry at the breakout close, stop at the last low, out at 15:15): 297 breakouts, 18% winners, −0.34R a trade (−0.26R for scores 85+). A chart shape to review, not a trading signal. `node --test src/lib/vcp/vcp.test.ts` runs the spec's unit tests.
 
-| Setup | Sessions | Win rate at 1R | Average at 1R |
-| --- | --- | --- | --- |
-| Opening range, all 6 checks, sessions used to choose the checks | 17 (21 Oct – 13 Nov 2026) | 56–58% | +0.09R to +0.15R |
-| Opening range, all 6 checks, later sessions | 12 (16 Nov – 2 Dec 2026) | 47–49% | −0.04R to −0.07R |
-| Quiet base, every signal | 19 (4 Nov – 2 Dec 2026) | 50.9% | −0.13R |
-| Quiet base, all 3 checks (228 trades) | same | 54.4% | −0.03R |
+## Base breakouts
 
-None of these is a proven edge. The stock list is today's list, which can flatter past results.
+Tight, quiet bases under a ceiling, tracked WATCH → ARMED → TRIGGERED → CONFIRMED / UNCONFIRMED / FAILED (or INVALID), following "Breakout Base Scanner Spec" v1.0. The detection in `src/lib/breakout/bases.ts` is a TypeScript port of the spec's `base-breakout.js` with rules B1–B9, T1–T3, the state machine and the score unchanged; on 812 runs over real data it gives identical output to the reference, and it passes the spec's 13 synthetic tests. It shares the 09:15-aligned bucketing (`src/lib/bars/buckets.ts`) with the VCP scanner.
 
-Rules: `RULES` in `src/lib/opening-range/engine.ts` and `QUIET` in `src/lib/opening-range/quiet-base.ts`; page: `src/routes/opening-range.tsx`; `node --test src/lib/opening-range/*.test.ts` checks them.
+- **Presets:** `swing_30m` (3–7 session bases on 30-minute bars) and `intraday_5m` (2–4 hour bases inside one session on 5-minute bars).
+- **Data (agreed with the owner):** Yahoo 5-minute bars, about 40 sessions (the scanner only builds 5 and 30-minute buckets, which 5-minute input gives exactly); NIFTY SMALLCAP 100 (`^CNXSC`) for relative strength; no circuit-band data, so locked bars use the spec's band heuristic; Yahoo's 09:15 five-minute bar has no volume, so the 5-minute preset cannot trigger on the first bar. Per target day: 22 sessions before it; evaluation starts 7 sessions back (30-min) or that day (5-min). Liquidity filter: price ₹20+ and ₹2 cr / ₹5 cr average daily turnover.
+- **Page:** every base of the chosen session, both presets, with its state, score and a review chart (base box, ceiling, trigger, later states); filter by preset, state and score. Auto re-scans every 5 minutes during market hours and marks states that changed since the last scan (no push alerts: the app has no alert channel). A VCP cross-check on demand uses 1-minute bars (Yahoo: the last ~5 sessions).
+
+First real-data run (spec 9.3): IVALUE, EPACKPEB (type U, not A) and CORONA (14:10, one bar after the expected 14:05) triggered and failed as expected, MOL had no 30-minute setup; SAKSOFT (B6 narrowing), QUICKHEAL, COFFEEDAY, PARAS and OLAELEC (B1 ATR percentile), PRECWIRE (B2 slope, then T3 RVOL 4.6) and CUPID (B3: a 5-minute base must sit inside one session; 09:15 has no volume) did not. Thresholds are unchanged. Backtest (whole list, 39 sessions): 3–5% of bases triggered, 25–29% of triggers confirmed, 67–85% failed within the window; 5-minute triggers moved +0.8–1.6% at best and −0.7–1.4% at worst over 30–120 minutes, about even; no threshold in the sweep changed that materially. `node --test src/lib/breakout/bases.test.ts` runs the spec's tests.
 
 ## Cheat entry
 

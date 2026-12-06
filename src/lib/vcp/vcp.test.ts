@@ -1,0 +1,68 @@
+/// <reference types="node" />
+// Run: node --test src/lib/vcp/vcp.test.ts
+// The unit tests of "VCP Scanner Spec" Section 9.1, with its Appendix B harness.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { aggregate, scanVCP, type Bar } from "./vcp.ts";
+
+const d3 = 1796269500, d4 = 1796355900; // 3 and 4 Dec 2026, 09:15 IST
+function seeded(seed: number) { return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; }; }
+function series(knots: Array<[number, number]>) { return (k: number) => { for (let j = 1; j < knots.length; j++) if (k <= knots[j]![0]) { const [a, pa] = knots[j - 1]!, [b, pb] = knots[j]!; return pa + ((pb - pa) * (k - a)) / (b - a); } return knots.at(-1)![1]; }; }
+const knots: Array<[number, number]> = [[0, 100], [200, 104], [300, 103], [375, 104], [420, 106], [480, 103.6], [530, 105.8], [570, 104.7], [610, 105.7], [640, 105.2], [665, 105.75], [700, 107.5], [749, 107]];
+
+function synthetic(): Bar[] {
+  const rnd = seeded(1), target = series(knots), bars: Bar[] = [];
+  let price = 100;
+  for (let k = 0; k < 750; k++) {
+    const t = k < 375 ? d3 + k * 60 : d4 + (k - 375) * 60, c = target(k) + rnd() * 0.06, o = price;
+    const h = Math.max(o, c) + Math.abs(rnd()) * 0.04, l = Math.min(o, c) - Math.abs(rnd()) * 0.04;
+    let v = 1000 * (1 + rnd() * 0.5); if (k >= 530 && k < 665) v *= 0.5; if (k >= 665 && k < 670) v *= 3;
+    bars.push([t, o, h, l, c, Math.round(v)]); price = c;
+  }
+  return bars;
+}
+function downtrend(): Bar[] {
+  // The same base, reached by falling into it.
+  const rnd = seeded(7), target = series(knots.map(([k, p]) => [k, k <= 420 ? 110 - (k / 420) * 4 : p] as [number, number])), bars: Bar[] = [];
+  let price = 110;
+  for (let k = 0; k < 750; k++) {
+    const t = k < 375 ? d3 + k * 60 : d4 + (k - 375) * 60, c = target(k) + rnd() * 0.06, o = price;
+    bars.push([t, o, Math.max(o, c) + 0.02, Math.min(o, c) - 0.02, c, 1000]); price = c;
+  }
+  return bars;
+}
+
+test("synthetic VCP: a breakout with contractions 2.25% > 1.10% > 0.52%, pivot 105.71, on 1, 5 and 10 min", () => {
+  const res = scanVCP(synthetic(), { winStart: d3, focusStart: d4 });
+  const expected: Record<number, string> = { 1: "12/04 14:04", 5: "12/04 14:00", 10: "12/04 13:55" };
+  for (const r of res) {
+    const t = r.top[0];
+    assert.ok(t, `${r.tf}m has a candidate`);
+    assert.equal(t.status, "breakout");
+    assert.deepEqual(t.contractions.map(c => c.depthPct), [2.25, 1.1, 0.52]);
+    assert.equal(t.pivot, 105.71);
+    assert.equal(t.breakoutTime, expected[r.tf]);
+  }
+});
+
+test("downtrend control: the same base reached by falling into it gives nothing on 5 and 10 min (R8)", () => {
+  const res = scanVCP(downtrend(), { winStart: d3, focusStart: d4 });
+  assert.equal(res.find(r => r.tf === 5)!.top.length, 0);
+  assert.equal(res.find(r => r.tf === 10)!.top.length, 0);
+});
+
+test("aggregation: 09:15–09:24 make one 10-min bar stamped 09:15; buckets never span two sessions", () => {
+  const bars: Bar[] = Array.from({ length: 10 }, (_, k) => [d4 + k * 60, 100 + k, 101 + k, 99 + k, 100.5 + k, 10] as Bar);
+  bars.push([d3 + 375 * 60 - 60, 50, 51, 49, 50, 5]); // 15:29 the day before
+  bars.sort((a, b) => a[0] - b[0]);
+  const ten = aggregate(bars, 10);
+  assert.equal(ten.length, 2);
+  assert.deepEqual(ten[1], [d4, 100, 110, 99, 109.5, 100]);
+});
+
+test("purity: the same input gives the same output, and the input is not changed", () => {
+  const bars = synthetic(), copy = JSON.stringify(bars);
+  const a = JSON.stringify(scanVCP(bars, { winStart: d3, focusStart: d4 })), b = JSON.stringify(scanVCP(bars, { winStart: d3, focusStart: d4 }));
+  assert.equal(a, b);
+  assert.equal(JSON.stringify(bars), copy);
+});
