@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-// Light (default) or dark theme for the whole app. The choice is saved in this
+// Dark (default) or light theme for the whole app. The choice is saved in this
 // browser; THEME_SCRIPT (run in <head>) applies it before the first paint.
 const KEY = "theme";
-export const THEME_SCRIPT = `try{if(localStorage.getItem("${KEY}")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+export const THEME_SCRIPT = `try{if(localStorage.getItem("${KEY}")!=="light")document.documentElement.classList.add("dark")}catch(e){document.documentElement.classList.add("dark")}`;
 
 /** One button that switches between light and dark; shows the theme it switches to. */
 export function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const toggle = () => {
     const next = !dark;
