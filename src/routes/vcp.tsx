@@ -69,6 +69,7 @@ function VcpPage() {
   const [minScore, setMinScore] = useState<number>(55);
   const [sort, setSort] = useState<SortId>("score");
   const [q, setQ] = useState("");
+  const [sector, setSector] = useState("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [charts, setCharts] = useState<Record<string, ChartData>>({});
   const [chartState, setChartState] = useState<"idle" | "loading" | "error">("idle");
@@ -103,9 +104,17 @@ function VcpPage() {
     const h = higher && result && higher.session === result.session ? higher : null;
     return { rows: [...(result?.rows ?? []), ...(h?.rows ?? [])].sort((a, b) => b.score - a.score), stocks: [...(result?.stocks ?? []), ...(h?.stocks ?? []).filter(s => !result?.stocks.some(x => x.symbol === s.symbol))] };
   }, [result, higher]);
-  const rows = useMemo(() => merged.rows.filter(r =>
+  // Every filter but sector; the sector list (with counts) is built from these rows.
+  const base = useMemo(() => merged.rows.filter(r =>
     (!tfs.length || tfs.includes(r.tf)) && (side === "ALL" || r.side === side) && (status === "ALL" || r.status === status) && r.score >= minScore &&
-    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())).sort(ORDER[sort]), [merged, tfs, side, status, minScore, q, sort]);
+    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tfs, side, status, minScore, q]);
+  const sectors = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const r of base) n.set(r.sector, (n.get(r.sector) ?? 0) + 1);
+    if (sector !== "ALL" && !n.has(sector)) n.set(sector, 0);
+    return [...n].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [base, sector]);
+  const rows = useMemo(() => base.filter(r => sector === "ALL" || r.sector === sector).sort(ORDER[sort]), [base, sector, sort]);
   const selected = rows.find(r => r.id === selectedId) ?? rows[0] ?? null;
   const chartKey = selected ? `${selected.symbol}|${selected.tf}|${selected.session}` : null;
 
@@ -204,7 +213,13 @@ function VcpPage() {
                   <b className="flex items-center gap-1.5 text-sm font-semibold"><Layers size={14} />VCP patterns</b>
                   <Note>{rows.length} shown · <span className="text-positive">{rows.filter(r => r.side === "long").length} long</span> · <span className="text-failed">{rows.filter(r => r.side === "short").length} short</span></Note>
                 </div>
-                <div className="border-b border-border p-3"><SearchBox value={q} onChange={setQ} placeholder="Stock or sector" label="Search" className="w-full" /></div>
+                <div className="flex flex-col gap-2 border-b border-border p-3">
+                  <SearchBox value={q} onChange={setQ} placeholder="Stock or sector" label="Search" className="w-full" />
+                  <select aria-label="Sector" className={cn(selectClass, "w-full")} value={sector} onChange={e => { setSector(e.target.value); setSelectedId(null); }}>
+                    <option value="ALL">All sectors ({base.length})</option>
+                    {sectors.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
+                  </select>
+                </div>
                 <div ref={listRef} className="thin-scrollbar max-h-[480px] overflow-auto xl:max-h-none xl:min-h-0 xl:flex-1">
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 z-10 bg-muted text-muted-foreground"><tr>{["Stock", "Score", "Status"].map(h => <th key={h} className={th}>{h}</th>)}</tr></thead>
