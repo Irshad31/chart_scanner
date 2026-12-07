@@ -32,8 +32,8 @@ const MIN_SCORES = [0, 55, 70, 85] as const;
 // List order. Every option falls back to score, then latest trigger, so ties are never left in scan order.
 // "Latest trigger": breakouts / breakdowns by their bar time, newest first; forming patterns (no trigger yet) after them, newest last low first.
 const SORTS = [
-  { id: "time", label: "Latest trigger, then score" },
   { id: "score", label: "Score, then latest trigger" },
+  { id: "time", label: "Latest trigger, then score" },
   { id: "volume", label: "Breakout volume" },
   { id: "tight", label: "Tightest last contraction" },
   { id: "name", label: "Stock A–Z" },
@@ -65,9 +65,9 @@ function VcpPage() {
   const [offset, setOffset] = useState(0);
   const [tfs, setTfs] = useState<VcpTf[]>([1, 5]); // default 1 and 5-min; none picked = all timeframes
   const [side, setSide] = useState<(typeof SIDES)[number]>("ALL");
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>("ALL");
+  const [status, setStatus] = useState<(typeof STATUSES)[number]>("forming");
   const [minScore, setMinScore] = useState<number>(55);
-  const [sort, setSort] = useState<SortId>("time");
+  const [sort, setSort] = useState<SortId>("score");
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [charts, setCharts] = useState<Record<string, ChartData>>({});
