@@ -63,7 +63,7 @@ function VcpPage() {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [message, setMessage] = useState("Loading 1-minute bars from Yahoo Finance…");
   const [offset, setOffset] = useState(0);
-  const [tfs, setTfs] = useState<VcpTf[]>([1, 5]); // default 1 and 5-min; none picked = all timeframes
+  const [tfs, setTfs] = useState<VcpTf[]>([5]); // default 5-min; none picked = all timeframes
   const [side, setSide] = useState<(typeof SIDES)[number]>("ALL");
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("forming");
   const [minScore, setMinScore] = useState<number>(55);
@@ -202,7 +202,7 @@ function VcpPage() {
               <section aria-label="Patterns" style={topHeight ? ({ "--list-h": `${topHeight}px` } as React.CSSProperties) : undefined} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card xl:h-[var(--list-h)] xl:self-start">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
                   <b className="flex items-center gap-1.5 text-sm font-semibold"><Layers size={14} />VCP patterns</b>
-                  <Note>{rows.length} shown</Note>
+                  <Note>{rows.length} shown · <span className="text-positive">{rows.filter(r => r.side === "long").length} long</span> · <span className="text-failed">{rows.filter(r => r.side === "short").length} short</span></Note>
                 </div>
                 <div className="border-b border-border p-3"><SearchBox value={q} onChange={setQ} placeholder="Stock or sector" label="Search" className="w-full" /></div>
                 <div ref={listRef} className="thin-scrollbar max-h-[480px] overflow-auto xl:max-h-none xl:min-h-0 xl:flex-1">
