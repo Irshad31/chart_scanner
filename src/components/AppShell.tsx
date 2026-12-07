@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { marketPhase } from "@/lib/display";
 import { loadIndexBias } from "@/lib/index-bias/bias.functions";
-import type { IndexBiasPair } from "@/lib/index-bias/bias.functions";
+import type { IndexBiasSet } from "@/lib/index-bias/bias.functions";
 import type { BiasResult } from "@/lib/index-bias/ema";
 import { cn } from "@/lib/utils";
 
@@ -43,10 +43,10 @@ function MarketStatus() {
   );
 }
 
-/** NIFTY 500 EMA 10 vs EMA 21 on two charts, intraday (5-min) and daily: above = longs favoured, below = shorts. Re-checked every minute. */
+/** NIFTY 500 EMA 10 vs EMA 21 on three charts, 1-min, 5-min and daily: above = longs favoured, below = shorts. Re-checked every minute. */
 function IndexBias() {
   const load = useServerFn(loadIndexBias);
-  const [b, setB] = useState<IndexBiasPair | null>(null);
+  const [b, setB] = useState<IndexBiasSet | null>(null);
   useEffect(() => {
     let live = true;
     const get = () => load().then(r => { if (live) setB(r); }).catch(() => {});
@@ -55,7 +55,11 @@ function IndexBias() {
     return () => { live = false; clearInterval(t); };
   }, [load]);
   if (!b) return null;
-  return <>{b.intraday && <BiasBadge b={b.intraday} label="Intraday" short="5m" chart="5-min" daily={false} />}{b.daily && <BiasBadge b={b.daily} label="Daily" short="1D" chart="daily" daily />}</>;
+  return <>
+    {b.m1 && <BiasBadge b={b.m1} label="1-min" short="1m" chart="1-min" daily={false} />}
+    {b.m5 && <BiasBadge b={b.m5} label="5-min" short="5m" chart="5-min" daily={false} />}
+    {b.daily && <BiasBadge b={b.daily} label="Daily" short="1D" chart="daily" daily />}
+  </>;
 }
 
 function BiasBadge({ b, label, short, chart, daily }: { b: BiasResult; label: string; short: string; chart: string; daily: boolean }) {
