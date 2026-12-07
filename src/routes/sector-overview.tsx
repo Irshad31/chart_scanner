@@ -34,7 +34,7 @@ const search = z.object({
 export const Route = createFileRoute("/sector-overview")({
   validateSearch: search,
   loader: () => listSectors(),
-  head: () => ({ meta: [{ title: "Sector overview · NSE Sector Charts" }, { name: "description", content: "Every sector in one table: average change, advancers and decliners, and strength vs the index, with the dates each sector was improving, strong, weakening or weak." }] }),
+  head: () => ({ meta: [{ title: "Sector overview · Coil" }, { name: "description", content: "Every sector in one table: average change, advancers and decliners, and strength vs the index, with the dates each sector was improving, strong, weakening or weak." }] }),
   component: SectorOverview,
 });
 

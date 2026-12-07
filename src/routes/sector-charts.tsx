@@ -42,7 +42,7 @@ const search = z.object({
 export const Route = createFileRoute("/sector-charts")({
   validateSearch: search,
   loader: () => listSectors(),
-  head: () => ({ meta: [{ title: "Sector charts · NSE Sector Charts" }, { name: "description", content: "Every stock in an NSE sector on one page, with 10/21/50 EMAs and volume." }] }),
+  head: () => ({ meta: [{ title: "Sector charts · Coil" }, { name: "description", content: "Every stock in an NSE sector on one page, with 10/21/50 EMAs and volume." }] }),
   component: SectorCharts,
 });
 

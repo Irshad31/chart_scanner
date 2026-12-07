@@ -107,9 +107,9 @@ export function AppHeader({ page, extra }: { page: Page; extra?: ReactNode }) {
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-3 md:px-6">
-          <Link to="/sector-charts" className="flex shrink-0 items-center gap-2.5" aria-label="NSE Sector Charts home">
+          <Link to="/sector-charts" className="flex shrink-0 items-center gap-2.5" aria-label="Coil home">
             <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground"><Boxes size={17} /></span>
-            <b className="hidden text-sm font-semibold sm:inline">NSE Sector Charts</b>
+            <b className="hidden text-sm font-semibold sm:inline">Coil</b>
           </Link>
           <PageMenu page={page} />
           <div className="ml-auto flex items-center gap-2 sm:gap-3">

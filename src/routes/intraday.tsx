@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 // from the same Yahoo downloads as the Base scanner.
 
 export const Route = createFileRoute("/intraday")({
-  head: () => ({ meta: [{ title: "Intraday · NSE Sector Charts" }, { name: "description", content: "Intraday base-breakout playbook: evening watchlist, 5-min trigger on volume, layered exits." }] }),
+  head: () => ({ meta: [{ title: "Intraday · Coil" }, { name: "description", content: "Intraday base-breakout playbook: evening watchlist, 5-min trigger on volume, layered exits." }] }),
   component: Intraday,
 });
 

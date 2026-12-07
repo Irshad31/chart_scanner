@@ -48,7 +48,7 @@ type Search = z.infer<typeof search>;
 export const Route = createFileRoute("/near-highs")({
   validateSearch: search,
   loader: () => listSectors(),
-  head: () => ({ meta: [{ title: "Near 52W high · NSE Sector Charts" }, { name: "description", content: "Every stock within a chosen % of its 52-week high, by sector, with a chart scanner." }] }),
+  head: () => ({ meta: [{ title: "Near 52W high · Coil" }, { name: "description", content: "Every stock within a chosen % of its 52-week high, by sector, with a chart scanner." }] }),
   component: NearHighs,
 });
 

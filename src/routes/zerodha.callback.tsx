@@ -14,7 +14,7 @@ export const Route = createFileRoute("/zerodha/callback")({
     request_token: z.string().optional().catch(undefined),
     status: z.string().optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "Connecting Zerodha · NSE Sector Charts" }] }),
+  head: () => ({ meta: [{ title: "Connecting Zerodha · Coil" }] }),
   component: ZerodhaCallback,
 });
 

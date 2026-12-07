@@ -28,7 +28,7 @@ const search = z.object({
 
 export const Route = createFileRoute("/market-breadth")({
   validateSearch: search,
-  head: () => ({ meta: [{ title: "Market breadth · NSE Sector Charts" }, { name: "description", content: "Advances, declines, % of stocks above their moving averages and new highs/lows across every NSE-listed stock." }] }),
+  head: () => ({ meta: [{ title: "Market breadth · Coil" }, { name: "description", content: "Advances, declines, % of stocks above their moving averages and new highs/lows across every NSE-listed stock." }] }),
   component: MarketBreadth,
 });
 

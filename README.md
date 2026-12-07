@@ -1,4 +1,4 @@
-# NSE Sector Charts
+# Coil
 
 Two pages for following Indian stocks sector by sector, using free Yahoo Finance data:
 

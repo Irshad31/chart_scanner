@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 // breakdown; src/lib/vcp/short.ts). A review tool: confirm each pattern on its chart.
 
 export const Route = createFileRoute("/vcp")({
-  head: () => ({ meta: [{ title: "VCP · NSE Sector Charts" }, { name: "description", content: "Long and short volatility contraction patterns on 1, 5, 10, 30-minute, 1-hour and daily NSE charts, with a review chart for each." }] }),
+  head: () => ({ meta: [{ title: "VCP · Coil" }, { name: "description", content: "Long and short volatility contraction patterns on 1, 5, 10, 30-minute, 1-hour and daily NSE charts, with a review chart for each." }] }),
   component: VcpPage,
 });
 

@@ -35,7 +35,7 @@ const search = z.object({
 export const Route = createFileRoute("/leadership-board")({
   validateSearch: search,
   loader: () => listSectors(),
-  head: () => ({ meta: [{ title: "Leadership board · NSE Sector Charts" }, { name: "description", content: "Every stock ranked by Leadership score, within its sector or across the market." }] }),
+  head: () => ({ meta: [{ title: "Leadership board · Coil" }, { name: "description", content: "Every stock ranked by Leadership score, within its sector or across the market." }] }),
   component: LeadershipBoard,
 });
 

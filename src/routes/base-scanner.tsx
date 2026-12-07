@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 // updates it too. Rules live in src/lib/base-scanner/engine.ts.
 
 export const Route = createFileRoute("/base-scanner")({
-  head: () => ({ meta: [{ title: "Base scanner · NSE Sector Charts" }, { name: "description", content: "Flat base, tight consolidation and flag setups on NSE charts from 1-minute to weekly, long and short." }] }),
+  head: () => ({ meta: [{ title: "Base scanner · Coil" }, { name: "description", content: "Flat base, tight consolidation and flag setups on NSE charts from 1-minute to weekly, long and short." }] }),
   component: BaseScanner,
 });
 

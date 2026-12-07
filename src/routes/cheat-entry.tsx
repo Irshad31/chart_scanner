@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 // and downloads are the Python tool in cheat-entry/; this page runs it and shows the results.
 
 export const Route = createFileRoute("/cheat-entry")({
-  head: () => ({ meta: [{ title: "Cheat entry · NSE Sector Charts" }, { name: "description", content: "Early handle breakouts on NSE stocks: today's status, past signals and how they did." }] }),
+  head: () => ({ meta: [{ title: "Cheat entry · Coil" }, { name: "description", content: "Early handle breakouts on NSE stocks: today's status, past signals and how they did." }] }),
   component: CheatEntry,
 });
 

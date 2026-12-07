@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 // (a port of the spec's base-breakout.js). Bars: Yahoo 5-minute bars (about 39 sessions).
 
 export const Route = createFileRoute("/bases")({
-  head: () => ({ meta: [{ title: "Base breakouts · NSE Sector Charts" }, { name: "description", content: "Tight, quiet bases under a ceiling on 30-minute and 5-minute NSE charts, tracked through to a confirmed or failed breakout." }] }),
+  head: () => ({ meta: [{ title: "Base breakouts · Coil" }, { name: "description", content: "Tight, quiet bases under a ceiling on 30-minute and 5-minute NSE charts, tracked through to a confirmed or failed breakout." }] }),
   component: BasesPage,
 });
 
