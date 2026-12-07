@@ -85,7 +85,8 @@ function VcpPage() {
     run({ data: { sessionOffset: o, refresh: force, group: "higher" } })
       .then(h => { if (id === request.current) { setHigher(h); setHigherState("ready"); } })
       .catch(() => { if (id === request.current) setHigherState("error"); });
-    setMessage(`${force ? "Downloading fresh" : "Loading"} 1-minute bars from Yahoo Finance…`);
+    const day = [...(result?.sessions ?? [])].reverse()[o];
+    setMessage(o >= 3 && day ? `Loading 1-minute bars for ${day} (an older session fetches its week once, about 20 s)…` : `${force ? "Downloading fresh" : "Loading"} 1-minute bars from Yahoo Finance…`);
     try {
       const r = await run({ data: { sessionOffset: o, refresh: force, group: "intraday" } });
       if (id !== request.current) return;

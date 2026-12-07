@@ -3,7 +3,7 @@ import { z } from "zod";
 import { cachedCandles, loadAll } from "@/lib/base-scanner/scan.functions";
 import { scannerStocks } from "@/lib/base-scanner/stocks";
 import type { Candle, RawStock } from "@/lib/base-scanner/types";
-import { fetchBars } from "@/lib/base-scanner/yahoo";
+import { fetchBars, fetchUniverse } from "@/lib/base-scanner/yahoo";
 import { cachedLong, loadLong } from "@/lib/breakout/bases.functions";
 import { VCP_SIDES, type VcpBar, type VcpChart, type VcpResult, type VcpRow, type VcpSide, type VcpTf } from "./types";
 import { aggregate, scanVCP, type Bar } from "./vcp";
@@ -43,11 +43,31 @@ export const runVcp = createServerFn({ method: "GET" })
     z.object({ sessionOffset: z.number().int().min(0).max(5).default(0), refresh: z.boolean().default(false), group: z.enum(["intraday", "higher"]).default("intraday") }).default({}).parse(input))
   .handler(async ({ data }): Promise<VcpResult> => data.group === "higher" ? scanHigherGroup(data.sessionOffset, data.refresh) : scanIntraday(data.sessionOffset, data.refresh));
 
+// The last 6 trading days can be picked. The Base scanner's 1-minute download covers ~5 sessions, and a
+// target day needs the two before it, so for the older days that week's 1-minute bars are fetched once
+// (Yahoo keeps 1-minute data ~30 days and serves 7 days a request) and kept.
+const SESSIONS = 6;
+type Week = { at: number; stocks: RawStock[] };
+const weeks = new Map<string, Week>();
+async function loadWeek(date: string, force: boolean): Promise<Week> {
+  const hit = weeks.get(date);
+  if (!force && hit) return hit;
+  const stocks = (await fetchUniverse(scannerStocks(), "1m", 7, at915(date) + 7 * 3600)) // window ends 16:15 IST on the date
+    .map(s => ({ ...s, candles: s.candles.filter(b => dayOf(b) <= date) })) // Yahoo may append today's bars
+    .filter(s => s.candles.length);
+  const week = { at: Date.now(), stocks };
+  weeks.set(date, week);
+  if (weeks.size > SESSIONS) weeks.delete(weeks.keys().next().value!);
+  return week;
+}
+
 async function scanIntraday(offset: number, refresh: boolean): Promise<VcpResult> {
-  const m1 = await loadAll("1m", refresh);
-  const all = [...new Set(m1.stocks.flatMap(s => s.candles.map(dayOf)))].sort();
-  const sessions = all.slice(2); // a target day needs two sessions before it
+  const [latest, d1] = await Promise.all([loadAll("1m", refresh), loadAll("1d", refresh)]);
+  const minuteDays = [...new Set(latest.stocks.flatMap(s => s.candles.map(dayOf)))].sort();
+  const tradingDays = [...new Set([...minuteDays, ...d1.stocks.flatMap(s => s.candles.slice(-SESSIONS - 2).map(dayOf))])].sort();
+  const sessions = tradingDays.slice(-SESSIONS);
   const session = sessions[Math.max(0, sessions.length - 1 - offset)] ?? "";
+  const m1: { at: number; stocks: RawStock[] } = minuteDays.indexOf(session) >= 2 ? latest : await loadWeek(session, refresh);
   const key = `intraday|${m1.at}|${session}`, hit = scans.get(key);
   if (hit) return hit;
   const rows: VcpRow[] = [], stocks: VcpResult["stocks"] = [];
@@ -122,7 +142,7 @@ export const loadVcpChart = createServerFn({ method: "GET" })
     z.object({ symbol: sym, tf: z.union([z.literal(1), z.literal(5), z.literal(10), z.literal(30), z.literal(60), z.literal(375)]), session: z.string().max(10) }).parse(input))
   .handler(async ({ data }): Promise<VcpChart> => {
     const tf = data.tf as VcpTf;
-    const candles = tf <= 10 ? cachedCandles("1m", data.symbol) ?? (await fetchBars(data.symbol, "1m"))
+    const candles = tf <= 10 ? await minuteBars(data.symbol, data.session)
       : tf === 375 ? cachedCandles("1d", data.symbol) ?? (await fetchBars(data.symbol, "1d"))
       : cachedLong(data.symbol) ?? (await fetchBars(data.symbol, "5m", 59));
     const days = [...new Set(candles.map(dayOf))], k = Math.max(days.indexOf(data.session), 0);
@@ -131,3 +151,12 @@ export const loadVcpChart = createServerFn({ method: "GET" })
     const bars: VcpBar[] = (tf === 375 ? src : aggregate(src, tf)).map(b => ({ date: istDate(b[0]), ts: b[0], open: b[1], high: b[2], low: b[3], close: b[4], volume: b[5] }));
     return { symbol: data.symbol, tf, session: data.session, bars };
   });
+
+/** One stock's 1-minute bars covering the session and the two before it: the latest download, a fetched week, or a fresh week from Yahoo. */
+async function minuteBars(symbol: string, session: string): Promise<Candle[]> {
+  const latest = cachedCandles("1m", symbol) ?? (await fetchBars(symbol, "1m"));
+  if ([...new Set(latest.map(dayOf))].indexOf(session) >= 1) return latest;
+  const week = weeks.get(session)?.stocks.find(s => s.symbol === symbol)?.candles;
+  if (week) return week;
+  return (await fetchBars(symbol, "1m", 7, at915(session) + 7 * 3600)).filter(b => dayOf(b) <= session);
+}

@@ -41,9 +41,10 @@ function aggregate(c: Candle[], minutes: number): Candle[] {
 }
 
 /** `lookbackDays` overrides the default history for the timeframe (Yahoo keeps 5-min bars ~60 days back). */
-export async function fetchBars(symbol: string, timeframe: Timeframe, lookbackDays = LOOKBACK_DAYS[timeframe]): Promise<Candle[]> {
+/** endSec: end of the window (UTC seconds), default now; e.g. a past week of 1-minute bars (Yahoo keeps those ~30 days, 7 days a request). */
+export async function fetchBars(symbol: string, timeframe: Timeframe, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number): Promise<Candle[]> {
   const { interval, bucket } = SOURCE[timeframe], daily = interval === "1d" || interval === "1wk";
-  const now = Math.floor(Date.now() / 1000);
+  const now = endSec ?? Math.floor(Date.now() / 1000);
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooTicker(symbol))}?period1=${now - lookbackDays * 86400}&period2=${now}&interval=${interval}&includePrePost=false`;
   const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
   if (!response.ok) throw new Error(`${symbol}: Yahoo Finance returned ${response.status}`);
@@ -74,10 +75,10 @@ export async function fetchBars(symbol: string, timeframe: Timeframe, lookbackDa
 const MIN_BARS: Partial<Record<Timeframe, number>> = { "1wk": 60 };
 
 // Fetch in batches of 25 so Yahoo does not rate-limit a ~550-stock list.
-export async function fetchUniverse(sources: StockSource[], timeframe: Timeframe, lookbackDays = LOOKBACK_DAYS[timeframe]): Promise<RawStock[]> {
+export async function fetchUniverse(sources: StockSource[], timeframe: Timeframe, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number): Promise<RawStock[]> {
   const out: RawStock[] = [], min = MIN_BARS[timeframe] ?? 75;
   for (let i = 0; i < sources.length; i += BATCH_SIZE) {
-    const batch = await Promise.allSettled(sources.slice(i, i + BATCH_SIZE).map(async s => ({ ...s, candles: await fetchBars(s.symbol, timeframe, lookbackDays) })));
+    const batch = await Promise.allSettled(sources.slice(i, i + BATCH_SIZE).map(async s => ({ ...s, candles: await fetchBars(s.symbol, timeframe, lookbackDays, endSec) })));
     for (const r of batch) if (r.status === "fulfilled" && r.value.candles.length >= min) out.push(r.value);
   }
   return out;
