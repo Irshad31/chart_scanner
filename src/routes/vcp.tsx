@@ -28,6 +28,29 @@ export const Route = createFileRoute("/vcp")({
 const SIDES = ["ALL", "long", "short"] as const;
 const STATUSES = ["ALL", "breakout", "forming"] as const;
 const MIN_SCORES = [0, 55, 70, 85] as const;
+
+// List order. Every option falls back to score, then latest trigger, so ties are never left in scan order.
+// "Latest trigger": breakouts / breakdowns by their bar time, newest first; forming patterns (no trigger yet) after them, newest last low first.
+const SORTS = [
+  { id: "time", label: "Latest trigger, then score" },
+  { id: "score", label: "Score, then latest trigger" },
+  { id: "volume", label: "Breakout volume" },
+  { id: "tight", label: "Tightest last contraction" },
+  { id: "name", label: "Stock A–Z" },
+] as const;
+type SortId = (typeof SORTS)[number]["id"];
+const byTrigger = (a: VcpRow, b: VcpRow) =>
+  (a.breakoutTs == null ? 1 : 0) - (b.breakoutTs == null ? 1 : 0) ||
+  (b.breakoutTs ?? b.contractions.at(-1)!.lowTs) - (a.breakoutTs ?? a.contractions.at(-1)!.lowTs);
+const byScore = (a: VcpRow, b: VcpRow) => b.score - a.score || byTrigger(a, b);
+const tightness = (r: VcpRow) => r.contractions.at(-1)!.depthPct / r.contractions[0]!.depthPct;
+const ORDER: Record<SortId, (a: VcpRow, b: VcpRow) => number> = {
+  score: byScore,
+  time: (a, b) => byTrigger(a, b) || b.score - a.score,
+  volume: (a, b) => (b.breakoutVolX ?? -1) - (a.breakoutVolX ?? -1) || byScore(a, b),
+  tight: (a, b) => tightness(a) - tightness(b) || byScore(a, b),
+  name: (a, b) => a.symbol.localeCompare(b.symbol) || byScore(a, b),
+};
 /** Candidate times are "MM/DD HH:MM": the time on intraday charts (breakouts fall on the session), the date on daily ones. */
 const boWhen = (tf: number, t: string) => (tf === 375 ? t.slice(0, 5) : t.slice(6));
 const when = (tf: number, t: string) => (tf === 375 ? t.slice(0, 5) : t);
@@ -44,6 +67,7 @@ function VcpPage() {
   const [side, setSide] = useState<(typeof SIDES)[number]>("ALL");
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("ALL");
   const [minScore, setMinScore] = useState<number>(55);
+  const [sort, setSort] = useState<SortId>("time");
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [charts, setCharts] = useState<Record<string, ChartData>>({});
@@ -81,7 +105,7 @@ function VcpPage() {
   }, [result, higher]);
   const rows = useMemo(() => merged.rows.filter(r =>
     (!tfs.length || tfs.includes(r.tf)) && (side === "ALL" || r.side === side) && (status === "ALL" || r.status === status) && r.score >= minScore &&
-    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tfs, side, status, minScore, q]);
+    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())).sort(ORDER[sort]), [merged, tfs, side, status, minScore, q, sort]);
   const selected = rows.find(r => r.id === selectedId) ?? rows[0] ?? null;
   const chartKey = selected ? `${selected.symbol}|${selected.tf}|${selected.session}` : null;
 
@@ -139,6 +163,11 @@ function VcpPage() {
             <Field label="Timeframe"><MultiSegmented value={tfs} options={VCP_TFS} label="Timeframe" render={tfLabel} onChange={v => { setTfs(v); setSelectedId(null); }} /></Field>
             <Field label="Side"><Seg value={side} options={SIDES} label="Side" render={v => (v === "ALL" ? "All" : v === "long" ? "Long" : "Short")} onChange={v => { setSide(v); setSelectedId(null); }} /></Field>
             <Field label="Status"><Seg value={status} options={STATUSES} label="Status" render={v => (v === "ALL" ? "All" : v === "breakout" ? "Triggered" : "Forming")} title={v => (v === "breakout" ? "Long breakouts and short breakdowns" : undefined)} onChange={v => { setStatus(v); setSelectedId(null); }} /></Field>
+            <Field label="Sort">
+              <select aria-label="Sort" className={selectClass} value={sort} onChange={e => setSort(e.target.value as SortId)}>
+                {SORTS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
+            </Field>
             <Field label="Score">
               <select aria-label="Minimum score" className={selectClass} value={minScore} onChange={e => { setMinScore(Number(e.target.value)); setSelectedId(null); }}>
                 {MIN_SCORES.map(s => <option key={s} value={s}>{s ? `${s}+` : "All scores"}</option>)}
