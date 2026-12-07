@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aggregate, scanVCP, type Bar } from "./vcp.ts";
+import { scanVCPShort } from "./short.ts";
 
 const d3 = 1796269500, d4 = 1796355900; // 3 and 4 Dec 2026, 09:15 IST
 function seeded(seed: number) { return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; }; }
@@ -65,4 +66,28 @@ test("purity: the same input gives the same output, and the input is not changed
   const a = JSON.stringify(scanVCP(bars, { winStart: d3, focusStart: d4 })), b = JSON.stringify(scanVCP(bars, { winStart: d3, focusStart: d4 }));
   assert.equal(a, b);
   assert.equal(JSON.stringify(bars), copy);
+});
+
+// Short side (this app's addition, src/lib/vcp/short.ts): the long pattern turned upside down.
+const mirror = (bars: Bar[]): Bar[] => bars.map(b => [b[0], 10000 / b[1], 10000 / b[3], 10000 / b[2], 10000 / b[4], b[5]] as Bar);
+
+test("short VCP: the synthetic pattern mirrored gives the same contractions, score and breakdown times; levels are real prices", () => {
+  const long = scanVCP(synthetic(), { winStart: d3, focusStart: d4 }), short = scanVCPShort(mirror(synthetic()), { winStart: d3, focusStart: d4 });
+  for (const r of short) {
+    const s = r.top[0]!, l = long.find(x => x.tf === r.tf)!.top[0]!;
+    assert.equal(s.status, "breakout");
+    assert.equal(s.score, l.score);
+    assert.deepEqual(s.contractions.map(c => c.depthPct), [2.25, 1.1, 0.52]);
+    assert.equal(s.breakoutTime, l.breakoutTime);
+    assert.ok(Math.abs(s.pivot - 10000 / 105.71) < 0.01, `${r.tf}m breakdown level ${s.pivot}`);
+    assert.ok(s.lastLow > s.pivot && s.baseHigh < s.pivot, "stop above the breakdown level, base low below it");
+    for (const c of s.contractions) assert.ok(c.high > c.low && c.lowTs < c.highTs, "each rally runs from its low up to its high");
+    assert.ok(s.maxAfterBreakoutPct! > 0 && s.closeVsPivotPct < 0, "the move after a breakdown is down");
+  }
+});
+
+test("short control: the long synthetic (an uptrend) gives no short pattern on 5 and 10 min (R8 mirrored)", () => {
+  const res = scanVCPShort(synthetic(), { winStart: d3, focusStart: d4 });
+  assert.equal(res.find(r => r.tf === 5)!.top.length, 0);
+  assert.equal(res.find(r => r.tf === 10)!.top.length, 0);
 });

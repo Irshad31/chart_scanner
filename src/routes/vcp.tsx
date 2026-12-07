@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Layers, LoaderCircle, RefreshCw, TriangleAle
 import { Button } from "@/components/ui/button";
 import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
 import { Field, MultiSegmented, Note, SearchBox, Segmented as Seg, Stat, Toolbar, ToolbarRow, selectClass } from "@/components/controls";
-import { Metrics, Panel, Pill, Points, td, th, upDown } from "@/components/base-scanner/common";
+import { DirBadge, Metrics, Panel, Pill, Points, td, th, upDown } from "@/components/base-scanner/common";
 import { VcpChart, VcpLegend } from "@/components/vcp/VcpChart";
 import { money, signed } from "@/lib/base-scanner/display";
 import { loadVcpChart, runVcp } from "@/lib/vcp/vcp.functions";
@@ -17,13 +17,15 @@ import { cn } from "@/lib/utils";
 // Detection: src/lib/vcp/vcp.ts (a port of the spec's vcp.js). Bars: the Base scanner's Yahoo
 // 1-minute and daily downloads, and the Base breakouts page's 59-day 5-minute download.
 // The two groups load separately, so 1/5/10-min results show while the longer charts scan.
-// A review tool: confirm each pattern on its chart.
+// Long (the spec) and short (the same pattern upside down: shrinking rallies in a downtrend, then a
+// breakdown; src/lib/vcp/short.ts). A review tool: confirm each pattern on its chart.
 
 export const Route = createFileRoute("/vcp")({
-  head: () => ({ meta: [{ title: "VCP · NSE Sector Charts" }, { name: "description", content: "Volatility contraction patterns on 1, 5, 10, 30-minute, 1-hour and daily NSE charts, with a review chart for each." }] }),
+  head: () => ({ meta: [{ title: "VCP · NSE Sector Charts" }, { name: "description", content: "Long and short volatility contraction patterns on 1, 5, 10, 30-minute, 1-hour and daily NSE charts, with a review chart for each." }] }),
   component: VcpPage,
 });
 
+const SIDES = ["ALL", "long", "short"] as const;
 const STATUSES = ["ALL", "breakout", "forming"] as const;
 const MIN_SCORES = [0, 55, 70, 85] as const;
 /** Candidate times are "MM/DD HH:MM": the time on intraday charts (breakouts fall on the session), the date on daily ones. */
@@ -39,6 +41,7 @@ function VcpPage() {
   const [message, setMessage] = useState("Loading 1-minute bars from Yahoo Finance…");
   const [offset, setOffset] = useState(0);
   const [tfs, setTfs] = useState<VcpTf[]>([1, 5]); // default 1 and 5-min; none picked = all timeframes
+  const [side, setSide] = useState<(typeof SIDES)[number]>("ALL");
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("ALL");
   const [minScore, setMinScore] = useState<number>(55);
   const [q, setQ] = useState("");
@@ -77,8 +80,8 @@ function VcpPage() {
     return { rows: [...(result?.rows ?? []), ...(h?.rows ?? [])].sort((a, b) => b.score - a.score), stocks: [...(result?.stocks ?? []), ...(h?.stocks ?? []).filter(s => !result?.stocks.some(x => x.symbol === s.symbol))] };
   }, [result, higher]);
   const rows = useMemo(() => merged.rows.filter(r =>
-    (!tfs.length || tfs.includes(r.tf)) && (status === "ALL" || r.status === status) && r.score >= minScore &&
-    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tfs, status, minScore, q]);
+    (!tfs.length || tfs.includes(r.tf)) && (side === "ALL" || r.side === side) && (status === "ALL" || r.status === status) && r.score >= minScore &&
+    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tfs, side, status, minScore, q]);
   const selected = rows.find(r => r.id === selectedId) ?? rows[0] ?? null;
   const chartKey = selected ? `${selected.symbol}|${selected.tf}|${selected.session}` : null;
 
@@ -134,7 +137,8 @@ function VcpPage() {
               </select>
             </Field>
             <Field label="Timeframe"><MultiSegmented value={tfs} options={VCP_TFS} label="Timeframe" render={tfLabel} onChange={v => { setTfs(v); setSelectedId(null); }} /></Field>
-            <Field label="Status"><Seg value={status} options={STATUSES} label="Status" render={v => (v === "ALL" ? "All" : v === "breakout" ? "Breakouts" : "Forming")} onChange={v => { setStatus(v); setSelectedId(null); }} /></Field>
+            <Field label="Side"><Seg value={side} options={SIDES} label="Side" render={v => (v === "ALL" ? "All" : v === "long" ? "Long" : "Short")} onChange={v => { setSide(v); setSelectedId(null); }} /></Field>
+            <Field label="Status"><Seg value={status} options={STATUSES} label="Status" render={v => (v === "ALL" ? "All" : v === "breakout" ? "Triggered" : "Forming")} title={v => (v === "breakout" ? "Long breakouts and short breakdowns" : undefined)} onChange={v => { setStatus(v); setSelectedId(null); }} /></Field>
             <Field label="Score">
               <select aria-label="Minimum score" className={selectClass} value={minScore} onChange={e => { setMinScore(Number(e.target.value)); setSelectedId(null); }}>
                 {MIN_SCORES.map(s => <option key={s} value={s}>{s ? `${s}+` : "All scores"}</option>)}
@@ -155,12 +159,13 @@ function VcpPage() {
               <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6 xl:flex xl:gap-x-8">
                 <Stat label="Patterns (55+)" value={all.filter(r => r.score >= 55).length} />
                 <Stat label="Textbook (85+)" value={all.filter(r => r.score >= 85).length} />
-                <Stat label="Breakouts" value={all.filter(r => r.status === "breakout" && r.score >= 55).length} />
+                <Stat label="Long / short" value={`${all.filter(r => r.side === "long" && r.score >= 55).length} / ${all.filter(r => r.side === "short" && r.score >= 55).length}`} />
+                <Stat label="Triggered" value={all.filter(r => r.status === "breakout" && r.score >= 55).length} />
                 <Stat label="Forming" value={all.filter(r => r.status === "forming" && r.score >= 55).length} />
                 <Stat label="By timeframe (55+)" value={<span className="flex flex-wrap gap-x-2.5 text-xs font-normal">{VCP_TFS.map(t => <span key={t}><span className="text-muted-foreground">{tfLabel(t)}</span> {t >= 30 && higherState !== "ready" ? "…" : all.filter(r => r.tf === t && r.score >= 55).length}</span>)}</span>} />
               </div>
               <p className="text-xs text-muted-foreground xl:ml-auto xl:max-w-[360px] xl:text-right">
-                Backtest of the 1/5/10-min rules (8 stocks, 16 sessions of 1-minute data): breakouts lost 0.34R a trade held to 15:15, stop at the last low. 30-min, 1-hr and daily are not backtested. A shape to review, not a signal on its own.
+                Backtest of the 1/5/10-min rules (8 stocks, 16 sessions of 1-minute data): breakouts lost 0.34R a trade held to 15:15, stop at the last low. Whole list, 3–4 Dec, same exits: longs −0.12R, shorts −0.33R a trade. 30-min, 1-hr and daily are not backtested. A shape to review, not a signal on its own.
               </p>
             </section>
 
@@ -180,16 +185,16 @@ function VcpPage() {
                         const on = r.id === selected?.id;
                         return (
                           <tr key={r.id} data-row={r.id} onClick={() => setSelectedId(r.id)} aria-selected={on} className={cn("cursor-pointer border-t border-border hover:bg-accent", on && "bg-primary/5")}>
-                            <td className="px-3 py-2"><b className="font-mono font-semibold">{r.symbol}</b><span className="mt-0.5 block text-[11px] text-muted-foreground">{tfLabel(r.tf)} · {r.contractions.length} contractions</span></td>
+                            <td className="px-3 py-2"><b className="font-mono font-semibold">{r.symbol}</b><span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground"><DirBadge dir={r.side === "long" ? "LONG" : "SHORT"} />{tfLabel(r.tf)} · {r.contractions.length} contractions</span></td>
                             <td className={td}><b className="font-medium">{r.score}</b><span className="block text-[11px] text-muted-foreground">{scoreBand(r.score).label}</span></td>
-                            <td className={td}>{r.status === "breakout" ? <><Pill tone="positive">BO {r.breakoutTime && boWhen(r.tf, r.breakoutTime)}</Pill>{r.breakoutVolX != null && <span className="mt-0.5 block text-[11px] text-muted-foreground">vol {r.breakoutVolX}×</span>}</> : <Pill tone="watch">Forming</Pill>}</td>
+                            <td className={td}>{r.status === "breakout" ? <><Pill tone={r.side === "long" ? "positive" : "failed"}>{r.side === "long" ? "BO" : "BD"} {r.breakoutTime && boWhen(r.tf, r.breakoutTime)}</Pill>{r.breakoutVolX != null && <span className="mt-0.5 block text-[11px] text-muted-foreground">vol {r.breakoutVolX}×</span>}</> : <Pill tone="watch">Forming</Pill>}</td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-auto border-t border-border px-3 py-2 text-[11px] text-muted-foreground">Best 3 non-overlapping patterns per stock and timeframe. Daily patterns: a breakout in the last 5 sessions, or still forming. Scores under 55 barely pass the rules and are hidden by default. ↑ ↓ move through the list.</p>
+                <p className="mt-auto border-t border-border px-3 py-2 text-[11px] text-muted-foreground">Best 3 non-overlapping patterns per stock and timeframe. Daily patterns: triggered in the last 5 sessions, or still forming. BD = breakdown (short). Scores under 55 barely pass the rules and are hidden by default. ↑ ↓ move through the list.</p>
               </section>
 
               <Detail row={selected} stocks={merged.stocks} chart={chartKey ? charts[chartKey] : undefined} chartState={chartState} onTopHeight={setTopHeight}
@@ -199,7 +204,7 @@ function VcpPage() {
         )}
       </AppMain>
       <AppFooter>
-        Bars: Yahoo Finance (.NS tickers). 1, 5 and 10-minute: the Base scanner's 1-minute downloads; 30-minute and 1-hour: 59 days of 5-minute bars (the Base breakouts download); daily: the Base scanner's daily bars. Yahoo's intraday data can miss minutes and prints, so a pattern can differ slightly from another vendor's chart. Detection follows "VCP Scanner Spec" v1.0 (rules R1–R10 and its score); the spec covers 1, 5 and 10 minutes only, so 30-minute, 1-hour and daily use this app's settings for the swing sizes and windows (src/lib/vcp/higher.ts). Best move after the breakout and close vs pivot look ahead: review only. Not trading advice.
+        Bars: Yahoo Finance (.NS tickers). 1, 5 and 10-minute: the Base scanner's 1-minute downloads; 30-minute and 1-hour: 59 days of 5-minute bars (the Base breakouts download); daily: the Base scanner's daily bars. Yahoo's intraday data can miss minutes and prints, so a pattern can differ slightly from another vendor's chart. Detection follows "VCP Scanner Spec" v1.0 (rules R1–R10 and its score). Shorts are this app's addition: the same rules on the chart turned upside down (shrinking rallies after a decline, then a close below the low the last rally started from); the spec covers 1, 5 and 10 minutes only, so 30-minute, 1-hour and daily use this app's settings for the swing sizes and windows (src/lib/vcp/higher.ts). Best move after the breakout and close vs pivot look ahead: review only. Not trading advice.
       </AppFooter>
     </div>
   );
@@ -217,13 +222,14 @@ function Detail({ row, stocks, chart, chartState, nav, onTopHeight }: {
   }, [onTopHeight, row?.id]);
   if (!row) return <section className="rounded-lg border border-border bg-card"><div className="empty-state"><Layers size={20} /><p>Pick a pattern to see its review chart.</p></div></section>;
   const stock = stocks.find(s => s.symbol === row.symbol), band = scoreBand(row.score);
-  const first = row.contractions[0]!, last = row.contractions.at(-1)!;
+  const first = row.contractions[0]!, last = row.contractions.at(-1)!, short = row.side === "short";
+  const on = row.tf === 375 ? "on" : "at", trig = short ? "Breakdown" : "Breakout";
   return (
     <div className="min-w-0 space-y-3">
       <div ref={topRef} className="space-y-3">
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
           <div className="min-w-0">
-            <div className="flex items-baseline gap-2"><b className="font-mono text-lg font-semibold">{row.symbol}</b><span className="text-[10px] text-muted-foreground">NSE</span></div>
+            <div className="flex items-baseline gap-2"><b className="font-mono text-lg font-semibold">{row.symbol}</b><span className="text-[10px] text-muted-foreground">NSE</span><DirBadge dir={short ? "SHORT" : "LONG"} /></div>
             <p className="truncate text-xs text-muted-foreground">{row.name} · {row.sector}</p>
           </div>
           {stock && <div className="ml-auto text-right"><b className="block font-mono text-lg font-semibold tabular-nums">{money(stock.price)}</b><span className={cn("text-xs", upDown(stock.changePct))}>{signed(stock.changePct)} on {row.session}</span></div>}
@@ -237,8 +243,8 @@ function Detail({ row, stocks, chart, chartState, nav, onTopHeight }: {
         </div>
         <section className="overflow-hidden rounded-lg border border-border bg-card">
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-xs text-muted-foreground">
-            <span><b className="font-medium text-foreground">{row.symbol} · {tfLabel(row.tf)} · VCP score {row.score}/100 · {row.status}</b></span>
-            <span className="ml-auto">contractions {row.contractions.map(c => `${c.depthPct}%`).join(" → ")} · vol dry-up {row.volDryUp}{row.maxAfterBreakoutPct != null ? ` · after BO max +${row.maxAfterBreakoutPct}%` : ""} · close {signed(row.closeVsPivotPct)} vs pivot</span>
+            <span><b className="font-medium text-foreground">{row.symbol} · {tfLabel(row.tf)} · {short ? "short" : "long"} VCP · score {row.score}/100 · {row.status === "breakout" ? trig.toLowerCase() : "forming"}</b></span>
+            <span className="ml-auto">contractions {row.contractions.map(c => `${c.depthPct}%`).join(" → ")} · vol dry-up {row.volDryUp}{row.maxAfterBreakoutPct != null ? ` · after ${short ? "BD max −" : "BO max +"}${row.maxAfterBreakoutPct}%` : ""} · close {signed(row.closeVsPivotPct)} vs {short ? "breakdown level" : "pivot"}</span>
           </div>
           {chart ? <VcpChart data={chart} row={row} /> : (
             <div className="empty-state h-[380px] xl:h-[520px]">{chartState === "error" ? <p>Could not load this chart from Yahoo Finance.</p> : <><LoaderCircle className="animate-spin" size={18} /><p>Loading chart…</p></>}</div>
@@ -247,19 +253,28 @@ function Detail({ row, stocks, chart, chartState, nav, onTopHeight }: {
         </section>
       </div>
       <div className="grid gap-3 lg:grid-cols-3">
-        <Panel title="Contractions" aside={`${row.contractions.length} · swing set ${row.swingSet}`}>
+        <Panel title={short ? "Contractions (rallies)" : "Contractions"} aside={`${row.contractions.length} · swing set ${row.swingSet}`}>
           <ul className="space-y-2 px-3 py-2.5 text-xs">
             {row.contractions.map((c, k) => (
               <li key={k} className="flex items-start gap-2">
                 <b className="w-7 shrink-0 font-mono text-[#2563eb]">C{k + 1}</b>
-                <span><b className="font-medium">{c.depthPct}% deep{c.tentative ? " (still forming)" : ""}</b><span className="block text-[11px] text-muted-foreground">{money(c.high)} {row.tf === 375 ? "on" : "at"} {when(row.tf, c.highTime)} → {money(c.low)} {row.tf === 375 ? "on" : "at"} {when(row.tf, c.lowTime)}</span></span>
+                <span><b className="font-medium">{c.depthPct}% {short ? "rally" : "deep"}{c.tentative ? " (still forming)" : ""}</b><span className="block text-[11px] text-muted-foreground">{short
+                  ? <>{money(c.low)} {on} {when(row.tf, c.lowTime)} → {money(c.high)} {on} {when(row.tf, c.highTime)}</>
+                  : <>{money(c.high)} {on} {when(row.tf, c.highTime)} → {money(c.low)} {on} {when(row.tf, c.lowTime)}</>}</span></span>
               </li>
             ))}
           </ul>
-          <Points items={[{ text: `Last contraction is ${Math.round((last.depthPct / first.depthPct) * 100)}% of the first (must be 60% or less).` }]} />
+          <Points items={[{ text: `Last ${short ? "rally" : "contraction"} is ${Math.round((last.depthPct / first.depthPct) * 100)}% of the first (must be 60% or less).` }]} />
         </Panel>
-        <Panel title="Levels" aside={row.status === "breakout" ? <Pill tone="positive">Breakout {row.breakoutTime && when(row.tf, row.breakoutTime)}</Pill> : <Pill tone="watch">Forming</Pill>}>
-          <Metrics items={[
+        <Panel title="Levels" aside={row.status === "breakout" ? <Pill tone={short ? "failed" : "positive"}>{trig} {row.breakoutTime && when(row.tf, row.breakoutTime)}</Pill> : <Pill tone="watch">Forming</Pill>}>
+          <Metrics items={short ? [
+            ["Base low", money(row.baseHigh)],
+            ["Base start", when(row.tf, row.start)],
+            ["Breakdown level (trigger)", money(row.pivot)],
+            ["Last rally high (stop)", money(row.lastLow), "text-failed"],
+            ["Risk, trigger to stop", `${((row.lastLow / row.pivot - 1) * 100).toFixed(2)}%`],
+            ["Breakdown volume", row.breakoutVolX != null ? `${row.breakoutVolX}× the base` : "–"],
+          ] : [
             ["Base high (H0)", money(row.baseHigh)],
             ["Base start", when(row.tf, row.start)],
             ["Pivot (trigger)", money(row.pivot)],
@@ -267,16 +282,20 @@ function Detail({ row, stocks, chart, chartState, nav, onTopHeight }: {
             ["Risk, pivot to last low", `${((1 - row.lastLow / row.pivot) * 100).toFixed(2)}%`],
             ["Breakout volume", row.breakoutVolX != null ? `${row.breakoutVolX}× the base` : "–"],
           ]} />
-          <Points items={[row.status === "breakout"
-            ? { text: `Broke out ${row.tf === 375 ? "on" : "at"} ${row.breakoutTime && when(row.tf, row.breakoutTime)}: the first close above ${money(row.pivot)}.` }
-            : { text: `Watch: alert on a ${tfLabel(row.tf)} close above ${money(row.pivot)}; the pattern fails below ${money(row.lastLow)}.` }]} />
+          <Points items={[short
+            ? (row.status === "breakout"
+              ? { text: `Broke down ${on} ${row.breakoutTime && when(row.tf, row.breakoutTime)}: the first close below ${money(row.pivot)}.` }
+              : { text: `Watch: alert on a ${tfLabel(row.tf)} close below ${money(row.pivot)}; the pattern fails above ${money(row.lastLow)}.` })
+            : (row.status === "breakout"
+              ? { text: `Broke out ${on} ${row.breakoutTime && when(row.tf, row.breakoutTime)}: the first close above ${money(row.pivot)}.` }
+              : { text: `Watch: alert on a ${tfLabel(row.tf)} close above ${money(row.pivot)}; the pattern fails below ${money(row.lastLow)}.` })]} />
         </Panel>
         <Panel title="Score" aside={<Pill tone={row.score >= 85 ? "positive" : row.score >= 70 ? "watch" : "neutral"}>{row.score}/100 · {band.label}</Pill>}>
           <Metrics items={[
-            ["Prior advance", `${row.priorAdvancePct}%`],
+            [short ? "Prior decline" : "Prior advance", `${row.priorAdvancePct}%`],
             ["Volume dry-up", `${row.volDryUp} (below 1 = drying up)`],
-            ["Best move after BO (review)", row.maxAfterBreakoutPct != null ? `+${row.maxAfterBreakoutPct}%` : "–", "text-positive"],
-            ["Close vs pivot (review)", signed(row.closeVsPivotPct), upDown(row.closeVsPivotPct)],
+            [short ? "Best move after BD (review)" : "Best move after BO (review)", row.maxAfterBreakoutPct != null ? `${short ? "−" : "+"}${row.maxAfterBreakoutPct}%` : "–", "text-positive"],
+            [short ? "Close vs breakdown (review)" : "Close vs pivot (review)", signed(row.closeVsPivotPct), upDown(short ? -row.closeVsPivotPct : row.closeVsPivotPct)],
           ]} />
           <Points items={[{ text: band.note }]} />
         </Panel>

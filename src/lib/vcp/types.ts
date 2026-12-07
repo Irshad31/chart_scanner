@@ -6,8 +6,12 @@ export type VcpTf = 1 | 5 | 10 | 30 | 60 | 375;
 export const VCP_TFS: readonly VcpTf[] = [1, 5, 10, 30, 60, 375];
 export const tfLabel = (tf: number) => (tf === 375 ? "1-day" : tf === 60 ? "1-hr" : `${tf}-min`);
 
-/** One candidate from scanVCP, with the stock it belongs to. */
-export type VcpRow = Candidate & { id: string; symbol: string; name: string; sector: string; tf: VcpTf; session: string };
+/** long = the spec's VCP; short = the same pattern upside down (src/lib/vcp/short.ts), where baseHigh is the base low, pivot the breakdown level and lastLow the stop above. */
+export type VcpSide = "long" | "short";
+export const VCP_SIDES: readonly VcpSide[] = ["long", "short"];
+
+/** One candidate from scanVCP / scanVCPShort, with the stock it belongs to. */
+export type VcpRow = Candidate & { id: string; side: VcpSide; symbol: string; name: string; sector: string; tf: VcpTf; session: string };
 
 export type VcpResult = {
   session: string; sessions: string[]; asOf: string;

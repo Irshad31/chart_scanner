@@ -5,6 +5,7 @@
 // and longer windows for where a base may start and when it must complete.
 // Input bars may be 5-minute (for 30m and 1h) or daily (stamped 09:15 IST); scanVCP buckets them.
 import { scanVCP, type Bar, type TfResult } from "./vcp.ts";
+import { scanVCPShort } from "./short.ts";
 
 export type HigherTf = 30 | 60 | 375; // 375 minutes = one NSE session, i.e. daily bars
 export const HIGHER_TFS: readonly HigherTf[] = [30, 60, 375];
@@ -22,14 +23,14 @@ const dayNo = (ts: number) => Math.floor((ts + 19800) / 86400);
 const at915 = (day: number) => day * 86400 - 19800 + 33300;
 const dayNoOf = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86400000;
 
-/** Scan one higher timeframe for the target session. `bars` ascending; returns null without enough history. */
-export function scanHigher(bars: Bar[], tf: HigherTf, target: string): TfResult | null {
+/** Scan one higher timeframe for the target session, long or short (./short.ts). `bars` ascending; returns null without enough history. */
+export function scanHigher(bars: Bar[], tf: HigherTf, target: string, side: "long" | "short" = "long"): TfResult | null {
   const H = HIGHER[tf], t = dayNoOf(target), days: number[] = [];
   for (const b of bars) { const d = dayNo(b[0]); if (d !== days.at(-1)) days.push(d); }
   const k = days.indexOf(t);
   if (k < H.focusSessions + 2) return null;
   const from = days[Math.max(0, k - H.dataSessions)]!, input = bars.filter(b => { const d = dayNo(b[0]); return d >= from && d <= t; });
-  return scanVCP(input, {
+  return (side === "short" ? scanVCPShort : scanVCP)(input, {
     tfs: [tf], winStart: at915(days[Math.max(0, k - H.winSessions)]!), focusStart: at915(days[k - H.focusSessions]!),
     pivotN: { [tf]: H.pivotN }, zz: { [tf]: H.zz }, noiseMult: { [tf]: H.noiseMult }, minBars: { [tf]: H.minBars },
   })[0] ?? null;

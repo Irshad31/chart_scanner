@@ -13,7 +13,8 @@ const dm = (d: string) => `${Number(d.slice(8, 10))} ${MON[Number(d.slice(5, 7))
 const stamp = (tf: number, d: string) => (tf === 375 ? dm(d) : tf >= 30 ? `${dm(d)} ${d.slice(11)}` : d.slice(11));
 const LINE = "#2563eb", PIVOT = "#ea580c", BO = "#7c3aed", MUTED = "var(--muted-foreground)";
 
-/** Review chart for one VCP candidate (spec Section 8): candles and volume, contraction lines, pivot line, breakout marker. */
+/** Review chart for one VCP candidate (spec Section 8): candles and volume, contraction lines, pivot line, breakout marker.
+ *  Short patterns: contractions are rallies (labelled at their highs), the pivot is the breakdown level and the marker sits above the breakdown bar. */
 export function VcpChart({ data, row }: { data: ChartData; row: VcpRow | null }) {
   const { rows, domain, volMax, sessionStart } = useMemo(() => {
     const rows = data.bars.map(b => ({ ...b }));
@@ -23,6 +24,7 @@ export function VcpChart({ data, row }: { data: ChartData; row: VcpRow | null })
   }, [data, row]);
   const shown = new Set(rows.map(r => r.date));
   const bo = row?.breakoutTs != null ? rows.find(r => r.ts === row.breakoutTs) : undefined;
+  const short = row?.side === "short";
   return (
     <div className="h-[380px] w-full xl:h-[520px]">
       <ResponsiveContainer width="100%" height="100%">
@@ -39,18 +41,18 @@ export function VcpChart({ data, row }: { data: ChartData; row: VcpRow | null })
           <Bar yAxisId="vol" dataKey="volume" fill="var(--chart-volume)" opacity={0.35} isAnimationActive={false} />
           {sessionStart && data.tf !== 375 && <ReferenceLine yAxisId="price" x={sessionStart} stroke={MUTED} strokeDasharray="2 4" />}
           <Customized component={Candles} />
-          {row && <ReferenceLine yAxisId="price" y={row.pivot} stroke={PIVOT} strokeDasharray="5 4" strokeWidth={1.3} label={{ value: `pivot ${row.pivot}`, position: "insideTopRight", fontSize: 10, fill: PIVOT }} />}
+          {row && <ReferenceLine yAxisId="price" y={row.pivot} stroke={PIVOT} strokeDasharray="5 4" strokeWidth={1.3} label={{ value: `${short ? "breakdown" : "pivot"} ${row.pivot}`, position: short ? "insideBottomRight" : "insideTopRight", fontSize: 10, fill: PIVOT }} />}
           {row?.contractions.map((c, k) => {
             const a = istDate(c.highTs), b = istDate(c.lowTs);
             if (!shown.has(a) || !shown.has(b)) return null;
             return [
               <ReferenceLine key={`l${k}`} yAxisId="price" segment={[{ x: a, y: c.high }, { x: b, y: c.low }]} stroke={LINE} strokeWidth={1.6} strokeDasharray={c.tentative ? "4 3" : undefined} ifOverflow="extendDomain" />,
-              <ReferenceDot key={`h${k}`} yAxisId="price" x={a} y={c.high} r={2.5} fill={LINE} stroke="none" />,
-              <ReferenceDot key={`d${k}`} yAxisId="price" x={b} y={c.low} r={2.5} fill={LINE} stroke="none" label={{ value: `C${k + 1} ${c.depthPct}%`, position: "bottom", fontSize: 10, fill: LINE }} />,
+              <ReferenceDot key={`h${k}`} yAxisId="price" x={a} y={c.high} r={2.5} fill={LINE} stroke="none" {...(short ? { label: { value: `C${k + 1} ${c.depthPct}%`, position: "top" as const, fontSize: 10, fill: LINE } } : {})} />,
+              <ReferenceDot key={`d${k}`} yAxisId="price" x={b} y={c.low} r={2.5} fill={LINE} stroke="none" {...(short ? {} : { label: { value: `C${k + 1} ${c.depthPct}%`, position: "bottom" as const, fontSize: 10, fill: LINE } })} />,
             ];
           })}
-          {bo && row && <ReferenceDot yAxisId="price" x={bo.date} y={bo.low} r={5} fill={BO} stroke="var(--background)" strokeWidth={1.5}
-            label={{ value: `BO ${stamp(data.tf, bo.date)}${row.breakoutVolX != null ? ` (vol ${row.breakoutVolX}×)` : ""}`, position: "bottom", fontSize: 10, fill: BO }} />}
+          {bo && row && <ReferenceDot yAxisId="price" x={bo.date} y={short ? bo.high : bo.low} r={5} fill={BO} stroke="var(--background)" strokeWidth={1.5}
+            label={{ value: `${short ? "BD" : "BO"} ${stamp(data.tf, bo.date)}${row.breakoutVolX != null ? ` (vol ${row.breakoutVolX}×)` : ""}`, position: short ? "top" : "bottom", fontSize: 10, fill: BO }} />}
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -61,8 +63,8 @@ export function VcpLegend() {
   const line = (color: string, label: string, dashed = false) => <span className="flex items-center gap-1"><i className="block w-3.5" style={{ borderTop: `2px ${dashed ? "dashed" : "solid"} ${color}` }} />{label}</span>;
   return (
     <div className="flex flex-wrap items-center gap-3 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
-      {line(LINE, "Contraction (high to low)")}{line(LINE, "Still forming", true)}{line(PIVOT, "Pivot", true)}
-      <span className="flex items-center gap-1"><i className="block size-2 rounded-full" style={{ background: BO }} />Breakout bar</span>
+      {line(LINE, "Contraction (long: pullback, short: rally)")}{line(LINE, "Still forming", true)}{line(PIVOT, "Pivot / breakdown level", true)}
+      <span className="flex items-center gap-1"><i className="block size-2 rounded-full" style={{ background: BO }} />Breakout / breakdown bar</span>
     </div>
   );
 }

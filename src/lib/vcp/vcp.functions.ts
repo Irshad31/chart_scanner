@@ -5,11 +5,13 @@ import { scannerStocks } from "@/lib/base-scanner/stocks";
 import type { Candle, RawStock } from "@/lib/base-scanner/types";
 import { fetchBars } from "@/lib/base-scanner/yahoo";
 import { cachedLong, loadLong } from "@/lib/breakout/bases.functions";
-import type { VcpBar, VcpChart, VcpResult, VcpRow, VcpTf } from "./types";
+import { VCP_SIDES, type VcpBar, type VcpChart, type VcpResult, type VcpRow, type VcpSide, type VcpTf } from "./types";
 import { aggregate, scanVCP, type Bar } from "./vcp";
 import { HIGHER, scanHigher, type HigherTf } from "./higher";
+import { scanVCPShort } from "./short";
 
-// Service wrapper (spec Section 3.2) over the existing data layer. Two scan groups, so the
+// Service wrapper (spec Section 3.2) over the existing data layer. Every scan runs twice: long
+// (the spec) and short (the same pattern upside down, ./short.ts). Two scan groups, so the
 // quick one shows first:
 // - intraday (1/5/10 min, the spec): the Base scanner's Yahoo 1-minute downloads (about 4–5
 //   sessions). Per stock and target session: bars = target day + the previous session (base
@@ -58,8 +60,9 @@ async function scanIntraday(offset: number, refresh: boolean): Promise<VcpResult
     scanned++;
     const q = quote(s, session, days[k - 1]);
     if (q) stocks.push(q);
-    for (const r of scanVCP(bars, { winStart: at915(days[k - 1]!), focusStart: at915(session) }))
-      for (const c of r.top) rows.push({ ...c, id: `${s.symbol}|${r.tf}|${c.startTs}`, symbol: s.symbol, name: s.name, sector: s.sector, tf: r.tf as VcpTf, session });
+    for (const side of VCP_SIDES)
+      for (const r of (side === "short" ? scanVCPShort : scanVCP)(bars, { winStart: at915(days[k - 1]!), focusStart: at915(session) }))
+        for (const c of r.top) rows.push({ ...c, id: `${s.symbol}|${side}|${r.tf}|${c.startTs}`, side, symbol: s.symbol, name: s.name, sector: s.sector, tf: r.tf as VcpTf, session });
   }
   return remember(key, `intraday|${m1.at}|`, { session, sessions, asOf: lastDate(m1.stocks, session), rows: rows.sort((a, b) => b.score - a.score), stocks, scanned, requested: scannerStocks().length, generatedAt: new Date().toISOString() });
 }
@@ -84,8 +87,8 @@ async function higherScan(L: Awaited<ReturnType<typeof loadLong>>, d1: Awaited<R
   const daily = new Map(d1.stocks.map(s => [s.symbol, s.candles]));
   const rows: VcpRow[] = [], stocks: VcpResult["stocks"] = [];
   let scanned = 0;
-  const push = (s: RawStock, tf: HigherTf, r: ReturnType<typeof scanHigher>) => {
-    for (const c of r?.top ?? []) rows.push({ ...c, id: `${s.symbol}|${tf}|${c.startTs}`, symbol: s.symbol, name: s.name, sector: s.sector, tf, session });
+  const push = (s: RawStock, tf: HigherTf, run: (side: VcpSide) => ReturnType<typeof scanHigher>) => {
+    for (const side of VCP_SIDES) for (const c of run(side)?.top ?? []) rows.push({ ...c, id: `${s.symbol}|${side}|${tf}|${c.startTs}`, side, symbol: s.symbol, name: s.name, sector: s.sector, tf, session });
   };
   for (const [i, s] of L.stocks.entries()) {
     if (i % 10 === 9) await new Promise(r => setTimeout(r, 0)); // a few seconds of work: let other requests (the 1/5/10-min scan) run in between
@@ -96,10 +99,10 @@ async function higherScan(L: Awaited<ReturnType<typeof loadLong>>, d1: Awaited<R
     if (q) stocks.push(q);
     const from = days[Math.max(0, k - Math.max(HIGHER[30].dataSessions, HIGHER[60].dataSessions))]!; // only the history the 30/60-min scans use
     const bars = toBars(s.candles.filter(b => { const d = dayOf(b); return d >= from && d <= session; }));
-    push(s, 30, scanHigher(bars, 30, session));
-    push(s, 60, scanHigher(bars, 60, session));
+    push(s, 30, side => scanHigher(bars, 30, session, side));
+    push(s, 60, side => scanHigher(bars, 60, session, side));
     const d = daily.get(s.symbol);
-    if (d?.length) push(s, 375, scanHigher(toBars(d.filter(b => dayOf(b) <= session)), 375, session));
+    if (d?.length) { const db = toBars(d.filter(b => dayOf(b) <= session)); push(s, 375, side => scanHigher(db, 375, session, side)); }
   }
   return remember(key, `higher|${L.at}|${d1.at}|`, { session, sessions, asOf: lastDate(L.stocks, session), rows: rows.sort((a, b) => b.score - a.score), stocks, scanned, requested: scannerStocks().length, generatedAt: new Date().toISOString() });
 }
