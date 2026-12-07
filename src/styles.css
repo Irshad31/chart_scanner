@@ -197,13 +197,6 @@
     accent-color: var(--color-primary);
   }
 
-  /* Phones: leave room for the page tabs fixed at the bottom of the screen. */
-  @media (max-width: 767px) {
-    body {
-      padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;

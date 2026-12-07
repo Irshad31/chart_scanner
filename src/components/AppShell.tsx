@@ -1,9 +1,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Activity, BoxSelect, Boxes, Crosshair, Flag, Layers, LayoutList, Star, Table2, TrendingUp, Zap, type LucideIcon } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Activity, BoxSelect, Boxes, Check, ChevronDown, Crosshair, Flag, Layers, LayoutList, Star, Table2, TrendingDown, TrendingUp, Zap, type LucideIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ScreenerSync } from "@/components/ScreenerSync";
 import { marketPhase } from "@/lib/display";
+import { loadIndexBias } from "@/lib/index-bias/bias.functions";
+import type { IndexBiasPair } from "@/lib/index-bias/bias.functions";
+import type { BiasResult } from "@/lib/index-bias/ema";
 import { cn } from "@/lib/utils";
 
 type Page = "/sector-charts" | "/sector-overview" | "/leadership-board" | "/near-highs" | "/market-breadth" | "/base-scanner" | "/intraday" | "/vcp" | "/bases" | "/cheat-entry";
@@ -37,9 +42,64 @@ function MarketStatus() {
   );
 }
 
+/** NIFTY 500 EMA 10 vs EMA 21 on two charts, intraday (5-min) and daily: above = longs favoured, below = shorts. Re-checked every minute. */
+function IndexBias() {
+  const load = useServerFn(loadIndexBias);
+  const [b, setB] = useState<IndexBiasPair | null>(null);
+  useEffect(() => {
+    let live = true;
+    const get = () => load().then(r => { if (live) setB(r); }).catch(() => {});
+    void get();
+    const t = setInterval(get, 60_000);
+    return () => { live = false; clearInterval(t); };
+  }, [load]);
+  if (!b) return null;
+  return <>{b.intraday && <BiasBadge b={b.intraday} label="Intraday" short="5m" chart="5-min" daily={false} />}{b.daily && <BiasBadge b={b.daily} label="Daily" short="1D" chart="daily" daily />}</>;
+}
+
+function BiasBadge({ b, label, short, chart, daily }: { b: BiasResult; label: string; short: string; chart: string; daily: boolean }) {
+  const long = b.bias === "long", Icon = long ? TrendingUp : TrendingDown, n = (x: number) => x.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const day = b.at.slice(0, 10), since = b.since && (daily ? b.since.slice(0, 10) : b.since.slice(0, 10) === day ? b.since.slice(11) : b.since);
+  const tip = `${label}: ${long ? "longs" : "shorts"} favoured. NIFTY 500, ${chart}: EMA 10 ${n(b.ema10)} ${long ? ">" : "<"} EMA 21 ${n(b.ema21)} · last ${n(b.close)} ${daily ? `on ${day}` : `at ${b.at.slice(11)} on ${day}`}${since ? ` · since ${since}` : ""}`;
+  return (
+    <span title={tip} aria-label={tip}
+      className={cn("flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium", long ? "bg-positive/10 text-positive" : "bg-failed/10 text-failed")}>
+      <span className="text-[10px] font-normal opacity-80"><span className="xl:hidden">{short}</span><span className="hidden xl:inline">{label}</span></span>
+      <Icon size={13} /><span className="hidden sm:inline">{long ? "Longs" : "Shorts"}</span>
+    </span>
+  );
+}
+
+/** All pages in one dropdown: the button shows the page you are on. */
+function PageMenu({ page }: { page: Page }) {
+  const current = PAGES.find(p => p.to === page) ?? PAGES[0]!, CurrentIcon = current.icon;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="ml-1 flex h-9 min-w-0 items-center gap-2 rounded-md border border-border bg-card px-3 text-[13px] font-medium shadow-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent xl:ml-4" aria-label={`Page: ${current.label}. Open the page menu`}>
+        <CurrentIcon size={15} className="shrink-0 text-primary" />
+        <span className="truncate">{current.label}</span>
+        <ChevronDown size={14} className="shrink-0 text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" sideOffset={6} className="w-56">
+        {PAGES.map(p => {
+          const on = p.to === page, Icon = p.icon;
+          return (
+            <DropdownMenuItem key={p.to} asChild>
+              <Link to={p.to} aria-current={on ? "page" : undefined} className={cn("flex cursor-pointer items-center gap-2.5 text-[13px]", on && "font-medium text-primary")}>
+                <Icon size={15} className={on ? "text-primary" : "text-muted-foreground"} />
+                <span className="flex-1">{p.label}</span>
+                {on && <Check size={14} />}
+              </Link>
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /**
  * Header on every page: brand, page tabs, market status, Screener sync and theme.
- * Below md the tabs move to a bar fixed at the bottom of the screen.
  * `extra`: page-specific status shown on wide screens (e.g. the index change).
  */
 export function AppHeader({ page, extra }: { page: Page; extra?: ReactNode }) {
@@ -49,46 +109,23 @@ export function AppHeader({ page, extra }: { page: Page; extra?: ReactNode }) {
         <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-3 md:px-6">
           <Link to="/sector-charts" className="flex shrink-0 items-center gap-2.5" aria-label="NSE Sector Charts home">
             <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground"><Boxes size={17} /></span>
-            <b className="text-sm font-semibold md:hidden xl:inline">NSE Sector Charts</b>
+            <b className="hidden text-sm font-semibold sm:inline">NSE Sector Charts</b>
           </Link>
-          <nav aria-label="Pages" className="ml-2 hidden h-full items-stretch md:flex xl:ml-6">
-            {PAGES.map(p => {
-              const on = p.to === page, Icon = p.icon;
-              return (
-                <Link key={p.to} to={p.to} aria-current={on ? "page" : undefined} title={p.label}
-                  className={cn("relative flex items-center gap-1.5 px-2 text-[13px] font-medium transition-colors lg:px-3",
-                    on ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                  <Icon size={14} className={cn("hidden lg:block", on && "text-primary")} />
-                  <span className={cn("whitespace-nowrap", !extra && "min-[1600px]:hidden")}>{p.short}</span>{!extra && <span className="hidden whitespace-nowrap min-[1600px]:inline">{p.label}</span>}
-                  {on && <i className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" />}
-                </Link>
-              );
-            })}
-          </nav>
+          <PageMenu page={page} />
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             {extra && <span className="hidden items-center gap-1.5 text-xs text-muted-foreground 2xl:flex">{extra}</span>}
+            <IndexBias />
             <MarketStatus />
             <ScreenerSync />
             <ThemeToggle />
           </div>
         </div>
       </header>
-      <nav aria-label="Pages" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {PAGES.map(p => {
-          const on = p.to === page, Icon = p.icon;
-          return (
-            <Link key={p.to} to={p.to} aria-current={on ? "page" : undefined}
-              className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium", on ? "text-primary" : "text-muted-foreground")}>
-              <Icon size={18} /><span className="truncate">{p.short}</span>
-            </Link>
-          );
-        })}
-      </nav>
     </>
   );
 }
 
-/** Main content column, as wide as the header. (Room for the mobile tab bar: body padding in styles.css.) */
+/** Main content column, as wide as the header. */
 export function AppMain({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <main className={cn("mx-auto max-w-[1600px] space-y-3 px-3 pb-6 pt-4 md:px-6 md:pt-5", className)}>
