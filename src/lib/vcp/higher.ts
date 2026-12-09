@@ -32,6 +32,6 @@ export function scanHigher(bars: Bar[], tf: HigherTf, target: string, side: "lon
   const from = days[Math.max(0, k - H.dataSessions)]!, input = bars.filter(b => { const d = dayNo(b[0]); return d >= from && d <= t; });
   return (side === "short" ? scanVCPShort : scanVCP)(input, {
     tfs: [tf], winStart: at915(days[Math.max(0, k - H.winSessions)]!), focusStart: at915(days[k - H.focusSessions]!),
-    pivotN: { [tf]: H.pivotN }, zz: { [tf]: H.zz }, noiseMult: { [tf]: H.noiseMult }, minBars: { [tf]: H.minBars },
+    pivotN: { [tf]: H.pivotN }, zz: { [tf]: H.zz }, noiseMult: { [tf]: H.noiseMult }, minBars: { [tf]: H.minBars }, clean: true,
   })[0] ?? null;
 }

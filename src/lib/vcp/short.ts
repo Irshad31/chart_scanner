@@ -30,6 +30,14 @@ export function scanVCPShort(raw: Bar[], cfg: ScanConfig): TfResult[] {
   });
 }
 
+// The clean-VCP reasons (vcp.ts cleanWhy) as they read on the real, unflipped chart.
+const SHORT_WHY: Record<string, string> = {
+  "a later high is above the base high (a range, not a base)": "a later low is below the base low (a range, not a base)",
+  "a pullback starts in the lower half of the base (a rebound, not a base)": "a rally starts in the upper half of the base (a pullback, not a base)",
+  "a pullback is not smaller than the one before": "a rally is not smaller than the one before",
+  "the last pullback is smaller than a typical bar (the stop sits in noise)": "the last rally is smaller than a typical bar (the stop sits in noise)",
+};
+
 function mapBack(k: Candidate, B: Bar[], bar: (ts: number) => Bar): Candidate {
   // In the flipped series a contraction runs from a high (= the rally's real low) to a low (= its real high).
   const contractions = k.contractions.map(c => ({
@@ -47,5 +55,6 @@ function mapBack(k: Candidate, B: Bar[], bar: (ts: number) => Bar): Candidate {
     priorAdvancePct: r2((1 - 1 / (1 + k.priorAdvancePct / 100)) * 100),
     maxAfterBreakoutPct: maxAfter,
     closeVsPivotPct: r2((B[B.length - 1]![4] / pivot - 1) * 100),
+    ...(k.notClean ? { notClean: SHORT_WHY[k.notClean] ?? k.notClean } : {}),
   };
 }

@@ -91,3 +91,57 @@ test("short control: the long synthetic (an uptrend) gives no short pattern on 5
   assert.equal(res.find(r => r.tf === 5)!.top.length, 0);
   assert.equal(res.find(r => r.tf === 10)!.top.length, 0);
 });
+
+// ---- Clean VCP (this app's stricter shape, vcp.ts cleanWhy; off by default, so the spec tests above are unchanged)
+function shaped(k: Array<[number, number]>): Bar[] {
+  const rnd = seeded(1), target = series(k), bars: Bar[] = [];
+  let price = k[0]![1];
+  for (let i = 0; i < 750; i++) {
+    const t = i < 375 ? d3 + i * 60 : d4 + (i - 375) * 60, c = target(i) + rnd() * 0.06, o = price;
+    const h = Math.max(o, c) + Math.abs(rnd()) * 0.04, l = Math.min(o, c) - Math.abs(rnd()) * 0.04;
+    let v = 1000 * (1 + rnd() * 0.5); if (i >= 530 && i < 665) v *= 0.5; if (i >= 665 && i < 670) v *= 3;
+    bars.push([t, o, h, l, c, Math.round(v)]); price = c;
+  }
+  return bars;
+}
+const withKnot = (at: number, p: number) => knots.map(([k, v]) => [k, k === at ? p : v] as [number, number]);
+
+test("clean off (the default): candidates carry no clean fields, so the spec's output is unchanged", () => {
+  for (const r of scanVCP(synthetic(), { winStart: d3, focusStart: d4 })) for (const c of r.top) { assert.equal("clean" in c, false); assert.equal("notClean" in c, false); }
+});
+
+test("clean on: the spec's synthetic VCP is clean, with the same best candidate as without", () => {
+  const spec = scanVCP(synthetic(), { winStart: d3, focusStart: d4 }), clean = scanVCP(synthetic(), { winStart: d3, focusStart: d4, clean: true });
+  for (const [i, r] of clean.entries()) {
+    assert.equal(r.top[0]!.clean, true, `${r.tf}m`);
+    assert.equal(r.top[0]!.notClean, null);
+    assert.equal(r.top[0]!.score, spec[i]!.top[0]!.score);
+    assert.equal(r.top[0]!.pivot, spec[i]!.top[0]!.pivot);
+  }
+});
+
+test("clean on: a range (a later high above the base high) is not clean; the base from the higher high is", () => {
+  for (const r of scanVCP(shaped(withKnot(530, 106.3)), { winStart: d3, focusStart: d4, clean: true })) {
+    const wide = r.top.find(c => c.baseHigh === 105.98)!, fromTop = r.top.find(c => c.baseHigh === 106.34)!;
+    assert.equal(wide.clean, false, `${r.tf}m`);
+    assert.match(wide.notClean!, /later high is above the base high/);
+    assert.equal(fromTop.clean, true, `${r.tf}m`);
+    assert.deepEqual(fromTop.contractions.map(c => c.depthPct), [1.56, 0.52]);
+  }
+});
+
+test("clean on: a rebound (a deep drop, then rallies starting low in the base) is not clean", () => {
+  const rebound: Array<[number, number]> = [[0, 100], [200, 104], [300, 103], [375, 104], [420, 106], [480, 102], [530, 103.5], [570, 102.7], [610, 104.9], [640, 104.4], [665, 105.5], [700, 107.5], [749, 107]];
+  for (const r of scanVCP(shaped(rebound), { winStart: d3, focusStart: d4, clean: true })) {
+    assert.ok(r.top.length, `${r.tf}m has a candidate`);
+    for (const c of r.top) { assert.equal(c.clean, false); assert.match(c.notClean!, /lower half of the base/); }
+  }
+});
+
+test("clean on, short: the mirrored synthetic is clean and the reasons read as rallies", () => {
+  for (const r of scanVCPShort(mirror(synthetic()), { winStart: d3, focusStart: d4, clean: true })) assert.equal(r.top[0]!.clean, true, `${r.tf}m`);
+  for (const r of scanVCPShort(mirror(shaped(withKnot(530, 106.3))), { winStart: d3, focusStart: d4, clean: true })) {
+    const wide = r.top.find(c => c.clean === false)!;
+    assert.match(wide.notClean!, /later low is below the base low/);
+  }
+});

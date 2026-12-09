@@ -52,6 +52,8 @@ const ORDER: Record<SortId, (a: VcpRow, b: VcpRow) => number> = {
   name: (a, b) => a.symbol.localeCompare(b.symbol) || byScore(a, b),
 };
 /** Candidate times are "MM/DD HH:MM": the time on intraday charts (breakouts fall on the session), the date on daily ones. */
+/** Clean = this app's stricter VCP shape (vcp.ts cleanWhy); all = every pattern the spec's rules accept. */
+const SHAPES = ["clean", "all"] as const;
 const boWhen = (tf: number, t: string) => (tf === 375 ? t.slice(0, 5) : t.slice(6));
 const when = (tf: number, t: string) => (tf === 375 ? t.slice(0, 5) : t);
 
@@ -67,6 +69,7 @@ function VcpPage() {
   const [side, setSide] = useState<(typeof SIDES)[number]>("ALL");
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("forming");
   const [minScore, setMinScore] = useState<number>(55);
+  const [shape, setShape] = useState<(typeof SHAPES)[number]>("clean");
   const [sort, setSort] = useState<SortId>("score");
   const [q, setQ] = useState("");
   const [sector, setSector] = useState("ALL");
@@ -107,8 +110,8 @@ function VcpPage() {
   }, [result, higher]);
   // Every filter but sector; the sector list (with counts) is built from these rows.
   const base = useMemo(() => merged.rows.filter(r =>
-    (!tfs.length || tfs.includes(r.tf)) && (side === "ALL" || r.side === side) && (status === "ALL" || r.status === status) && r.score >= minScore &&
-    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tfs, side, status, minScore, q]);
+    (!tfs.length || tfs.includes(r.tf)) && (side === "ALL" || r.side === side) && (status === "ALL" || r.status === status) && r.score >= minScore && (shape === "all" || r.clean !== false) &&
+    `${r.symbol} ${r.name} ${r.sector}`.toLowerCase().includes(q.toLowerCase())), [merged, tfs, side, status, minScore, shape, q]);
   const sectors = useMemo(() => {
     const n = new Map<string, number>();
     for (const r of base) n.set(r.sector, (n.get(r.sector) ?? 0) + 1);
@@ -173,6 +176,8 @@ function VcpPage() {
             <Field label="Timeframe"><MultiSegmented value={tfs} options={VCP_TFS} label="Timeframe" render={tfLabel} onChange={v => { setTfs(v); setSelectedId(null); }} /></Field>
             <Field label="Side"><Seg value={side} options={SIDES} label="Side" render={v => (v === "ALL" ? "All" : v === "long" ? "Long" : "Short")} onChange={v => { setSide(v); setSelectedId(null); }} /></Field>
             <Field label="Status"><Seg value={status} options={STATUSES} label="Status" render={v => (v === "ALL" ? "All" : v === "breakout" ? "Triggered" : "Forming")} title={v => (v === "breakout" ? "Long breakouts and short breakdowns" : undefined)} onChange={v => { setStatus(v); setSelectedId(null); }} /></Field>
+            <Field label="Shape"><Seg value={shape} options={SHAPES} label="Shape" render={v => (v === "clean" ? "Clean VCP" : "All (spec)")}
+              title={v => (v === "clean" ? "Every pullback starts near the top of the base, each is smaller than the last, the last is more than a bar's noise" : "Everything the spec's rules R1–R10 accept, including ranges and rebounds")} onChange={v => { setShape(v); setSelectedId(null); }} /></Field>
             <Field label="Sort">
               <select aria-label="Sort" className={selectClass} value={sort} onChange={e => setSort(e.target.value as SortId)}>
                 {SORTS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
@@ -230,7 +235,7 @@ function VcpPage() {
                         const on = r.id === selected?.id;
                         return (
                           <tr key={r.id} data-row={r.id} onClick={() => setSelectedId(r.id)} aria-selected={on} className={cn("cursor-pointer border-t border-border hover:bg-accent", on && "bg-primary/5")}>
-                            <td className="px-3 py-2"><b className="font-mono font-semibold">{r.symbol}</b><span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground"><DirBadge dir={r.side === "long" ? "LONG" : "SHORT"} />{tfLabel(r.tf)} · {r.contractions.length} contractions</span></td>
+                            <td className="px-3 py-2"><b className="font-mono font-semibold">{r.symbol}</b><span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground"><DirBadge dir={r.side === "long" ? "LONG" : "SHORT"} />{tfLabel(r.tf)} · {r.contractions.length} contractions{r.clean === false && <span className="text-watch" title={r.notClean ?? undefined}>· not clean</span>}</span></td>
                             <td className={td}><b className="font-medium">{r.score}</b><span className="block text-[11px] text-muted-foreground">{scoreBand(r.score).label}</span></td>
                             <td className={td}>{r.status === "breakout" ? <><Pill tone={r.side === "long" ? "positive" : "failed"}>{r.side === "long" ? "BO" : "BD"} {r.breakoutTime && boWhen(r.tf, r.breakoutTime)}</Pill>{r.breakoutVolX != null && <span className="mt-0.5 block text-[11px] text-muted-foreground">vol {r.breakoutVolX}×</span>}</> : <Pill tone="watch">Forming</Pill>}</td>
                           </tr>
@@ -309,7 +314,10 @@ function Detail({ row, stocks, chart, chartState, nav, onTopHeight }: {
               </li>
             ))}
           </ul>
-          <Points items={[{ text: `Last ${short ? "rally" : "contraction"} is ${Math.round((last.depthPct / first.depthPct) * 100)}% of the first (must be 60% or less).` }]} />
+          <Points items={[
+            { text: `Last ${short ? "rally" : "contraction"} is ${Math.round((last.depthPct / first.depthPct) * 100)}% of the first (must be 60% or less).` },
+            ...(row.clean == null ? [] : [{ text: row.clean ? `Clean VCP: every ${short ? "rally" : "pullback"} starts near the ${short ? "bottom" : "top"} of the base and is smaller than the one before.` : `Not a clean VCP: ${row.notClean}.`, ok: row.clean }]),
+          ]} />
         </Panel>
         <Panel title="Levels" aside={row.status === "breakout" ? <Pill tone={short ? "failed" : "positive"}>{trig} {row.breakoutTime && when(row.tf, row.breakoutTime)}</Pill> : <Pill tone="watch">Forming</Pill>}>
           <Metrics items={short ? [

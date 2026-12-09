@@ -8,6 +8,11 @@
  * regression results depend on them). Additions, which change no result: each candidate and
  * contraction also carries UTC timestamps (the spec allows ISO/epoch times alongside the
  * display strings) so the page can draw it.
+ *
+ * This app's addition, off by default (so the spec's output is unchanged): `clean: true` also
+ * checks each candidate against a stricter, textbook VCP shape (see cleanWhy) and marks it
+ * `clean`, with `notClean` saying why not. The best clean candidates are kept even when a
+ * higher-scoring unclean one overlaps them.
  */
 import { bucketBars, type Bar } from "../bars/buckets.ts";
 export type { Bar };
@@ -27,6 +32,8 @@ export const DEFAULTS = {
   baseHighTol: [0.002, 0.005, 0.3] as [number, number, number], // [min, max, fraction of first depth] a later high may exceed base high
   requireUptrend: true, trendEma: 20,       // EMA(trendEma) rising and base high above it
   topN: 3,
+  clean: false,                             // this app: mark candidates that pass the clean-VCP checks (cleanWhy)
+  cleanMinLast: 1,                          // ...whose last pullback is at least this many median bar ranges deep
 };
 export type Defaults = typeof DEFAULTS;
 export type ScanConfig = Partial<Defaults> & { winStart: number; focusStart: number };
@@ -40,6 +47,8 @@ export type Candidate = {
   breakoutTime: string | null; breakoutVolX: number | null;
   maxAfterBreakoutPct: number | null; closeVsPivotPct: number;
   startTs: number; breakoutTs: number | null;
+  /** Only with cfg.clean: passes the clean-VCP checks; otherwise notClean says which one failed. */
+  clean?: boolean; notClean?: string | null;
 };
 export type TfResult = { tf: number; bars: number; noisePct: number; candidates: number; top: Candidate[] };
 
@@ -153,16 +162,36 @@ export function scanVCP(raw: Bar[], userCfg: ScanConfig): TfResult[] {
       }
     }
     cands.sort((x, y) => y.score - x.score);
-    const kept: Cand[] = [];
-    for (const c of cands) {
-      const ov = kept.some(k => { const s = Math.max(k._i0, c._i0), e = Math.min(k._iEnd, c._iEnd); return (e - s) > 0.5 * Math.min(k._iEnd - k._i0, c._iEnd - c._i0); });
-      if (!ov) kept.push(c);
-      if (kept.length >= cfg.topN) break;
-    }
+    const pick = (list: Cand[]) => {
+      const kept: Cand[] = [];
+      for (const c of list) {
+        const ov = kept.some(k => { const s = Math.max(k._i0, c._i0), e = Math.min(k._iEnd, c._iEnd); return (e - s) > 0.5 * Math.min(k._iEnd - k._i0, c._iEnd - c._i0); });
+        if (!ov) kept.push(c);
+        if (kept.length >= cfg.topN) break;
+      }
+      return kept;
+    };
+    let kept = pick(cands);
+    // With clean on, also the best clean candidates, which an overlapping unclean one may have pushed out.
+    if (cfg.clean) { const both = new Set([...kept, ...pick(cands.filter(c => c.clean))]); kept = cands.filter(c => both.has(c)); }
     return {
       tf, bars: B.length, noisePct: +(noise * 100).toFixed(3), candidates: cands.length,
       top: kept.map(k => { const o: Partial<Cand> = Object.assign({}, k); delete o._i0; delete o._iEnd; return o as Candidate; }),
     };
+  }
+
+  /** Clean VCP (this app, not the spec): every pullback starts near the top of the base and is smaller than the one
+   *  before, and the last one is a real pullback, not noise. Lows already only rise (a lower low merges into the
+   *  pullback it continues). Returns why a candidate is not clean, or null. */
+  function cleanWhy(Cs: C[], d: number[], H0: number, L1: number, noise: number): string | null {
+    const mid = L1 + 0.5 * (H0 - L1);
+    for (let k = 1; k < Cs.length; k++) {
+      if (Cs[k]!.hi > H0) return "a later high is above the base high (a range, not a base)";
+      if (Cs[k]!.hi < mid) return "a pullback starts in the lower half of the base (a rebound, not a base)";
+      if (d[k]! >= d[k - 1]!) return "a pullback is not smaller than the one before";
+    }
+    if (d[d.length - 1]! < cfg.cleanMinLast * noise) return "the last pullback is smaller than a typical bar (the stop sits in noise)";
+    return null;
   }
 
   function evaluate(ctx: Ctx, Cs: C[], i0: number, H0: number, setName: string): Cand | null {
@@ -217,6 +246,7 @@ export function scanVCP(raw: Bar[], userCfg: ScanConfig): TfResult[] {
       maxAfterBreakoutPct: maxAfter != null ? +((maxAfter / pivot - 1) * 100).toFixed(2) : null,
       closeVsPivotPct: +((closeEnd / pivot - 1) * 100).toFixed(2),
       startTs: B[i0]![0], breakoutTs: bIdx >= 0 ? B[bIdx]![0] : null,
+      ...(cfg.clean ? (() => { const why = cleanWhy(Cs, d, H0, L1, ctx.noise); return { clean: why == null, notClean: why }; })() : {}),
       _i0: i0, _iEnd: endIdx,
     };
   }

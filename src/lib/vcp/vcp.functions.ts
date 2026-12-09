@@ -88,7 +88,7 @@ async function scanIntraday(offset: number, refresh: boolean): Promise<VcpResult
     const q = quote(s, session, days[k - 1]);
     if (q) stocks.push(q);
     for (const side of VCP_SIDES)
-      for (const r of (side === "short" ? scanVCPShort : scanVCP)(bars, { winStart: at915(days[k - 1]!), focusStart: at915(session) }))
+      for (const r of (side === "short" ? scanVCPShort : scanVCP)(bars, { winStart: at915(days[k - 1]!), focusStart: at915(session), clean: true }))
         for (const c of r.top) rows.push({ ...c, id: `${s.symbol}|${side}|${r.tf}|${c.startTs}`, side, symbol: s.symbol, name: s.name, sector: s.sector, tf: r.tf as VcpTf, session });
   }
   return remember(key, `intraday|${m1.at}|`, { session, sessions, asOf: lastDate(m1.stocks, session), rows: rows.sort((a, b) => b.score - a.score), stocks, scanned, requested: scannerStocks().length, generatedAt: new Date().toISOString() });
