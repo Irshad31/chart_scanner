@@ -32,6 +32,18 @@ type Group = "intraday" | "higher";
 // Scans take a few seconds (higher: tens of seconds) over the whole list: keep the last one per download, group and session.
 const scans = new Map<string, VcpResult>();
 
+/** A row id unique within one scan (the page keys rows and selection by it). Two candidates can share a base start,
+ *  e.g. an unclean pattern and the clean one kept beside it, so the id also has the last contraction's times, and a
+ *  counter if two still match. */
+function rowIds() {
+  const seen = new Map<string, number>();
+  return (symbol: string, side: VcpSide, tf: number, c: { startTs: number; contractions: Array<{ highTs: number; lowTs: number }> }) => {
+    const last = c.contractions.at(-1), key = `${symbol}|${side}|${tf}|${c.startTs}|${last?.highTs ?? 0}-${last?.lowTs ?? 0}`;
+    const n = (seen.get(key) ?? 0) + 1; seen.set(key, n);
+    return n === 1 ? key : `${key}#${n}`;
+  };
+}
+
 function quote(s: RawStock, session: string, prevDay: string | undefined) {
   const today = s.candles.filter(b => dayOf(b) === session), prev = s.candles.filter(b => dayOf(b) === prevDay);
   return today.length && prev.length ? { symbol: s.symbol, price: today.at(-1)!.close, changePct: Number(((today.at(-1)!.close / prev.at(-1)!.close - 1) * 100).toFixed(2)) } : null;
@@ -77,7 +89,7 @@ async function scanIntraday(offset: number, refresh: boolean): Promise<VcpResult
   const { sessions, session, m1 } = await minuteSession(offset, refresh);
   const key = `intraday|${m1.at}|${session}`, hit = scans.get(key);
   if (hit) return hit;
-  const rows: VcpRow[] = [], stocks: VcpResult["stocks"] = [];
+  const rows: VcpRow[] = [], stocks: VcpResult["stocks"] = [], rowId = rowIds();
   let scanned = 0;
   for (const s of m1.stocks) {
     const days = [...new Set(s.candles.map(dayOf))], k = days.indexOf(session);
@@ -89,7 +101,7 @@ async function scanIntraday(offset: number, refresh: boolean): Promise<VcpResult
     if (q) stocks.push(q);
     for (const side of VCP_SIDES)
       for (const r of (side === "short" ? scanVCPShort : scanVCP)(bars, { winStart: at915(days[k - 1]!), focusStart: at915(session), clean: true }))
-        for (const c of r.top) rows.push({ ...c, id: `${s.symbol}|${side}|${r.tf}|${c.startTs}`, side, symbol: s.symbol, name: s.name, sector: s.sector, tf: r.tf as VcpTf, session });
+        for (const c of r.top) rows.push({ ...c, id: rowId(s.symbol, side, r.tf, c), side, symbol: s.symbol, name: s.name, sector: s.sector, tf: r.tf as VcpTf, session });
   }
   return remember(key, `intraday|${m1.at}|`, { session, sessions, asOf: lastDate(m1.stocks, session), rows: rows.sort((a, b) => b.score - a.score), stocks, scanned, requested: scannerStocks().length, generatedAt: new Date().toISOString() });
 }
@@ -112,10 +124,10 @@ const running = new Map<string, Promise<VcpResult>>();
 
 async function higherScan(L: Awaited<ReturnType<typeof loadLong>>, d1: Awaited<ReturnType<typeof loadAll>>, sessions: string[], session: string, key: string): Promise<VcpResult> {
   const daily = new Map(d1.stocks.map(s => [s.symbol, s.candles]));
-  const rows: VcpRow[] = [], stocks: VcpResult["stocks"] = [];
+  const rows: VcpRow[] = [], stocks: VcpResult["stocks"] = [], rowId = rowIds();
   let scanned = 0;
   const push = (s: RawStock, tf: HigherTf, run: (side: VcpSide) => ReturnType<typeof scanHigher>) => {
-    for (const side of VCP_SIDES) for (const c of run(side)?.top ?? []) rows.push({ ...c, id: `${s.symbol}|${side}|${tf}|${c.startTs}`, side, symbol: s.symbol, name: s.name, sector: s.sector, tf, session });
+    for (const side of VCP_SIDES) for (const c of run(side)?.top ?? []) rows.push({ ...c, id: rowId(s.symbol, side, tf, c), side, symbol: s.symbol, name: s.name, sector: s.sector, tf, session });
   };
   for (const [i, s] of L.stocks.entries()) {
     if (i % 10 === 9) await new Promise(r => setTimeout(r, 0)); // a few seconds of work: let other requests (the 1/5/10-min scan) run in between
