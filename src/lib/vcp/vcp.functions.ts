@@ -61,13 +61,20 @@ async function loadWeek(date: string, force: boolean): Promise<Week> {
   return week;
 }
 
-async function scanIntraday(offset: number, refresh: boolean): Promise<VcpResult> {
+/** The last 6 trading days, the one picked (offset 0 = latest) and 1-minute bars for the whole list with at least
+ *  `need` sessions before it: the latest download if it reaches back far enough, else that week's (shared with Stage 2). */
+export async function minuteSession(offset: number, refresh: boolean, need = 2) {
   const [latest, d1] = await Promise.all([loadAll("1m", refresh), loadAll("1d", refresh)]);
   const minuteDays = [...new Set(latest.stocks.flatMap(s => s.candles.map(dayOf)))].sort();
   const tradingDays = [...new Set([...minuteDays, ...d1.stocks.flatMap(s => s.candles.slice(-SESSIONS - 2).map(dayOf))])].sort();
   const sessions = tradingDays.slice(-SESSIONS);
   const session = sessions[Math.max(0, sessions.length - 1 - offset)] ?? "";
-  const m1: { at: number; stocks: RawStock[] } = minuteDays.indexOf(session) >= 2 ? latest : await loadWeek(session, refresh);
+  const m1: { at: number; stocks: RawStock[] } = minuteDays.indexOf(session) >= need ? latest : await loadWeek(session, refresh);
+  return { sessions, session, m1 };
+}
+
+async function scanIntraday(offset: number, refresh: boolean): Promise<VcpResult> {
+  const { sessions, session, m1 } = await minuteSession(offset, refresh);
   const key = `intraday|${m1.at}|${session}`, hit = scans.get(key);
   if (hit) return hit;
   const rows: VcpRow[] = [], stocks: VcpResult["stocks"] = [];
@@ -152,10 +159,10 @@ export const loadVcpChart = createServerFn({ method: "GET" })
     return { symbol: data.symbol, tf, session: data.session, bars };
   });
 
-/** One stock's 1-minute bars covering the session and the two before it: the latest download, a fetched week, or a fresh week from Yahoo. */
-async function minuteBars(symbol: string, session: string): Promise<Candle[]> {
+/** One stock's 1-minute bars covering the session and `need` sessions before it: the latest download, a fetched week, or a fresh week from Yahoo. */
+export async function minuteBars(symbol: string, session: string, need = 1): Promise<Candle[]> {
   const latest = cachedCandles("1m", symbol) ?? (await fetchBars(symbol, "1m"));
-  if ([...new Set(latest.map(dayOf))].indexOf(session) >= 1) return latest;
+  if ([...new Set(latest.map(dayOf))].indexOf(session) >= need) return latest;
   const week = weeks.get(session)?.stocks.find(s => s.symbol === symbol)?.candles;
   if (week) return week;
   return (await fetchBars(symbol, "1m", 7, at915(session) + 7 * 3600)).filter(b => dayOf(b) <= session);

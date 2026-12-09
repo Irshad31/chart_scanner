@@ -19,6 +19,7 @@ import { Route as MarketBreadthRouteImport } from './routes/market-breadth'
 import { Route as NearHighsRouteImport } from './routes/near-highs'
 import { Route as SectorChartsRouteImport } from './routes/sector-charts'
 import { Route as SectorOverviewRouteImport } from './routes/sector-overview'
+import { Route as Stage2RouteImport } from './routes/stage2'
 import { Route as VcpRouteImport } from './routes/vcp'
 import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
 
@@ -72,6 +73,11 @@ const SectorOverviewRoute = SectorOverviewRouteImport.update({
   path: '/sector-overview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Stage2Route = Stage2RouteImport.update({
+  id: '/stage2',
+  path: '/stage2',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VcpRoute = VcpRouteImport.update({
   id: '/vcp',
   path: '/vcp',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/near-highs': typeof NearHighsRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/stage2': typeof Stage2Route
   '/vcp': typeof VcpRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/near-highs': typeof NearHighsRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/stage2': typeof Stage2Route
   '/vcp': typeof VcpRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/near-highs': typeof NearHighsRoute
   '/sector-charts': typeof SectorChartsRoute
   '/sector-overview': typeof SectorOverviewRoute
+  '/stage2': typeof Stage2Route
   '/vcp': typeof VcpRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/near-highs'
     | '/sector-charts'
     | '/sector-overview'
+    | '/stage2'
     | '/vcp'
     | '/zerodha/callback'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/near-highs'
     | '/sector-charts'
     | '/sector-overview'
+    | '/stage2'
     | '/vcp'
     | '/zerodha/callback'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/near-highs'
     | '/sector-charts'
     | '/sector-overview'
+    | '/stage2'
     | '/vcp'
     | '/zerodha/callback'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   NearHighsRoute: typeof NearHighsRoute
   SectorChartsRoute: typeof SectorChartsRoute
   SectorOverviewRoute: typeof SectorOverviewRoute
+  Stage2Route: typeof Stage2Route
   VcpRoute: typeof VcpRoute
   ZerodhaCallbackRoute: typeof ZerodhaCallbackRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SectorOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stage2': {
+      id: '/stage2'
+      path: '/stage2'
+      fullPath: '/stage2'
+      preLoaderRoute: typeof Stage2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vcp': {
       id: '/vcp'
       path: '/vcp'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   NearHighsRoute: NearHighsRoute,
   SectorChartsRoute: SectorChartsRoute,
   SectorOverviewRoute: SectorOverviewRoute,
+  Stage2Route: Stage2Route,
   VcpRoute: VcpRoute,
   ZerodhaCallbackRoute: ZerodhaCallbackRoute,
 }
