@@ -19,7 +19,8 @@ export function parseScreen(html: string) {
   const pages = Number(html.match(/Showing page \d+ of (\d+)/)?.[1] ?? 1);
   const headers = [...(html.match(/<tr[^>]*>([\s\S]*?)<\/tr>/)?.[1] ?? "").matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map(m => text(m[1]!).toLowerCase());
   const col = (re: RegExp) => headers.findIndex(h => re.test(h));
-  const ci = { mcap: col(/^mar cap/), sales: col(/qtr sales var/), profit: col(/qtr profit var/), down: col(/^down/) };
+  // Screener puts the unit first ("Rs.Cr. Mar Cap"), so match the name anywhere in the header.
+  const ci = { mcap: col(/\bmar cap\b/), sales: col(/qtr sales var/), profit: col(/qtr profit var/), down: col(/^down\b/) };
   const rows: Row[] = [];
   for (const m of html.matchAll(/<tr[^>]*data-row-company-id[^>]*>([\s\S]*?)<\/tr>/g)) {
     const cells = [...m[1]!.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c => c[1]!);
