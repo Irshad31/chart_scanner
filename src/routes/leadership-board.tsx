@@ -124,6 +124,7 @@ function LeadershipBoard() {
         [`vs ${state.index}`, pct(r.rsVsIndex)],
         ["52W high", r.off52 == null ? "–" : r.off52 === 0 ? "at high" : pct(r.off52)],
         ["Market cap", capCr(r.mcap)],
+        ["P/E", r.pe == null ? "–" : r.pe.toFixed(1)],
         ["Strengths", r.good.slice(0, 2).join(" · ") || "–"],
         ["Weak points", r.bad.slice(0, 2).join(" · ") || "–"],
       ],
@@ -206,7 +207,7 @@ function LeadershipBoard() {
                     <tr>
                       <th className="sticky left-0 z-10 bg-muted px-3 py-2">#</th><th className="px-3 py-2">Stock</th><th className="px-3 py-2">Sector · place</th><th className="px-3 py-2">Score ↓</th>
                       <th className="px-3 py-2">Breakdown</th><th className="px-3 py-2">Why</th><th className="px-3 py-2 text-right">1Y</th>
-                      <th className="px-3 py-2 text-right">vs {state.index}</th><th className="px-3 py-2 text-right">52W high</th><th className="px-3 py-2 text-right">MCap</th>
+                      <th className="px-3 py-2 text-right">vs {state.index}</th><th className="px-3 py-2 text-right">52W high</th><th className="px-3 py-2 text-right">MCap</th><th className="px-3 py-2 text-right" title="Price / earnings (Screener); – for a loss-maker">P/E</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -226,6 +227,7 @@ function LeadershipBoard() {
                         <td className={cn("px-3 py-1.5 text-right font-mono", r.rsVsIndex >= 0 ? "text-positive" : "text-failed")}>{pct(r.rsVsIndex)}</td>
                         <td className="px-3 py-1.5 text-right font-mono text-muted-foreground">{r.off52 == null ? "–" : r.off52 === 0 ? "at high" : pct(r.off52)}</td>
                         <td className="px-3 py-1.5 text-right font-mono text-muted-foreground">{capCr(r.mcap)}</td>
+                        <td className="px-3 py-1.5 text-right font-mono text-muted-foreground">{r.pe == null ? "–" : r.pe.toFixed(1)}</td>
                       </tr>
                     ); })}
                     {state.phase === "ready" && !filtered.length && <tr><td colSpan={10} className="px-3 py-10 text-center text-muted-foreground">No stock matches these filters.</td></tr>}

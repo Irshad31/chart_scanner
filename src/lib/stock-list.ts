@@ -19,7 +19,7 @@ export function csvFields(line: string) {
 
 /**
  * Columns: symbol, name, sector, then (after a Screener sync) fundamentals found by
- * their header names: marketCapCr, salesQtrVarPct, profitQtrVarPct, upcomingResult, sme.
+ * their header names: marketCapCr, pe, salesQtrVarPct, profitQtrVarPct, upcomingResult, sme.
  */
 export function parseStockCsv(text: string): StockSource[] {
   const [head = "", ...lines] = text.trim().split(/\r?\n/);
@@ -31,7 +31,7 @@ export function parseStockCsv(text: string): StockSource[] {
     const f = csvFields(line.trim());
     const [symbol = "", name = "", sector = ""] = f;
     const info: StockInfo | undefined = hasInfo ? {
-      marketCapCr: n(at(f, "marketCapCr")), salesQtrVarPct: n(at(f, "salesQtrVarPct")), profitQtrVarPct: n(at(f, "profitQtrVarPct")),
+      marketCapCr: n(at(f, "marketCapCr")), pe: n(at(f, "pe")), salesQtrVarPct: n(at(f, "salesQtrVarPct")), profitQtrVarPct: n(at(f, "profitQtrVarPct")),
       upcomingResult: at(f, "upcomingResult") ?? "", sme: at(f, "sme") === "YES",
     } : undefined;
     // Older syncs saved "M&M" as "M&AMP;M".

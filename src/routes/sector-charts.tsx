@@ -526,6 +526,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
           {kv("Open", m(q?.open))}{kv("Day high", m(q?.dayHigh))}{kv("Day low", m(q?.dayLow))}{kv("Prev close", m(q?.prevClose))}
           {row.info && <>
             {kv("Market cap", capCr(row.info.marketCapCr))}
+            {kv("P/E", row.info.pe == null ? "–" : row.info.pe.toFixed(1))}
             {kv("Sales growth (qtr, YoY)", pct(row.info.salesQtrVarPct, 1))}
             {kv("PAT growth (qtr, YoY)", pct(row.info.profitQtrVarPct, 1))}
             {kv("Upcoming result", row.info.upcomingResult || "Not announced")}

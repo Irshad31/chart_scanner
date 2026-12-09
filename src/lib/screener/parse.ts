@@ -9,7 +9,7 @@ export type Company = {
   resultDate: string;
   fetchedAt: number;
 };
-export type Row = { path: string; name: string; marketCap: number | null; salesQtrVar: number | null; profitQtrVar: number | null; downPct: number | null };
+export type Row = { path: string; name: string; marketCap: number | null; pe: number | null; salesQtrVar: number | null; profitQtrVar: number | null; downPct: number | null };
 
 export const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 export const num = (s: string | undefined) => { const n = parseFloat((s ?? "").replace(/,/g, "")); return Number.isFinite(n) ? n : null; };
@@ -20,14 +20,14 @@ export function parseScreen(html: string) {
   const headers = [...(html.match(/<tr[^>]*>([\s\S]*?)<\/tr>/)?.[1] ?? "").matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map(m => text(m[1]!).toLowerCase());
   const col = (re: RegExp) => headers.findIndex(h => re.test(h));
   // Screener puts the unit first ("Rs.Cr. Mar Cap"), so match the name anywhere in the header.
-  const ci = { mcap: col(/\bmar cap\b/), sales: col(/qtr sales var/), profit: col(/qtr profit var/), down: col(/^down\b/) };
+  const ci = { mcap: col(/\bmar cap\b/), pe: col(/^p\/e\b/), sales: col(/qtr sales var/), profit: col(/qtr profit var/), down: col(/^down\b/) };
   const rows: Row[] = [];
   for (const m of html.matchAll(/<tr[^>]*data-row-company-id[^>]*>([\s\S]*?)<\/tr>/g)) {
     const cells = [...m[1]!.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c => c[1]!);
     const link = m[1]!.match(/<a[^>]*href="(\/company\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/);
     if (!link) continue;
     const at = (i: number) => (i >= 0 ? num(text(cells[i] ?? "")) : null);
-    rows.push({ path: link[1]!.replace(/&amp;/g, "&"), name: text(link[2]!), marketCap: at(ci.mcap), salesQtrVar: at(ci.sales), profitQtrVar: at(ci.profit), downPct: at(ci.down) });
+    rows.push({ path: link[1]!.replace(/&amp;/g, "&"), name: text(link[2]!), marketCap: at(ci.mcap), pe: at(ci.pe), salesQtrVar: at(ci.sales), profitQtrVar: at(ci.profit), downPct: at(ci.down) });
   }
   return { pages, rows };
 }

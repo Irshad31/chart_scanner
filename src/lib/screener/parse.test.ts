@@ -11,8 +11,8 @@ const html = `
 <td>9.1</td><td>91.0</td><td>60.2</td><td>16.0</td><td>22.1</td><td>420.0</td><td>11.0</td></tr>
 </table>`;
 
-test("parseScreen reads market cap from a header with the unit in front (Rs.Cr. Mar Cap)", () => {
+test("parseScreen reads market cap (header with the unit in front: Rs.Cr. Mar Cap) and P/E", () => {
   const { pages, rows } = parseScreen(html);
   assert.equal(pages, 44);
-  assert.deepEqual(rows, [{ path: "/company/ALUFLUOR/", name: "Alufluoride", marketCap: 1234.56, salesQtrVar: 16, profitQtrVar: 91, downPct: 11 }]);
+  assert.deepEqual(rows, [{ path: "/company/ALUFLUOR/", name: "Alufluoride", marketCap: 1234.56, pe: 18.2, salesQtrVar: 16, profitQtrVar: 91, downPct: 11 }]);
 });

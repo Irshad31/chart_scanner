@@ -111,14 +111,14 @@ async function run() {
   job.status = { ...job.status, step: "Saving", done: 0, total: 0 };
   try { await f.access(BACKUP_FILE); } catch { try { await f.copyFile(STOCKS_FILE, BACKUP_FILE); } catch { /* no old list */ } }
   // Column names are read back by parseStockCsv (stock-list.ts).
-  const header = "symbol,name,sector,exchange,sme,marketCapCr,salesQtrVarPct,profitQtrVarPct,downFrom52wHighPct,upcomingResult,screener";
+  const header = "symbol,name,sector,exchange,sme,marketCapCr,pe,salesQtrVarPct,profitQtrVarPct,downFrom52wHighPct,upcomingResult,screener";
   const lines = out
     .sort((a, b) => a.sector.localeCompare(b.sector) || a.symbol.localeCompare(b.symbol))
-    .map(s => [s.symbol, s.name, s.sector, s.c.nse ? "NSE" : "BSE", s.c.sme ? "YES" : "NO", s.marketCap, s.salesQtrVar, s.profitQtrVar, s.downPct, s.c.resultDate, `${ORIGIN}${s.path}`].map(csvCell).join(","));
+    .map(s => [s.symbol, s.name, s.sector, s.c.nse ? "NSE" : "BSE", s.c.sme ? "YES" : "NO", s.marketCap, s.pe, s.salesQtrVar, s.profitQtrVar, s.downPct, s.c.resultDate, `${ORIGIN}${s.path}`].map(csvCell).join(","));
   await f.writeFile(STOCKS_FILE, [header, ...lines].join("\n") + "\n", "utf8");
   cache.lastSync = Date.now();
   await f.writeFile(CACHE_FILE, JSON.stringify(cache, null, 1), "utf8");
-  setStocks(out.map(s => ({ symbol: s.symbol, name: s.name, sector: s.sector, info: { marketCapCr: s.marketCap, salesQtrVarPct: s.salesQtrVar, profitQtrVarPct: s.profitQtrVar, upcomingResult: s.c.resultDate, sme: s.c.sme } })));
+  setStocks(out.map(s => ({ symbol: s.symbol, name: s.name, sector: s.sector, info: { marketCapCr: s.marketCap, pe: s.pe, salesQtrVarPct: s.salesQtrVar, profitQtrVarPct: s.profitQtrVar, upcomingResult: s.c.resultDate, sme: s.c.sme } })));
 
   job.status = { ...job.status, state: "done", step: "Done", finishedAt: Date.now(), count: out.length, skipped, lastSync: cache.lastSync };
 }

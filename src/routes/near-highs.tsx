@@ -176,6 +176,7 @@ function NearHighs() {
         ["Sector", r.sector],
         ...(st ? [["Sector near highs", `${st.near} of ${st.total} (${Math.round((st.near / st.total) * 100)}%)`] as [string, string]] : []),
         ["Market cap", capCr(r.mcap)],
+        ["P/E", r.pe == null ? "–" : r.pe.toFixed(1)],
       ],
     };
   }), [list, statFor]);
@@ -263,13 +264,13 @@ function NearHighs() {
                       <tr>
                         <th className="px-2 py-2">#</th><th className="px-2 py-2">Stock</th><th className="px-2 py-2">Sector</th>
                         <th className="px-2 py-2 text-[#2563eb]">RS line vs its 52W high ↑</th><th className="px-2 py-2">Price vs 52W high</th>
-                        <th className="px-2 py-2 text-right">1D</th><th className="px-2 py-2 text-right" title={`RS vs ${state.index} over the last 63 trading days`}>3M RS</th><th className="px-2 py-2 text-right">1Y</th><th className="px-2 py-2 text-right">MCap</th>
+                        <th className="px-2 py-2 text-right">1D</th><th className="px-2 py-2 text-right" title={`RS vs ${state.index} over the last 63 trading days`}>3M RS</th><th className="px-2 py-2 text-right">1Y</th><th className="px-2 py-2 text-right">MCap</th><th className="px-2 py-2 text-right" title="Price / earnings (Screener); – for a loss-maker">P/E</th>
                       </tr>
                     ) : (
                       <tr>
                         <th className="px-2 py-2">#</th><th className="px-2 py-2">Stock</th><th className="px-2 py-2">Sector</th><th className="px-2 py-2 text-right">Price</th>
                         <th className="px-2 py-2 text-right">52W high</th><th className="px-2 py-2">Down from high ↑</th><th className="px-2 py-2 text-right">1D</th><th className="px-2 py-2 text-right">1Y</th>
-                        <th className="px-2 py-2">RS vs {state.index === "Nifty 500" ? "N500" : state.index}</th><th className="px-2 py-2 text-right">MCap</th>
+                        <th className="px-2 py-2">RS vs {state.index === "Nifty 500" ? "N500" : state.index}</th><th className="px-2 py-2 text-right">MCap</th><th className="px-2 py-2 text-right" title="Price / earnings (Screener); – for a loss-maker">P/E</th>
                       </tr>
                     )}
                   </thead>
@@ -289,6 +290,7 @@ function NearHighs() {
                         <td className={cn("px-2 py-1.5 text-right font-mono", tone(r.rsBy.m3))}>{pct(r.rsBy.m3)}</td>
                         <td className={cn("px-2 py-1.5 text-right font-mono", tone(r.chg1y))}>{pct(r.chg1y)}</td>
                         <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-muted-foreground">{capCr(r.mcap)}</td>
+                        <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-muted-foreground">{r.pe == null ? "–" : r.pe.toFixed(1)}</td>
                       </tr>
                     )) : list.slice(0, shown).map((r, i) => (
                       <tr key={r.symbol} onClick={() => startScan(r.symbol)} className="cursor-pointer border-t border-border hover:bg-accent/60" title={`Open ${r.symbol} chart (scan from here)`}>
@@ -303,6 +305,7 @@ function NearHighs() {
                         <td className={cn("px-2 py-1.5 text-right font-mono", tone(r.chg1y))}>{pct(r.chg1y)}</td>
                         <td className="px-2 py-1.5"><RsChips rs={r.rsBy} idx={state.index} /></td>
                         <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-muted-foreground">{capCr(r.mcap)}</td>
+                        <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-muted-foreground">{r.pe == null ? "–" : r.pe.toFixed(1)}</td>
                       </tr>
                     ))}
                     {state.phase === "ready" && !list.length && <tr><td colSpan={10} className="px-3 py-10 text-center text-muted-foreground">{isRs ? `No stock's RS line is within ${within}% of its 52-week high with these filters.` : `No stock is within ${within}% of its 52-week high with these filters.`}</td></tr>}
