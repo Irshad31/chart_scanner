@@ -115,10 +115,6 @@ export async function missingDays(days: string[]): Promise<string[]> {
   return days.filter(d => !have.has(d));
 }
 
-/**
- * Downloads one day's bhavcopy to disk. Returns "ok", "holiday" (no file: market closed),
- * "pending" (today's file not published yet) or "failed".
- */
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 /** The day's file in the current format, then the older archive (days before 8 Jul 2024 only exist there). */
 async function getBhavZip(compact: string): Promise<Response> {
@@ -128,16 +124,18 @@ async function getBhavZip(compact: string): Promise<Response> {
   return get(`https://nsearchives.nseindia.com/content/historical/EQUITIES/${y}/${m}/cm${d}${m}${y}bhav.csv.zip`);
 }
 
-export async function downloadBhav(compact: string): Promise<"ok" | "holiday" | "pending" | "failed"> {
+/**
+ * Downloads one day's bhavcopy to disk. Returns "ok", "absent" (NSE refused it: a holiday, or NSE
+ * blocking us; see markHolidays), "pending" (a recent file not published yet) or "failed".
+ */
+export async function downloadBhav(compact: string): Promise<"ok" | "absent" | "pending" | "failed"> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await getBhavZip(compact);
       if (res.status === 404 || res.status === 403) {
         // A missing file older than 3 days is a holiday; recent ones may simply not be out yet.
         const age = (Date.now() - Date.parse(isoOf(compact))) / DAY_MS;
-        if (age < 3) return "pending";
-        await writeJson(bhavFile(compact), { date: isoOf(compact), holiday: true });
-        return "holiday";
+        return age < 3 ? "pending" : "absent";
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const day = parseBhav(await unzipFirst(Buffer.from(await res.arrayBuffer())), isoOf(compact));
@@ -147,6 +145,22 @@ export async function downloadBhav(compact: string): Promise<"ok" | "holiday" | 
     } catch { /* retry once */ }
   }
   return "failed";
+}
+
+/**
+ * NSE answers both a holiday's file and a blocked request (too many downloads) with 403
+ * "Access Denied", so absent days are saved as holidays only if a known trading day's file
+ * still downloads right now. Returns false (nothing saved) while NSE is refusing us.
+ */
+export async function markHolidays(days: string[]): Promise<boolean> {
+  if (!days.length) return true;
+  try {
+    const res = await get("https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20250102_F_0000.csv.zip");
+    if (!res.ok) return false;
+    await res.arrayBuffer();
+  } catch { return false; }
+  await Promise.all(days.map(d => writeJson(bhavFile(d), { date: isoOf(d), holiday: true })));
+  return true;
 }
 
 /** Every cached trading day (holidays skipped), oldest first, as compact columns. */

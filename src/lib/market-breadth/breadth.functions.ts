@@ -1,17 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { computeBreadth, type Breadth } from "./breadth";
-import { downloadBhav, listedEquities, missingDays, readBhavDays, segmentMembers, SEGMENTS, weekdaysBack, type DayCols } from "./nse-files";
+import { downloadBhav, markHolidays, listedEquities, missingDays, readBhavDays, segmentMembers, SEGMENTS, weekdaysBack, type DayCols } from "./nse-files";
 
-// 5Y shown + 250 sessions before it (200 DMA, 52-week window) ≈ 6 years of weekdays.
-const CALENDAR_DAYS = 2230;
+// Shown from 1 Jan 2019 (DISPLAY_FROM) with a year of history before it (200 DMA, 50 EMA warm-up, 52-week window).
+const DATA_FROM = Date.UTC(2018, 0, 1);
+const calendarDays = () => Math.ceil((Date.now() + 5.5 * 3600_000 - DATA_FROM) / 86_400_000);
 export const UNIVERSES = ["all", "main", "sme"] as const;
 export type Universe = (typeof UNIVERSES)[number];
 export const BREADTH_BENCH = { "50": { symbol: "^NSEI", name: "Nifty 50" }, "500": { symbol: "^CRSLDX", name: "Nifty 500" } } as const;
 
 /** Days still to download (none once the cache is warm; one a day after that). */
 export const breadthPlan = createServerFn({ method: "GET" }).handler(async () => {
-  const all = weekdaysBack(CALENDAR_DAYS);
+  const all = weekdaysBack(calendarDays());
   return { missing: await missingDays(all), total: all.length };
 });
 
@@ -19,15 +20,17 @@ export const breadthPlan = createServerFn({ method: "GET" }).handler(async () =>
 export const fetchBhavDays = createServerFn({ method: "POST" })
   .inputValidator((input: { days: string[] }) => z.object({ days: z.array(z.string().regex(/^\d{8}$/)).min(1).max(25) }).parse(input))
   .handler(async ({ data }) => {
-    const res = { ok: 0, holiday: 0, pending: 0, failed: 0 };
+    const res = { ok: 0, holiday: 0, pending: 0, failed: 0 }, absent: string[] = [];
     let next = 0;
     await Promise.all(Array.from({ length: 4 }, async () => {
-      while (next < data.days.length) { const r = await downloadBhav(data.days[next++]!); res[r]++; }
+      while (next < data.days.length) { const d = data.days[next++]!, r = await downloadBhav(d); if (r === "absent") absent.push(d); else res[r]++; }
     }));
+    // refused days are holidays only if NSE is not blocking us right now; otherwise retried next time
+    if (await markHolidays(absent)) res.holiday += absent.length; else res.failed += absent.length;
     return res;
   });
 
-// Benchmark index daily closes for the whole 5Y window (Yahoo Finance, 10-year range), by IST date; kept 10 minutes.
+// Benchmark index daily closes for the whole window since 2019 (Yahoo Finance, 10-year range), by IST date; kept 10 minutes.
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const idxCache = new Map<string, { at: number; closes: Map<string, number> }>();
 async function indexCloses(symbol: string) {
@@ -48,7 +51,7 @@ async function indexCloses(symbol: string) {
 // Parsed days stay in memory between requests; re-read when new days arrive.
 let memo: { key: string; days: DayCols[]; results: Map<string, Breadth> } | null = null;
 async function loadDays() {
-  const all = weekdaysBack(CALENDAR_DAYS), missing = new Set(await missingDays(all)), have = all.filter(d => !missing.has(d));
+  const all = weekdaysBack(calendarDays()), missing = new Set(await missingDays(all)), have = all.filter(d => !missing.has(d));
   const key = `${have.length}|${have.at(-1)}`;
   if (memo?.key !== key) memo = { key, days: await readBhavDays(have), results: new Map() };
   return memo;

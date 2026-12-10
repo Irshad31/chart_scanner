@@ -1,23 +1,25 @@
 // Market breadth from NSE daily bhavcopies: advances/declines, % of stocks above their
-// 21/50/200-day simple moving averages, new 52-week highs/lows and big moves, day by day.
+// 21/50/200-day simple moving averages and 50-day EMA, new 52-week highs/lows and big moves, day by day.
 import type { DayCols, SegmentKey } from "./nse-files";
 
-/** Sessions shown (5Y); the extra history before them feeds the 200 DMA and 52-week window. */
-export const DISPLAY_SESSIONS = 1250;
+/** First day shown; the year of history before it feeds the 200 DMA, the 50 EMA and the 52-week window. */
+export const DISPLAY_FROM = "2019-01-01";
 const WINDOW_52W = 250; // sessions in a 52-week high/low
 const MIN_HISTORY = 120; // a stock needs this many sessions of data before its highs/lows count (new listings would flood "new highs")
 const BIG_MOVE = 4; // %
 const SPLIT_GAP = 0.02; // NSE's previous close differs from the last close by more than this → corporate action
 const MAS = [["d21", 21], ["d50", 50], ["d200", 200]] as const;
+const EMA_LEN = 50, EMA_K = 2 / (EMA_LEN + 1); // seeded with the 50-day SMA, then the standard EMA
+export type MaKey = "d21" | "d50" | "d200" | "e50";
 
-export type SegmentRow = { key: SegmentKey | "rest"; label: string; stocks: number; adv: number; dec: number; p50: number | null; p200: number | null; newHighs: number; newLows: number };
+export type SegmentRow = { key: SegmentKey | "rest"; label: string; stocks: number; adv: number; dec: number; p50: number | null; p50e: number | null; p200: number | null; newHighs: number; newLows: number };
 export type Breadth = {
   dates: string[];
   adv: number[]; dec: number[]; unch: number[]; up4: number[]; dn4: number[];
   newHighs: number[]; newLows: number[];
   adLine: number[]; // running total of advances − declines over the dates shown
-  above: Record<"d21" | "d50" | "d200", Array<number | null>>; // % of stocks with enough history
-  aboveCount: Record<"d21" | "d50" | "d200", number[]>;
+  above: Record<MaKey, Array<number | null>>; // % of stocks with enough history
+  aboveCount: Record<MaKey, number[]>;
   segments: SegmentRow[];
 };
 
@@ -26,7 +28,7 @@ export type Breadth = {
  * table (stocks in the universe but in no segment go to "Rest of NSE").
  */
 export function computeBreadth(days: DayCols[], universe: Set<string>, segments: Map<string, SegmentKey>, segmentLabels: Array<{ key: SegmentKey; label: string }>): Breadth {
-  const T = days.length, start = Math.max(0, T - DISPLAY_SESSIONS), N = T - start, lastDi = T - 1;
+  const first = days.findIndex(d => d.date >= DISPLAY_FROM), T = days.length, start = first < 0 ? T : first, N = T - start, lastDi = T - 1;
   const zeros = () => new Array<number>(N).fill(0);
   const adv = zeros(), dec = zeros(), unch = zeros(), up4 = zeros(), dn4 = zeros(), newHighs = zeros(), newLows = zeros();
 
@@ -59,9 +61,9 @@ export function computeBreadth(days: DayCols[], universe: Set<string>, segments:
     }
   });
 
-  const ab = { d21: zeros(), d50: zeros(), d200: zeros() }, el = { d21: zeros(), d50: zeros(), d200: zeros() };
+  const ab = { d21: zeros(), d50: zeros(), d200: zeros(), e50: zeros() }, el = { d21: zeros(), d50: zeros(), d200: zeros(), e50: zeros() };
   const segKeys = [...segmentLabels.map(s => s.key), "rest" as const];
-  const seg = new Map(segKeys.map(k => [k, { stocks: 0, adv: 0, dec: 0, ab50: 0, el50: 0, ab200: 0, el200: 0, newHighs: 0, newLows: 0 }]));
+  const seg = new Map(segKeys.map(k => [k, { stocks: 0, adv: 0, dec: 0, ab50: 0, el50: 0, ab50e: 0, el50e: 0, ab200: 0, el200: 0, newHighs: 0, newLows: 0 }]));
   let pre = new Float64Array(0), qMax = new Int32Array(0), qMin = new Int32Array(0);
 
   for (const [sym, s] of bySym) {
@@ -79,8 +81,10 @@ export function computeBreadth(days: DayCols[], universe: Set<string>, segments:
     // sliding 52-week max high / min low over the previous sessions (monotonic deques of positions)
     let hMax = 0, tMax = 0, hMin = 0, tMin = 0;
     const firstDi = s.di[0]!, sg = seg.get(segments.get(sym) ?? "rest");
+    let ema = 0;
     for (let k = 0; k < n; k++) {
       const di = s.di[k]!;
+      if (k + 1 === EMA_LEN) ema = pre[EMA_LEN]! / EMA_LEN; else if (k >= EMA_LEN) ema += EMA_K * (s.c[k]! - ema);
       while (hMax < tMax && s.di[qMax[hMax]!]! < di - WINDOW_52W) hMax++;
       while (hMin < tMin && s.di[qMin[hMin]!]! < di - WINDOW_52W) hMin++;
       if (di >= start) {
@@ -90,6 +94,11 @@ export function computeBreadth(days: DayCols[], universe: Set<string>, segments:
           const above = s.c[k]! > (pre[k + 1]! - pre[k + 1 - len]!) / len;
           el[key][j]!++; if (above) ab[key][j]!++;
           if (isLast && sg) { if (key === "d50") { sg.el50++; if (above) sg.ab50++; } else if (key === "d200") { sg.el200++; if (above) sg.ab200++; } }
+        }
+        if (k + 1 >= EMA_LEN) {
+          const above = s.c[k]! > ema;
+          el.e50[j]!++; if (above) ab.e50[j]!++;
+          if (isLast && sg) { sg.el50e++; if (above) sg.ab50e++; }
         }
         let nh = false, nl = false;
         if (di - firstDi >= MIN_HISTORY && hMax < tMax) {
@@ -115,8 +124,8 @@ export function computeBreadth(days: DayCols[], universe: Set<string>, segments:
   return {
     dates: days.slice(start).map(d => d.date),
     adv, dec, unch, up4, dn4, newHighs, newLows, adLine,
-    above: { d21: pctOf(ab.d21, el.d21), d50: pctOf(ab.d50, el.d50), d200: pctOf(ab.d200, el.d200) },
+    above: { d21: pctOf(ab.d21, el.d21), d50: pctOf(ab.d50, el.d50), d200: pctOf(ab.d200, el.d200), e50: pctOf(ab.e50, el.e50) },
     aboveCount: ab,
-    segments: segKeys.map(k => { const x = seg.get(k)!; return { key: k, label: labels.get(k)!, stocks: x.stocks, adv: x.adv, dec: x.dec, p50: pct1(x.ab50, x.el50), p200: pct1(x.ab200, x.el200), newHighs: x.newHighs, newLows: x.newLows }; }).filter(x => x.stocks > 0),
+    segments: segKeys.map(k => { const x = seg.get(k)!; return { key: k, label: labels.get(k)!, stocks: x.stocks, adv: x.adv, dec: x.dec, p50: pct1(x.ab50, x.el50), p50e: pct1(x.ab50e, x.el50e), p200: pct1(x.ab200, x.el200), newHighs: x.newHighs, newLows: x.newLows }; }).filter(x => x.stocks > 0),
   };
 }

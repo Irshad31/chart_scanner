@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 const RIGHT = 54, TOP = 8;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -67,6 +67,7 @@ export function LineChart({ dates, series, height, yMin, yMax, bands, format, xA
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [own, setOwn] = useState<number | null>(null);
+  const clipId = useId(); // lines past a fixed yMin/yMax are cut at the plot edge (the tooltip keeps the real value)
   const hv = hover !== undefined ? hover : own, setHv = onHover ?? setOwn;
   const bottom = xAxis ? 18 : 4, plotW = Math.max(10, width - RIGHT), plotH = height - TOP - bottom, n = dates.length;
   const g = useMemo(() => {
@@ -92,11 +93,12 @@ export function LineChart({ dates, series, height, yMin, yMax, bands, format, xA
           {g.ticks.map(t => <line key={t} x1={0} x2={plotW} y1={g.y(t)} y2={g.y(t)} stroke="var(--chart-grid)" />)}
           {g.ticks.map(t => <text key={`l${t}`} x={plotW + 6} y={g.y(t) + 3} fontSize={10} fill="var(--muted-foreground)" fontFamily="var(--font-mono)">{format(t)}</text>)}
           {xAxis && g.months.map(m => <text key={m.i} x={g.x(m.i)} y={height - 4} fontSize={10} textAnchor="middle" fill="var(--muted-foreground)">{m.label}</text>)}
-          {g.paths.map((d, k) => <path key={series[k]!.key} d={d} fill="none" stroke={series[k]!.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />)}
+          <clipPath id={clipId}><rect x={-4} y={TOP - 2} width={plotW + 8} height={plotH + 4} /></clipPath>
+          {g.paths.map((d, k) => <path key={series[k]!.key} d={d} clipPath={`url(#${clipId})`} fill="none" stroke={series[k]!.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />)}
           {title && <text x={6} y={TOP + 12} fontSize={11} fontWeight={600} fill="var(--foreground)">{title}</text>}
           {hv != null && <g pointerEvents="none">
             <line x1={g.x(hv)} x2={g.x(hv)} y1={TOP} y2={TOP + plotH} stroke="var(--foreground)" strokeOpacity={0.3} />
-            {series.map(s => { const v = s.values[hv]; return v == null ? null : <circle key={s.key} cx={g.x(hv)} cy={g.y(v)} r={4} fill={s.color} stroke="var(--card)" strokeWidth={2} />; })}
+            {series.map(s => { const v = s.values[hv]; return v == null || (yMax != null && v > yMax) || (yMin != null && v < yMin) ? null : <circle key={s.key} cx={g.x(hv)} cy={g.y(v)} r={4} fill={s.color} stroke="var(--card)" strokeWidth={2} />; })}
           </g>}
         </svg>
       )}

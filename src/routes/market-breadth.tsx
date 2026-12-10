@@ -11,13 +11,13 @@ import { useLocalState } from "@/hooks/use-local-state";
 import { breadthPlan, fetchBhavDays, loadBreadth, UNIVERSES, type BreadthResult, type Universe } from "@/lib/market-breadth/breadth.functions";
 import { cn } from "@/lib/utils";
 
-const HISTORY = ["3M", "6M", "1Y", "3Y", "5Y"] as const;
+const HISTORY = ["3M", "6M", "1Y", "3Y", "5Y", "2019"] as const;
 type History = (typeof HISTORY)[number];
-const HISTORY_SESSIONS: Record<History, number> = { "3M": 63, "6M": 126, "1Y": 250, "3Y": 750, "5Y": 1250 };
+const HISTORY_SESSIONS: Record<History, number> = { "3M": 63, "6M": 126, "1Y": 250, "3Y": 750, "5Y": 1250, "2019": Infinity };
 const BENCHES = ["50", "500"] as const;
 const UNIVERSE_LABEL: Record<Universe, string> = { all: "All NSE stocks", main: "Main board only", sme: "SME only" };
 // 21 / 50 DMA match the EMA colours on the charts; checked for colour-blind separation.
-const MA_COLOR = { d21: "#d97706", d50: "#7c3aed", d200: "#0891b2" } as const;
+const MA_COLOR = { d21: "#d97706", d50: "#7c3aed", d200: "#0891b2", e50: "#db2777" } as const;
 const BATCH = 20;
 
 const search = z.object({
@@ -115,9 +115,32 @@ function MarketBreadth() {
     let run = 0;
     const adLine = cut(data.adv).map((a, j) => (run += a - data.dec[from + j]!));
     const net = cut(data.newHighs).map((h, j) => h - data.newLows[from + j]!);
-    return { dates: cut(data.dates), adLine, net, bench: cut(data.bench.closes), d21: cut(data.above.d21), d50: cut(data.above.d50), d200: cut(data.above.d200) };
+    // A/D ratio: advances ÷ declines each day, and over the last 10 sessions (sums, so one lopsided day doesn't dominate)
+    const r2 = (a: number, d: number) => (d ? Math.round((a / d) * 100) / 100 : null);
+    const adRatio = cut(data.adv).map((a, j) => r2(a, data.dec[from + j]!));
+    const adRatio10 = cut(data.adv).map((_, j) => {
+      const i = from + j;
+      if (i < 9) return null;
+      let a = 0, d = 0;
+      for (let k = i - 9; k <= i; k++) { a += data.adv[k]!; d += data.dec[k]!; }
+      return r2(a, d);
+    });
+    return { dates: cut(data.dates), adLine, adRatio, adRatio10, net, bench: cut(data.bench.closes), d21: cut(data.above.d21), d50: cut(data.above.d50), d200: cut(data.above.d200) };
   }, [data, hist]);
   const [crossI, setCrossI] = useState<number | null>(null);
+  // % above the 50 EMA over the whole history (since 2019), whatever the History choice
+  const [crossE, setCrossE] = useState<number | null>(null);
+  const emaStats = useMemo(() => {
+    if (!data) return null;
+    let hi = -1, lo = -1, sum = 0, n = 0;
+    data.above.e50.forEach((x, i) => {
+      if (x == null) return;
+      sum += x; n++;
+      if (hi < 0 || x > data.above.e50[hi]!) hi = i;
+      if (lo < 0 || x < data.above.e50[lo]!) lo = i;
+    });
+    return n ? { hi, lo, avg: sum / n } : null;
+  }, [data]);
   const busy = state.phase !== "ready" && state.phase !== "error";
 
   const L = data ? data.dates.length - 1 : -1, at = <T,>(a: T[] | undefined, back = 0) => (a && L - back >= 0 ? a[L - back] : undefined);
@@ -146,7 +169,7 @@ function MarketBreadth() {
         <ToolbarRow>
           <Field label="Universe"><Seg value={universe} options={UNIVERSES} label="Universe" onChange={u => set({ universe: u === "all" ? undefined : u })}
             render={u => <>{UNIVERSE_LABEL[u]}{data && <span className="font-mono text-[10px] text-muted-foreground">({data.sizes[u].toLocaleString("en-IN")})</span>}</>} /></Field>
-          <Field label="History"><Seg value={hist} options={HISTORY} label="History" onChange={h => set({ hist: h === "1Y" ? undefined : h })} /></Field>
+          <Field label="History"><Seg value={hist} options={HISTORY} label="History" render={h => (h === "2019" ? "Since 2019" : h)} onChange={h => set({ hist: h === "1Y" ? undefined : h })} /></Field>
           <Field label="Benchmark"><Seg value={bench} options={BENCHES} label="Benchmark" render={b => (b === "50" ? "Nifty 50" : "Nifty 500")} onChange={b => set({ bench: b === "500" ? undefined : b })} /></Field>
           <span className="flex w-full min-w-0 items-center justify-between gap-3 text-xs text-muted-foreground lg:ml-auto lg:w-auto">
             <Note>
@@ -161,11 +184,11 @@ function MarketBreadth() {
         </ToolbarRow>
         </Toolbar>
         {state.phase === "download" && <Progress done={state.done} total={state.total} />}
-        {state.phase === "download" && state.done === 0 && <p className="text-xs text-muted-foreground">First visit: about six years of daily NSE files (5 years shown, plus a year for the 200-day average and 52-week window) are downloaded once and kept in <code>.cache/nse</code>. After that only new days are fetched.</p>}
+        {state.phase === "download" && state.done === 0 && <p className="text-xs text-muted-foreground">First visit: daily NSE files since January 2018 (shown from 2019, plus a year for the 200-day average, 50-day EMA and 52-week window) are downloaded once and kept in <code>.cache/nse</code>. After that only new days are fetched.</p>}
 
         {data && v ? <>
           {/* Tiles */}
-          <section aria-label="Today" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.7fr_repeat(5,1fr)]">
+          <section aria-label="Today" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.7fr_repeat(6,1fr)]">
             <Tile label={`Advances / declines · ${data.asOf ? dateLabel(data.asOf) : ""}`} className="sm:col-span-2 xl:col-span-1"
               sub={<>{data.traded ? Math.round((adv / data.traded) * 100) : 0}% of {data.traded.toLocaleString("en-IN")} traded stocks up · previous day A/D {ratio(at(data.adv, 1), at(data.dec, 1))}</>}>
               <span className="flex items-baseline gap-2 font-mono">
@@ -177,8 +200,8 @@ function MarketBreadth() {
             <Tile label="New 52W highs / lows" sub={<>net {signed(netToday)} · 10-day avg {signed(net10)}</>}>
               <span className="font-mono"><b className="text-xl text-positive">{at(data.newHighs)}</b> <span className="text-muted-foreground">/</span> <b className="text-xl text-failed">{at(data.newLows)}</b></span>
             </Tile>
-            {(["d21", "d50", "d200"] as const).map(k => (
-              <Tile key={k} label={`Above ${k.slice(1)} DMA`} sub={<>{(at(data.aboveCount[k]) ?? 0).toLocaleString("en-IN")} stocks · <Delta now={at(data.above[k])} ago={at(data.above[k], k === "d200" ? 21 : 5)} what={k === "d200" ? "vs last month" : "vs last week"} /></>}>
+            {(["d21", "d50", "e50", "d200"] as const).map(k => (
+              <Tile key={k} label={`Above ${k.slice(1)} ${k === "e50" ? "EMA" : "DMA"}`} sub={<>{(at(data.aboveCount[k]) ?? 0).toLocaleString("en-IN")} stocks · <Delta now={at(data.above[k])} ago={at(data.above[k], k === "d200" ? 21 : 5)} what={k === "d200" ? "vs last month" : "vs last week"} /></>}>
                 <span className="flex items-center gap-2"><i className="block h-0.5 w-3" style={{ background: MA_COLOR[k] }} /><b className="font-mono text-xl">{pct(at(data.above[k]))}</b></span>
               </Tile>
             ))}
@@ -188,11 +211,30 @@ function MarketBreadth() {
           </section>
 
           {/* Index + A/D line */}
-          <Panel title={`${data.bench.name} and the Advance–Decline line`} note="A/D line = running total of (advances − declines) over the period. Rising with the index = broad rally; index rising while the A/D line falls = narrow rally (divergence).">
+          <Panel title={`${data.bench.name}, the Advance–Decline line and A/D ratio`} note="A/D line = running total of (advances − declines) over the period. Rising with the index = broad rally; index rising while the A/D line falls = narrow rally (divergence). A/D ratio = advances ÷ declines: above 1 more stocks rose than fell (red zone = below 1). Scale stops at 4; the rare days above it run off the top (hover shows the value).">
             <LineChart dates={v.dates} series={[{ key: "idx", label: data.bench.name, color: "var(--foreground)", values: v.bench }]} height={170} xAxis={false} title={data.bench.name}
               format={x => fmtNum(x)} hover={crossI} onHover={setCrossI} ariaLabel={`${data.bench.name} closing level`} />
-            <LineChart dates={v.dates} series={[{ key: "ad", label: "A/D line", color: "#2563eb", values: v.adLine }]} height={160} title={`A/D line · ${UNIVERSE_LABEL[universe]}`}
+            <LineChart dates={v.dates} series={[{ key: "ad", label: "A/D line", color: "#2563eb", values: v.adLine }]} height={160} xAxis={false} title={`A/D line · ${UNIVERSE_LABEL[universe]}`}
               format={x => fmtNum(x)} hover={crossI} onHover={setCrossI} ariaLabel="Advance-decline line" />
+            <LineChart dates={v.dates} height={170} yMin={0} yMax={4} title={`A/D ratio · ${UNIVERSE_LABEL[universe]}`} format={x => x.toFixed(2)} hover={crossI} onHover={setCrossI}
+              series={[{ key: "adr", label: "A/D ratio (day)", color: "#94a3b8", values: v.adRatio }, { key: "adr10", label: "A/D ratio (10-day)", color: "#2563eb", values: v.adRatio10 }]}
+              bands={[{ from: 0, to: 1, color: "var(--signal-failed)" }]} ariaLabel="Advance-decline ratio, daily and 10-day" />
+            <div className="flex flex-wrap gap-4 pt-1 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1.5"><i className="block h-0.5 w-3.5" style={{ background: "#94a3b8" }} />A/D ratio (day) <b className="font-mono text-foreground">{v.adRatio.at(-1)?.toFixed(2) ?? "–"}</b></span>
+              <span className="flex items-center gap-1.5"><i className="block h-0.5 w-3.5" style={{ background: "#2563eb" }} />A/D ratio (10-day) <b className="font-mono text-foreground">{v.adRatio10.at(-1)?.toFixed(2) ?? "–"}</b></span>
+            </div>
+          </Panel>
+
+          {/* % above 50 EMA, always the whole history since 2019 */}
+          <Panel title="% of stocks above their 50-day EMA · since 2019"
+            note={<>Close above its 50-day exponential moving average (split/bonus adjusted), out of stocks with at least 50 sessions of data. {emaStats && <>
+              Now <b className="font-mono text-foreground">{pct(data.above.e50.at(-1), 1)}</b> · high <b className="font-mono text-foreground">{pct(data.above.e50[emaStats.hi], 1)}</b> ({dateLabel(data.dates[emaStats.hi]!)})
+              · low <b className="font-mono text-foreground">{pct(data.above.e50[emaStats.lo], 1)}</b> ({dateLabel(data.dates[emaStats.lo]!)}) · average <b className="font-mono text-foreground">{pct(emaStats.avg, 1)}</b>.</>}</>}>
+            <LineChart dates={data.dates} series={[{ key: "idx", label: data.bench.name, color: "var(--foreground)", values: data.bench.closes }]} height={150} xAxis={false} title={data.bench.name}
+              format={x => fmtNum(x)} hover={crossE} onHover={setCrossE} ariaLabel={`${data.bench.name} closing level since 2019`} />
+            <LineChart dates={data.dates} series={[{ key: "e50", label: "Above 50 EMA", color: MA_COLOR.e50, values: data.above.e50 }]} height={260} yMin={0} yMax={100} format={x => `${Math.round(x)}%`}
+              title={`Above 50 EMA · ${UNIVERSE_LABEL[universe]}`} hover={crossE} onHover={setCrossE}
+              bands={[{ from: 80, to: 100, color: "var(--signal-failed)" }, { from: 0, to: 20, color: "var(--signal-positive)" }]} ariaLabel="Percent of stocks above their 50-day EMA since 2019" />
           </Panel>
 
           <div className="grid gap-3 xl:grid-cols-2">
@@ -227,9 +269,9 @@ function MarketBreadth() {
               </div>
               {universe === "sme" ? <p className="px-3 py-8 text-center text-xs text-muted-foreground">SME stocks are not in the Nifty indices. Choose All NSE stocks or Main board to see segments.</p> : (
                 <div className="thin-scrollbar overflow-x-auto">
-                <table className="w-full min-w-[540px] text-xs">
+                <table className="w-full min-w-[600px] text-xs">
                   <thead className="bg-muted text-left text-[11px] text-muted-foreground">
-                    <tr><th className="px-3 py-1.5 font-medium">Segment</th><th className="px-3 py-1.5 text-right font-medium">Traded</th><th className="px-3 py-1.5 font-medium">Adv / Dec</th><th className="px-3 py-1.5 text-right font-medium">&gt; 50 DMA</th><th className="px-3 py-1.5 text-right font-medium">&gt; 200 DMA</th><th className="px-3 py-1.5 text-right font-medium">New H / L</th></tr>
+                    <tr><th className="px-3 py-1.5 font-medium">Segment</th><th className="px-3 py-1.5 text-right font-medium">Traded</th><th className="px-3 py-1.5 font-medium">Adv / Dec</th><th className="px-3 py-1.5 text-right font-medium">&gt; 50 DMA</th><th className="px-3 py-1.5 text-right font-medium">&gt; 50 EMA</th><th className="px-3 py-1.5 text-right font-medium">&gt; 200 DMA</th><th className="px-3 py-1.5 text-right font-medium">New H / L</th></tr>
                   </thead>
                   <tbody>
                     {data.segments.map(r => (
@@ -239,6 +281,7 @@ function MarketBreadth() {
                         <td className="px-3 py-2"><span className="flex items-center gap-2"><span className="w-24 font-mono"><b className="text-positive">{r.adv.toLocaleString("en-IN")}</b> / <b className="text-failed">{r.dec.toLocaleString("en-IN")}</b></span>
                           <span className="flex h-1.5 min-w-[60px] flex-1 gap-0.5 overflow-hidden rounded-full" aria-hidden><i className="bg-positive" style={{ flex: r.adv }} /><i className="bg-failed" style={{ flex: r.dec }} /></span></span></td>
                         <td className="px-3 py-2 text-right font-mono">{pct(r.p50)}</td>
+                        <td className="px-3 py-2 text-right font-mono">{pct(r.p50e)}</td>
                         <td className="px-3 py-2 text-right font-mono">{pct(r.p200)}</td>
                         <td className="px-3 py-2 text-right font-mono"><span className="text-positive">{r.newHighs}</span> / <span className="text-failed">{r.newLows}</span></td>
                       </tr>
