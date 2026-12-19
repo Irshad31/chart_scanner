@@ -5,8 +5,10 @@ type YahooResponse = { chart?: { result?: Array<{ timestamp?: number[]; indicato
 
 // Yahoo has no 10-min, 2-hr or 4-hr interval: those are built from 5-min and
 // 1-hr bars, each bucket anchored at the 9:15 open (2-hr: 9:15, 11:15, 13:15, 15:15).
-const SOURCE: Record<Timeframe, { interval: string; bucket?: number }> = {
-  "1m": { interval: "1m" }, "5m": { interval: "5m" }, "10m": { interval: "5m", bucket: 10 },
+/** The base scanner's timeframes plus 15-min (used by Volume spikes). */
+export type FetchTf = Timeframe | "15m";
+const SOURCE: Record<FetchTf, { interval: string; bucket?: number }> = {
+  "1m": { interval: "1m" }, "5m": { interval: "5m" }, "10m": { interval: "5m", bucket: 10 }, "15m": { interval: "15m" },
   "30m": { interval: "30m" }, "1h": { interval: "60m" }, "2h": { interval: "60m", bucket: 120 }, "4h": { interval: "60m", bucket: 240 },
   "1d": { interval: "1d" }, "1wk": { interval: "1wk" },
 };
@@ -15,7 +17,7 @@ const SOURCE: Record<Timeframe, { interval: string; bucket?: number }> = {
 // 1-min ≈ 3–4 sessions, 5-min ≈ 10, 10-min ≈ 20, 30-min ≈ 40 (≈520 bars),
 // 1-hr ≈ 120 (≈840 bars), 2-hr ≈ 1 year (≈980 bars), 4-hr ≈ 2 years (≈980 bars),
 // daily ≈ 13 months (≈270 bars), weekly ≈ 5 years (≈260 bars).
-const LOOKBACK_DAYS: Record<Timeframe, number> = { "1m": 6, "5m": 16, "10m": 30, "30m": 58, "1h": 180, "2h": 365, "4h": 720, "1d": 400, "1wk": 1830 };
+const LOOKBACK_DAYS: Record<FetchTf, number> = { "1m": 6, "5m": 16, "10m": 30, "15m": 16, "30m": 58, "1h": 180, "2h": 365, "4h": 720, "1d": 400, "1wk": 1830 };
 const BATCH_SIZE = 25;
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const SESSION_OPEN = 9 * 60 + 15, SESSION_CLOSE = 15 * 60 + 30;
@@ -42,7 +44,7 @@ function aggregate(c: Candle[], minutes: number): Candle[] {
 
 /** `lookbackDays` overrides the default history for the timeframe (Yahoo keeps 5-min bars ~60 days back). */
 /** endSec: end of the window (UTC seconds), default now; e.g. a past week of 1-minute bars (Yahoo keeps those ~30 days, 7 days a request). */
-export async function fetchBars(symbol: string, timeframe: Timeframe, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number): Promise<Candle[]> {
+export async function fetchBars(symbol: string, timeframe: FetchTf, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number): Promise<Candle[]> {
   const { interval, bucket } = SOURCE[timeframe], daily = interval === "1d" || interval === "1wk";
   const now = endSec ?? Math.floor(Date.now() / 1000);
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooTicker(symbol))}?period1=${now - lookbackDays * 86400}&period2=${now}&interval=${interval}&includePrePost=false`;
@@ -72,10 +74,10 @@ export async function fetchBars(symbol: string, timeframe: Timeframe, lookbackDa
 }
 
 // Fewer bars are acceptable on weekly charts (a young stock has few weeks).
-const MIN_BARS: Partial<Record<Timeframe, number>> = { "1wk": 60 };
+const MIN_BARS: Partial<Record<FetchTf, number>> = { "1wk": 60 };
 
 // Fetch in batches of 25 so Yahoo does not rate-limit a ~550-stock list.
-export async function fetchUniverse(sources: StockSource[], timeframe: Timeframe, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number): Promise<RawStock[]> {
+export async function fetchUniverse(sources: StockSource[], timeframe: FetchTf, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number): Promise<RawStock[]> {
   const out: RawStock[] = [], min = MIN_BARS[timeframe] ?? 75;
   for (let i = 0; i < sources.length; i += BATCH_SIZE) {
     const batch = await Promise.allSettled(sources.slice(i, i + BATCH_SIZE).map(async s => ({ ...s, candles: await fetchBars(s.symbol, timeframe, lookbackDays, endSec) })));
