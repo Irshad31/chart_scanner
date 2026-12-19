@@ -67,3 +67,10 @@ export function findSpike(c: Candle[], tf: VolTf, opts: { multiple: number; last
   }
   return null;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-12-18 10:15" → "18 Dec 10:15" (intraday) or "18 Dec" (daily). */
+export function spikeTime(date: string, daily: boolean) {
+  const d = `${Number(date.slice(8, 10))} ${MONTHS[Number(date.slice(5, 7)) - 1] ?? ""}`;
+  return daily ? d : `${d} ${date.slice(11, 16)}`;
+}

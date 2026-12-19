@@ -21,6 +21,7 @@ import { Route as SectorChartsRouteImport } from './routes/sector-charts'
 import { Route as SectorOverviewRouteImport } from './routes/sector-overview'
 import { Route as Stage2RouteImport } from './routes/stage2'
 import { Route as VcpRouteImport } from './routes/vcp'
+import { Route as VolumeSpikesRouteImport } from './routes/volume-spikes'
 import { Route as ZerodhaCallbackRouteImport } from './routes/zerodha.callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +84,11 @@ const VcpRoute = VcpRouteImport.update({
   path: '/vcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VolumeSpikesRoute = VolumeSpikesRouteImport.update({
+  id: '/volume-spikes',
+  path: '/volume-spikes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ZerodhaCallbackRoute = ZerodhaCallbackRouteImport.update({
   id: '/zerodha/callback',
   path: '/zerodha/callback',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/sector-overview': typeof SectorOverviewRoute
   '/stage2': typeof Stage2Route
   '/vcp': typeof VcpRoute
+  '/volume-spikes': typeof VolumeSpikesRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/sector-overview': typeof SectorOverviewRoute
   '/stage2': typeof Stage2Route
   '/vcp': typeof VcpRoute
+  '/volume-spikes': typeof VolumeSpikesRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRoutesById {
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/sector-overview': typeof SectorOverviewRoute
   '/stage2': typeof Stage2Route
   '/vcp': typeof VcpRoute
+  '/volume-spikes': typeof VolumeSpikesRoute
   '/zerodha/callback': typeof ZerodhaCallbackRoute
 }
 export interface FileRouteTypes {
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/sector-overview'
     | '/stage2'
     | '/vcp'
+    | '/volume-spikes'
     | '/zerodha/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/sector-overview'
     | '/stage2'
     | '/vcp'
+    | '/volume-spikes'
     | '/zerodha/callback'
   id:
     | '__root__'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/sector-overview'
     | '/stage2'
     | '/vcp'
+    | '/volume-spikes'
     | '/zerodha/callback'
   fileRoutesById: FileRoutesById
 }
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   SectorOverviewRoute: typeof SectorOverviewRoute
   Stage2Route: typeof Stage2Route
   VcpRoute: typeof VcpRoute
+  VolumeSpikesRoute: typeof VolumeSpikesRoute
   ZerodhaCallbackRoute: typeof ZerodhaCallbackRoute
 }
 
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VcpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/volume-spikes': {
+      id: '/volume-spikes'
+      path: '/volume-spikes'
+      fullPath: '/volume-spikes'
+      preLoaderRoute: typeof VolumeSpikesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/zerodha/callback': {
       id: '/zerodha/callback'
       path: '/zerodha/callback'
@@ -308,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   SectorOverviewRoute: SectorOverviewRoute,
   Stage2Route: Stage2Route,
   VcpRoute: VcpRoute,
+  VolumeSpikesRoute: VolumeSpikesRoute,
   ZerodhaCallbackRoute: ZerodhaCallbackRoute,
 }
 export const routeTree = rootRouteImport

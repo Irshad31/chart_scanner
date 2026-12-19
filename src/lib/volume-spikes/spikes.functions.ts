@@ -10,7 +10,7 @@ import { VOL_TIMEFRAMES, avgBefore, findSpike, finishedEnd, type Spike, type Vol
 
 // Enough history for the 20-candle window, "last N" and 10 sessions of the same time slot.
 // Daily needs ≥ 75 bars: fetchUniverse drops shorter histories.
-const LOOKBACK: Record<VolTf, number> = { "15m": 16, "30m": 16, "1h": 30, "1d": 120 };
+const LOOKBACK: Record<VolTf, number> = { "15m": 16, "30m": 16, "1h": 30, "1d": 150 };
 const CACHE_MS = 60 * 1000;
 const CHART_BARS = 120;
 
