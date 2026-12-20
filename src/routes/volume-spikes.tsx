@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { LoaderCircle, RefreshCw, TriangleAlert, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle, RefreshCw, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppHeader, AppMain } from "@/components/AppShell";
 import { Field, Note, SearchBox, Segmented as Seg, Toolbar, ToolbarRow } from "@/components/controls";
@@ -73,7 +73,20 @@ function VolumeSpikes() {
   }, [result, tf, q]);
 
   // Chart for the picked stock, marking its spike candle.
-  const picked = rows.find(r => r.symbol === s.stock) ?? null;
+  const pickedAt = rows.findIndex(r => r.symbol === s.stock), picked = rows[pickedAt] ?? null;
+  // Prev / Next walk the table in its order; ← / → do the same while a chart is open.
+  const step = useCallback((d: -1 | 1) => { const r = rows[pickedAt + d]; if (r) set({ stock: r.symbol }); }, [rows, pickedAt, set]);
+  useEffect(() => {
+    if (!picked) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.altKey || e.ctrlKey || e.metaKey || t?.closest("input, textarea, select")) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [picked, step]);
   const [chart, setChart] = useState<SpikeChartData | null>(null);
   const [chartErr, setChartErr] = useState<string | null>(null);
   useEffect(() => {
@@ -126,7 +139,12 @@ function VolumeSpikes() {
               <b className="font-mono">{picked.symbol}</b>
               <span className="truncate text-xs text-muted-foreground">{picked.name}</span>
               <span className="font-mono text-xs">{picked.ratio.toFixed(1)}× avg at {spikeTime(picked.date, daily)}</span>
-              <Button size="sm" variant="ghost" className="ml-auto" onClick={() => set({ stock: undefined })} aria-label="Close chart"><X size={13} /></Button>
+              <span className="ml-auto flex items-center gap-1">
+                <Button size="sm" variant="ghost" onClick={() => step(-1)} disabled={pickedAt <= 0} title="Previous stock (←)"><ChevronLeft size={13} />Prev</Button>
+                <span className="font-mono text-xs text-muted-foreground">{pickedAt + 1} / {rows.length}</span>
+                <Button size="sm" variant="ghost" onClick={() => step(1)} disabled={pickedAt >= rows.length - 1} title="Next stock (→)">Next<ChevronRight size={13} /></Button>
+                <Button size="sm" variant="ghost" onClick={() => set({ stock: undefined })} aria-label="Close chart"><X size={13} /></Button>
+              </span>
             </div>
             {chartErr ? <Note className="text-failed"><TriangleAlert size={12} />{chartErr}</Note>
               : chart && chart.symbol === picked.symbol && chart.timeframe === tf ? <SpikeChart data={chart} />
