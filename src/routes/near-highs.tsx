@@ -164,7 +164,7 @@ function NearHighs() {
   const scanItems: ScanItem[] = useMemo(() => list.map(r => {
     const st = statFor.get(r.sector);
     return {
-      symbol: r.symbol, name: r.name, sector: r.sector, price: r.price, d1: r.d1, chg1y: r.chg1y, rsBy: r.rsBy, rsHighs: r.rsHighs, highLine: r.high52, info: r.info,
+      symbol: r.symbol, name: r.name, sector: r.sector, price: r.price, d1: r.d1, chg1y: r.chg1y, rsBy: r.rsBy, rsHighs: r.rsHighs, rsStrong: r.rsStrong, highLine: r.high52, info: r.info,
       badge: { text: `${r.down < 0.05 ? "At 52W high" : `−${r.down.toFixed(1)}% from 52W high`} ${money(r.high52)}`, tone: r.down <= 5 ? "good" : "watch" },
       stripTag: { text: downText(r.down), good: r.down < 0.05 },
       details: [

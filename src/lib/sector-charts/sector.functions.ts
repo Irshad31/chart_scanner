@@ -6,6 +6,7 @@ import { fetchLiveQuote } from "./market-data";
 import { getChart } from "./chart-cache";
 import { changePct, sectorLine, stageHistory, stageMembers, type Stage, type StageRun } from "./stages";
 import { NIFTY_SECTORS, SLOW_W, MOM_W, onDates, weekEnds } from "./rotation";
+import { rsStrongRanges, type RsStrong } from "./rs-strength";
 import type { StockInfo } from "@/lib/stock-types";
 import { BENCHMARK_SYMBOLS, DAILY_PERIODS, DATA_SOURCES, EXCHANGES, PERIODS, TIMEFRAMES, downFromHigh, fitPeriod, isIntraday, type DataSource, type Exchange, type Period, type StockChart, type Timeframe } from "./types";
 const symbol = z.string().trim().min(1).max(60).regex(/^[A-Z0-9.&^-]+$/);
@@ -88,6 +89,14 @@ function rsHighDays(bars: StockChart["bars"], bench: StockChart["bars"]): string
   return out;
 }
 
+/** Periods the RS line (stock ÷ benchmark, matched by day) was relatively strong: the green zones on daily charts. */
+function rsStrongDays(bars: StockChart["bars"], bench: StockChart["bars"]): RsStrong[] {
+  const IST = 5.5 * 3600, day = (t: number) => new Date((t + IST) * 1000).toISOString().slice(0, 10);
+  const idx = new Map(bench.map(b => [day(b.t), b.c]));
+  const days = bars.map(b => day(b.t));
+  return rsStrongRanges(days, bars.map((b, i) => { const ic = idx.get(days[i]!); return ic ? b.c / ic : null; }));
+}
+
 /**
  * Where the RS line (stock ÷ benchmark, daily closes matched by day) stands against its own
  * high over the last 250 sessions: % below it (0 = at the high) and whether the latest
@@ -127,7 +136,8 @@ export const loadLeadership = createServerFn({ method: "POST" })
       }
     }));
     const highs = new Map(inputs.map(x => [x.symbol, rsHighDays(x.bars, rsIndex.bars)]));
-    const scores = scoreLeadership(inputs, index.bars.map(b => b.c), data.params as Partial<LeadershipParams> | undefined).map(s => ({ ...s, rsHighs: highs.get(s.symbol) ?? [] }));
+    const strong = new Map(inputs.map(x => [x.symbol, rsStrongDays(x.bars, rsIndex.bars)]));
+    const scores = scoreLeadership(inputs, index.bars.map(b => b.c), data.params as Partial<LeadershipParams> | undefined).map(s => ({ ...s, rsHighs: highs.get(s.symbol) ?? [], rsStrong: strong.get(s.symbol) ?? [] }));
     return { scores, index: data.exchange === "BSE" ? "BSE 500" : "Nifty 500" };
   });
 
@@ -139,6 +149,7 @@ export type BoardRow = {
   market: BoardScore; // scored against every stock
   good: string[]; bad: string[]; rsVsIndex: number;
   rsBy: Leadership["rsBy"]; rsHighs: string[]; // 1W/1M/3M RS chips and the RS-line dots, for the chart scanner
+  rsStrong: RsStrong[]; // relatively strong periods (green zones), for the chart scanner
   chg1y: number | null; off52: number | null; mcap: number | null; pe: number | null;
   info?: StockInfo | undefined; // Screener fundamentals (MCap, Sales, PAT, result date) for the scanner
 };
@@ -186,7 +197,7 @@ export const loadLeadershipBoard = createServerFn({ method: "POST" })
       const a = sec.get(s.symbol)!, b = mkt.get(s.symbol)!, c = got.get(s.symbol)!.chart;
       return {
         symbol: s.symbol, name: s.name, sector: s.sector, sectorSize: bySector.get(s.sector)!.length,
-        sector_: pick(a, oa), market: pick(b, ob), good: a.good, bad: a.bad, rsVsIndex: a.rsVsIndex, rsBy: a.rsBy, rsHighs: rsHighDays(c.bars, index.bars),
+        sector_: pick(a, oa), market: pick(b, ob), good: a.good, bad: a.bad, rsVsIndex: a.rsVsIndex, rsBy: a.rsBy, rsHighs: rsHighDays(c.bars, index.bars), rsStrong: rsStrongDays(c.bars, index.bars),
         chg1y: c.periodChangePct, off52: downFromHigh(c.quote.price, c.quote.high52), mcap: s.info?.marketCapCr ?? null, pe: s.info?.pe ?? null, info: s.info,
       };
     });
@@ -202,6 +213,7 @@ export type NearHighRow = {
   d1: number | null; chg1y: number | null; rsBy: Record<RsSpan, number | null>; mcap: number | null; pe: number | null;
   info?: StockInfo | undefined; // Screener fundamentals for the scanner
   rsHighs: string[]; // days of new 52-week RS highs vs the index (blue dots on daily charts)
+  rsStrong: RsStrong[]; // relatively strong periods vs the index (green zones on daily charts)
   rsDown: number | null; // % the RS line (÷ index) is below its 52-week high (0 = at it)
   rsNewHigh: boolean; // the RS line set a new 52-week high on the latest session
 };
@@ -233,7 +245,7 @@ export const loadNearHighs = createServerFn({ method: "POST" })
             highDate: day(last[hi]!.t), newHigh: hi === last.length - 1,
             d1: c.quote.changePct, chg1y: c.periodChangePct, rsBy: rsBySpans(c.bars.map(b => b.c), idxCloses), mcap: st.info?.marketCapCr ?? null, pe: st.info?.pe ?? null,
             info: st.info,
-            rsHighs: rsHighDays(c.bars, index.bars),
+            rsHighs: rsHighDays(c.bars, index.bars), rsStrong: rsStrongDays(c.bars, index.bars),
             rsDown: rv?.rsDown ?? null, rsNewHigh: rv?.rsNewHigh ?? false,
           });
         } catch { /* no data: left out */ }

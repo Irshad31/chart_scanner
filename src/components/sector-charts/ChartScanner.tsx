@@ -4,14 +4,15 @@ import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, ChevronRight, Grid2x2, LoaderCircle, Maximize2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Segmented as Seg, Toolbar, ToolbarRow } from "@/components/controls";
-import { CandleChart, ChartKey, EmaVisibilityContext, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
+import { CandleChart, ChartKey, EmaVisibilityContext, type EmaVisibility, type RsLine, type RsZones } from "@/components/sector-charts/CandleChart";
 import { InfoLine } from "@/components/sector-charts/InfoLine";
 import { useLocalState } from "@/hooks/use-local-state";
 import type { StockInfo } from "@/lib/stock-types";
 import { money } from "@/lib/display";
 import { loadStockChart } from "@/lib/sector-charts/sector.functions";
 import { RS_SPANS, type RsSpan } from "@/lib/sector-charts/leadership";
-import { buildRsLine } from "@/lib/sector-charts/rs-line";
+import { buildRsLine, buildRsZones } from "@/lib/sector-charts/rs-line";
+import type { RsStrong } from "@/lib/sector-charts/rs-strength";
 import { PERIOD_LABEL, TIMEFRAMES, TIMEFRAME_LABEL, isIntraday, periodsFor, type DataSource, type Period, type StockChart, type Timeframe } from "@/lib/sector-charts/types";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,7 @@ export type ScanItem = {
   price?: number | null; d1?: number | null; chg1y?: number | null; // price/1D fall back to the chart's quote
   rsBy?: Record<RsSpan, number | null>; // 1W/1M/3M RS chips
   rsHighs?: string[]; // blue RS-line dots (daily charts)
+  rsStrong?: RsStrong[]; // green "RS strong" zones (daily charts)
   highLine?: number | null; // green dashed "52W high" line
   badge?: { text: string; tone: keyof typeof BADGE }; // pill next to the price (Focus) / under it (Grid)
   stripTag?: { text: string; good?: boolean }; // right side of each card in the Focus strip
@@ -62,9 +64,9 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
 }) {
   const runChart = useServerFn(loadStockChart);
   const { layout, tf, period } = state;
-  const [chartPrefs, setChartPrefs] = useLocalState("sector-charts-prefs", { emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rsLine: true });
+  const [chartPrefs, setChartPrefs] = useLocalState("sector-charts-prefs", { emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rsLine: true, rsZones: true });
   const emas: EmaVisibility = useMemo(() => ({ e10: chartPrefs.emaLines?.e10 ?? false, e21: chartPrefs.emaLines?.e21 ?? true, e50: chartPrefs.emaLines?.e50 ?? true }), [chartPrefs.emaLines]);
-  const rsOn = chartPrefs.rsLine ?? true;
+  const rsOn = chartPrefs.rsLine ?? true, zonesOn = chartPrefs.rsZones ?? true;
 
   // ---- charts: loaded on demand, 4 at a time; a newer request list replaces waiting ones
   const [entries, setEntries] = useState<Record<string, Entry>>({});
@@ -88,6 +90,7 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
     pump();
   }, [keyOf, pump]);
   const rsFor = (r: ScanItem): RsLine | null => (rsOn ? buildRsLine(entries[keyOf(r.symbol)]?.data?.bars, entries[keyOf(BENCH)]?.data?.bars, r.rsHighs, !isIntraday(tf), benchName) : null);
+  const zonesFor = (r: ScanItem): RsZones | null => (zonesOn ? buildRsZones(entries[keyOf(r.symbol)]?.data?.bars, r.rsStrong, !isIntraday(tf), benchName) : null);
 
   const idx = Math.max(0, items.findIndex(r => r.symbol === state.stock)), cur = items[idx];
   const gridPage = Math.min(state.page, Math.max(0, Math.ceil(items.length / GRID_PAGE) - 1));
@@ -143,7 +146,8 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
       </Toolbar>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setChartPrefs({ ...chartPrefs, emaLines: { ...emas, [k]: on } })}
-          rsLine={{ on: rsOn, bench: benchName, onToggle: on => setChartPrefs({ ...chartPrefs, rsLine: on }) }} />
+          rsLine={{ on: rsOn, bench: benchName, onToggle: on => setChartPrefs({ ...chartPrefs, rsLine: on }) }}
+          rsZones={{ on: zonesOn, bench: benchName, onToggle: on => setChartPrefs({ ...chartPrefs, rsZones: on }) }} />
         {showHighKey && <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><i className="block w-3.5 border-t-2 border-dashed border-positive" />52W high</span>}
       </div>
 
@@ -171,7 +175,7 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
                   <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => step(1)} title="Next stock ( → )">Next stock<ChevronRight size={16} /></Button>
                 </span>
               </div>
-              <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={focusH} high={cur.highLine ?? null} label={cur.symbol} rs={rsFor(cur)} onRetry={() => want([cur.symbol])} />
+              <ChartBox entry={entries[keyOf(cur.symbol)]} tf={tf} period={period} height={focusH} high={cur.highLine ?? null} label={cur.symbol} rs={rsFor(cur)} zones={zonesFor(cur)} onRetry={() => want([cur.symbol])} />
             </section>
             <aside className="flex w-full shrink-0 flex-col rounded-lg border border-border bg-card p-4 xl:w-72">
               <h2 className="mb-2 text-sm font-semibold">{detailsTitle}</h2>
@@ -209,7 +213,7 @@ export function ChartScanner({ items, scope, sortNote, detailsTitle, benchName, 
                 </span>
               </div>
               {r.rsBy && <RsChips rs={r.rsBy} idx={benchName} />}
-              <ChartBox entry={entries[keyOf(r.symbol)]} tf={tf} period={period} height={220} high={r.highLine ?? null} label={r.symbol} rs={rsFor(r)} onRetry={() => want([r.symbol])} />
+              <ChartBox entry={entries[keyOf(r.symbol)]} tf={tf} period={period} height={220} high={r.highLine ?? null} label={r.symbol} rs={rsFor(r)} zones={zonesFor(r)} onRetry={() => want([r.symbol])} />
             </article>
           ))}
         </div>
@@ -235,8 +239,8 @@ function useFocusChartHeight() {
   return h;
 }
 
-function ChartBox({ entry, tf, period, height, high, label, onRetry, rs }: { entry: Entry | undefined; tf: Timeframe; period: Period; height: number; high: number | null; label: string; onRetry: () => void; rs: RsLine | null }) {
-  if (entry?.data) return <CandleChart bars={entry.data.bars} timeframe={tf} period={period} height={height} baseLine={entry.data.baseClose} highLine={high} axes rs={rs} label={`${label} ${TIMEFRAME_LABEL[tf]} chart`} />;
+function ChartBox({ entry, tf, period, height, high, label, onRetry, rs, zones }: { entry: Entry | undefined; tf: Timeframe; period: Period; height: number; high: number | null; label: string; onRetry: () => void; rs: RsLine | null; zones: RsZones | null }) {
+  if (entry?.data) return <CandleChart bars={entry.data.bars} timeframe={tf} period={period} height={height} baseLine={entry.data.baseClose} highLine={high} axes rs={rs} zones={zones} label={`${label} ${TIMEFRAME_LABEL[tf]} chart`} />;
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded bg-muted/60 text-xs text-muted-foreground" style={{ height }}>
       {entry?.state === "error" ? <><span className="flex items-center gap-1 px-3 text-center text-failed"><TriangleAlert size={13} />{entry.error}</span><Button size="sm" variant="ghost" onClick={onRetry}>Try again</Button></>

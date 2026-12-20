@@ -7,7 +7,7 @@ import { AppFooter, AppHeader, AppMain } from "@/components/AppShell";
 import { Field, Note, Progress, Segmented, Stat, Toolbar, ToolbarRow, selectClass } from "@/components/controls";
 import { DataMenu, MenuNote, useDataSource } from "@/components/DataSource";
 import { Button } from "@/components/ui/button";
-import { CandleChart, ChartKey, EmaVisibilityContext, compactVol, type EmaVisibility, type RsLine } from "@/components/sector-charts/CandleChart";
+import { CandleChart, ChartKey, EmaVisibilityContext, compactVol, type EmaVisibility, type RsLine, type RsZones } from "@/components/sector-charts/CandleChart";
 import { SectorStageStrip } from "@/components/sector-charts/SectorStageStrip";
 import type { StagePeriod } from "@/components/sector-charts/StageTrack";
 import { SectorPicker } from "@/components/sector-charts/SectorPicker";
@@ -17,7 +17,8 @@ import { marketPhase, money } from "@/lib/display";
 import { listSectors, loadLeadership, loadLiveQuote, loadStockChart } from "@/lib/sector-charts/sector.functions";
 import { DEFAULT_LEADERSHIP_PARAMS, RS_SPANS, normalizeLeadershipParams, type Leadership, type LeadershipParams, type RsSpan } from "@/lib/sector-charts/leadership";
 import { LeadershipPanel, RankBadge, ScoreStrip } from "@/components/sector-charts/Leadership";
-import { buildRsLine } from "@/lib/sector-charts/rs-line";
+import { buildRsLine, buildRsZones } from "@/lib/sector-charts/rs-line";
+import type { RsStrong } from "@/lib/sector-charts/rs-strength";
 import { InfoLine } from "@/components/sector-charts/InfoLine";
 import {
   BENCHMARKS, BENCH_KEYS, EXCHANGES, LAYOUTS, PERIODS, PERIOD_LABEL, SORTS, SORT_LABEL, TIMEFRAMES, TIMEFRAME_LABEL,
@@ -75,7 +76,7 @@ function SectorCharts() {
   const navigate = useNavigate({ from: "/sector-charts" });
   const runChart = useServerFn(loadStockChart), runQuote = useServerFn(loadLiveQuote), runLead = useServerFn(loadLeadership);
 
-  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false, rsLine: true, stageChart: false, stagePeriod: "3M" as StagePeriod });
+  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false, rsLine: true, rsZones: true, stageChart: false, stagePeriod: "3M" as StagePeriod });
   const cols: GridCols = GRID_COLS.includes(prefs.cols) ? prefs.cols : "1"; // older saved prefs may have no cols or "auto"
   // Default: EMA 10 off, EMA 21 and 50 on. (Saved as "emaLines": an earlier version saved all-on as "emas".)
   const emas: EmaVisibility = useMemo(() => ({ e10: prefs.emaLines?.e10 ?? false, e21: prefs.emaLines?.e21 ?? true, e50: prefs.emaLines?.e50 ?? true }), [prefs.emaLines]);
@@ -170,12 +171,16 @@ function SectorCharts() {
   const rsOn = prefs.rsLine ?? true;
   const rsLineFor = useCallback((bars: Bar[] | undefined, highs: string[] | undefined): RsLine | null =>
     (rsOn ? buildRsLine(bars, benchBars, highs, !isIntraday(tf), bench.name) : null), [rsOn, benchBars, tf, bench.name]);
+  // Green zones (daily charts): periods the server found the stock relatively strong vs the benchmark.
+  const zonesOn = prefs.rsZones ?? true;
+  const rsZonesFor = useCallback((bars: Bar[] | undefined, strong: RsStrong[] | undefined): RsZones | null =>
+    (zonesOn ? buildRsZones(bars, strong, !isIntraday(tf), bench.name) : null), [zonesOn, tf, bench.name]);
   const rows = useMemo(() => {
     const base = (group?.stocks ?? []).map(st => {
       const e = entries[keyOf(st.symbol)];
       const chg = e?.data?.periodChangePct ?? null;
       const lead = leadBySymbol.get(st.symbol);
-      return { ...st, entry: e, chg, rs: relativeStrength(chg, benchPct), off52: downFromHigh(e?.data?.quote.price, e?.data?.quote.high52), lead, rsLine: rsLineFor(e?.data?.bars, lead?.rsHighs) };
+      return { ...st, entry: e, chg, rs: relativeStrength(chg, benchPct), off52: downFromHigh(e?.data?.quote.price, e?.data?.quote.high52), lead, rsLine: rsLineFor(e?.data?.bars, lead?.rsHighs), rsZones: rsZonesFor(e?.data?.bars, lead?.rsStrong) };
     });
     const nullLast = (a: number | null, b: number | null, dir: 1 | -1) => (a == null ? (b == null ? 0 : 1) : b == null ? -1 : (b - a) * dir);
     if (sort === "leader") base.sort((a, b) => nullLast(a.lead?.score ?? null, b.lead?.score ?? null, 1));
@@ -186,7 +191,7 @@ function SectorCharts() {
     if (sort === "nearHigh") base.sort((a, b) => nullLast(a.off52, b.off52, 1));
     if (sort === "offHigh") base.sort((a, b) => nullLast(a.off52, b.off52, -1));
     return base;
-  }, [group, entries, keyOf, benchPct, sort, leadBySymbol, rsLineFor]);
+  }, [group, entries, keyOf, benchPct, sort, leadBySymbol, rsLineFor, rsZonesFor]);
   const loaded = rows.filter(r => r.entry?.state === "ready");
   const failed = rows.filter(r => r.entry?.state === "error").length;
   const avg = loaded.length ? loaded.reduce((a, r) => a + (r.chg ?? 0), 0) / loaded.length : null;
@@ -322,7 +327,8 @@ function SectorCharts() {
           params={leadParams} onParams={setSavedParams} />}
 
         <ChartKey intraday={isIntraday(tf)} emas={emas} onToggleEma={(k, on) => setPrefs({ ...prefs, emaLines: { ...emas, [k]: on } })}
-          rsLine={{ on: prefs.rsLine ?? true, bench: bench.name, onToggle: on => setPrefs({ ...prefs, rsLine: on }) }} />
+          rsLine={{ on: prefs.rsLine ?? true, bench: bench.name, onToggle: on => setPrefs({ ...prefs, rsLine: on }) }}
+          rsZones={{ on: zonesOn, bench: bench.name, onToggle: on => setPrefs({ ...prefs, rsZones: on }) }} />
 
         {!group ? (
           <div className="empty-state min-h-[40vh]"><TriangleAlert size={22} /><p>No sectors in the stock list.</p></div>
@@ -350,7 +356,7 @@ function SectorCharts() {
   );
 }
 
-type Row = { symbol: string; name: string; info?: StockInfo | undefined; entry: Entry | undefined; chg: number | null; rs: number | null; off52: number | null; lead?: Leadership | undefined; rsLine?: RsLine | null };
+type Row = { symbol: string; name: string; info?: StockInfo | undefined; entry: Entry | undefined; chg: number | null; rs: number | null; off52: number | null; lead?: Leadership | undefined; rsLine?: RsLine | null; rsZones?: RsZones | null };
 type ViewProps = { row: Row; tf: Timeframe; period: Period; ex: Exchange };
 
 function Placeholder({ entry, height, onRetry }: { entry: Entry | undefined; height: number; onRetry: () => void }) {
@@ -447,7 +453,7 @@ function StockCard({ row, tf, period, ex, chartH = 160, onOpen, onRetry }: ViewP
         )}
       </div>
       <ScoreStrip lead={row.lead} />
-      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={chartH} baseLine={d.baseClose} axes rs={row.rsLine} zones={row.rsZones} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={chartH} onRetry={onRetry} />}
       <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 font-mono text-[10px] text-muted-foreground">
         {d ? <><span>H {money(Math.max(...d.bars.map(b => b.h)))} · L {money(Math.min(...d.bars.map(b => b.l)))}</span><span className="flex items-center gap-2"><JoinedNote d={d} /><span>Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"} · <ExLabel d={d} ex={ex} /></span></span></> : <span>{ex}</span>}
@@ -470,7 +476,7 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
         {d && <span className="ml-auto flex flex-wrap items-baseline gap-2"><b className="font-mono text-[15px]">{money(d.quote.price)}</b><DayChange v={d.quote.changePct} className="text-xs font-semibold" /><PeriodChange v={row.chg} period={period} className="text-xs" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /><span className="font-mono text-[10px] text-muted-foreground">Vol {d.quote.volume != null ? compactVol(d.quote.volume) : "–"}</span></span>}
       </div>
       <ScoreStrip lead={row.lead} />
-      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={500} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+      {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={500} baseLine={d.baseClose} axes rs={row.rsLine} zones={row.rsZones} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
         : <Placeholder entry={row.entry} height={500} onRetry={onRetry} />}
     </article>
   );
@@ -515,7 +521,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
               <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => onStep(1)}>{pos === rows.length - 1 ? (lastSector ? "First sector" : "Next sector") : "Next stock"}<ChevronRight size={16} /></Button>
             </div>
           </div>
-          {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes rs={row.rsLine} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+          {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes rs={row.rsLine} zones={row.rsZones} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
             : <Placeholder entry={row.entry} height={480} onRetry={() => onPick(row.symbol)} />}
         </section>
         <aside className="flex w-full shrink-0 flex-col rounded-lg border border-border bg-card p-4 xl:w-72">

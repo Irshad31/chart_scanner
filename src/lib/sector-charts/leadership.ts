@@ -7,6 +7,7 @@
 // original rules: RS 30 · Near 52W high 15 · Trend 15 · Accumulation 15 · Earnings 15 · Not overextended 10.
 import { relativeStrength, type Bar } from "./types";
 import type { StockInfo } from "@/lib/stock-types";
+import type { RsStrong } from "./rs-strength";
 
 export const LEADERSHIP_PARTS = [
   { k: "rs", label: "Relative strength", short: "RS", color: "#2563eb" },
@@ -85,6 +86,7 @@ export type Leadership = {
   rsVsIndex: number; // weighted RS vs the index, %
   rsBy: Record<RsSpan, number | null>; // plain RS vs the index over 1W / 1M / 3M of daily closes, % (null = not enough history)
   rsHighs?: string[]; // days (YYYY-MM-DD, IST) the RS line (stock ÷ benchmark) made a new 52-week high: the blue dots on daily charts
+  rsStrong?: RsStrong[]; // periods the RS line was strong (above its rising 50-day average): green zones on daily charts
   good: string[]; // plain-language reasons for
   bad: string[]; // and against
 };

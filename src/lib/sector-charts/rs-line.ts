@@ -1,4 +1,5 @@
-import type { RsLine } from "@/components/sector-charts/CandleChart";
+import type { RsLine, RsZones } from "@/components/sector-charts/CandleChart";
+import type { RsStrong } from "./rs-strength";
 import type { Bar } from "./types";
 
 const istDay = (t: number) => new Date((t + 5.5 * 3600) * 1000).toISOString().slice(0, 10);
@@ -22,4 +23,21 @@ export function buildRsLine(bars: Bar[] | undefined, benchBars: Bar[] | undefine
     dots = new Set(bars.flatMap((b, i) => (want.has(istDay(b.t)) ? [i] : [])));
   }
   return { values, dots, bench };
+}
+
+/**
+ * Green "relatively strong" zones for a chart: each period in `strong` (days, from the server's
+ * 1Y daily data) mapped onto the bars shown, clipped to them. Daily charts only.
+ */
+export function buildRsZones(bars: Bar[] | undefined, strong: RsStrong[] | undefined, daily: boolean, bench: string): RsZones | null {
+  if (!daily || !bars?.length || !strong?.length) return null;
+  const days = bars.map(b => istDay(b.t));
+  const zones = strong.flatMap(s => {
+    const a = days.findIndex(d => d >= s.from);
+    if (a < 0 || days[a]! > s.to) return [];
+    let z = a;
+    while (z + 1 < days.length && days[z + 1]! <= s.to) z++;
+    return [{ a, z, from: s.from, to: s.to, pct: s.pct }];
+  });
+  return zones.length ? { zones, bench } : null;
 }

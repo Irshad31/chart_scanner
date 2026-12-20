@@ -112,7 +112,7 @@ function LeadershipBoard() {
   const scanItems: ScanItem[] = useMemo(() => filtered.map(r => {
     const x = sc(r);
     return {
-      symbol: r.symbol, name: r.name, sector: r.sector, chg1y: r.chg1y, rsBy: r.rsBy, rsHighs: r.rsHighs, info: r.info,
+      symbol: r.symbol, name: r.name, sector: r.sector, chg1y: r.chg1y, rsBy: r.rsBy, rsHighs: r.rsHighs, rsStrong: r.rsStrong, info: r.info,
       badge: { text: `#${x.rank} · score ${x.score} · ${x.tier}`, tone: x.tier === "Strong" ? "good" : x.tier === "Average" ? "watch" : "bad" },
       stripTag: { text: String(x.score), good: x.tier === "Strong" },
       details: [

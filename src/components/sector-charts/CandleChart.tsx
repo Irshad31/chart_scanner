@@ -78,17 +78,23 @@ type Props = {
   label: string;
   /** RS line: stock ÷ benchmark per bar, drawn in the lower part of the price area on its own scale. */
   rs?: RsLine | null | undefined;
+  /** Green zones where the stock was relatively strong vs the benchmark (daily charts). */
+  zones?: RsZones | null | undefined;
 };
 /** `values` line up with `bars` (null where the benchmark has no bar); `dots`: bar indexes of new 52-week RS highs. */
 export type RsLine = { values: Array<number | null>; dots?: ReadonlySet<number> | undefined; bench: string };
+/** Relatively strong periods on this chart: `a`–`z` are bar indexes; `from`/`to` the whole period's days (may run past the bars shown); `pct` how far it beat the benchmark. */
+export type RsZones = { zones: Array<{ a: number; z: number; from: string; to: string; pct: number }>; bench: string };
 const RS_COLOR = "#2563eb";
+const ZONE_FILL = "var(--signal-positive)", ZONE_OPACITY = 0.09;
+const zoneDay = (d: string) => { const [y, m, dd] = d.split("-"); return `${Number(dd)} ${MONTHS[Number(m) - 1]} ${y!.slice(2)}`; };
 const RS_BAND = 0.32; // share of the price area the RS line uses, at the bottom
 
 /**
  * Lightweight SVG candlestick chart with volume, 10/21/50 EMAs and (intraday)
  * VWAP. Plain paths, so a hundred of them on one page stay fast.
  */
-export function CandleChart({ bars, timeframe, period, height, baseLine, highLine, axes = false, label, rs }: Props) {
+export function CandleChart({ bars, timeframe, period, height, baseLine, highLine, axes = false, label, rs, zones }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   // Time axis on every chart tall enough for it (not the small Focus-view strip).
@@ -185,11 +191,18 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, highLin
   };
   const hb = hover != null ? bars[hover] : undefined;
   const thin = axes ? 1.4 : 1;
+  // Small strip charts (under 100px) skip the zones, like the RS line.
+  const zs = zones && height >= 100 ? zones.zones : [];
+  const hz = hover != null ? zs.find(z => hover >= z.a && hover <= z.z) : undefined;
 
   return (
     <div ref={ref} className="relative w-full select-none" style={{ height }}>
       {g && (
         <svg width={width} height={height} role="img" aria-label={label} onPointerMove={onMove} onPointerLeave={() => setHover(null)} className="block">
+          {zs.map(z => {
+            const x1 = Math.max(0, g.x(z.a) - g.step / 2), x2 = Math.min(plotW, g.x(z.z) + g.step / 2);
+            return <rect key={`z${z.a}`} x={x1} y={0} width={Math.max(1, x2 - x1)} height={plotH} fill={ZONE_FILL} fillOpacity={ZONE_OPACITY} pointerEvents="none" />;
+          })}
           {g.ticks.map(t => <line key={t} x1={0} x2={plotW} y1={g.y(t)} y2={g.y(t)} stroke="var(--chart-grid)" strokeWidth={1} />)}
           {g.xTicks.map(t => <line key={`v${t.i}`} x1={g.x(t.i)} x2={g.x(t.i)} y1={0} y2={plotH} stroke="var(--chart-grid)" strokeWidth={1} />)}
           {g.seps.map(s => <line key={s} x1={s} x2={s} y1={0} y2={plotH} stroke="var(--border)" strokeDasharray="2 3" />)}
@@ -247,6 +260,9 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, highLin
           {r && hover != null && rs!.values[hover] != null && (
             <span style={{ color: RS_COLOR }}>RS vs {rs!.bench} {((rs!.values[hover]! / r.first - 1) * 100 > 0 ? "+" : "")}{((rs!.values[hover]! / r.first - 1) * 100).toFixed(1)}% since period start{rs!.dots?.has(hover) ? " · new 52W high" : ""}</span>
           )}
+          {hz && (
+            <span className="text-positive">RS strong vs {zones!.bench}: {zoneDay(hz.from)} → {hz.z === bars.length - 1 ? "now" : zoneDay(hz.to)} · {hz.pct > 0 ? "+" : ""}{hz.pct.toFixed(1)}%</span>
+          )}
           {axes && shownEmas.length > 0 && (
             <span>
               {shownEmas.map((k, i) => (
@@ -261,10 +277,12 @@ export function CandleChart({ bars, timeframe, period, height, baseLine, highLin
 }
 
 /** Key for the lines drawn on every chart; each EMA has a checkbox to show or hide it. */
-export function ChartKey({ intraday, emas, onToggleEma, rsLine }: {
+export function ChartKey({ intraday, emas, onToggleEma, rsLine, rsZones }: {
   intraday: boolean; emas: EmaVisibility; onToggleEma: (k: EmaKey, on: boolean) => void;
   /** RS line checkbox (pages that draw it). */
   rsLine?: { on: boolean; bench: string; onToggle: (on: boolean) => void };
+  /** "RS strong" zones checkbox (pages that draw them). */
+  rsZones?: { on: boolean; bench: string; onToggle: (on: boolean) => void };
 }) {
   const sw = (color: string, text: string, dashed = false) => (
     <span className="flex items-center gap-1"><i className="block w-3.5" style={{ borderTop: `2px ${dashed ? "dashed" : "solid"} ${color}` }} />{text}</span>
@@ -283,6 +301,13 @@ export function ChartKey({ intraday, emas, onToggleEma, rsLine }: {
           <input type="checkbox" checked={rsLine.on} onChange={e => rsLine.onToggle(e.target.checked)} className="size-3 cursor-pointer" style={{ accentColor: RS_COLOR }} />
           <i className="block w-3.5" style={{ borderTop: `2px solid ${RS_COLOR}`, opacity: rsLine.on ? 1 : 0.35 }} />
           <span className={rsLine.on ? "" : "line-through opacity-60"}>RS line <span className="text-[10px]">(÷ {rsLine.bench}, <i className="inline-block size-1.5 rounded-full align-middle" style={{ background: RS_COLOR }} /> = 52W RS high)</span></span>
+        </label>
+      )}
+      {rsZones && (
+        <label className="flex cursor-pointer items-center gap-1 hover:text-foreground" title={`Green zones: periods when the stock was relatively strong vs ${rsZones.bench} — the RS line above its 50-day average while that average was rising (at least 10 sessions, beating ${rsZones.bench} by 2% or more). Daily charts; from the last year of data, so the first ~3 months can't start a zone.`}>
+          <input type="checkbox" checked={rsZones.on} onChange={e => rsZones.onToggle(e.target.checked)} className="size-3 cursor-pointer" style={{ accentColor: "var(--signal-positive)" }} />
+          <i className="block h-2.5 w-3.5 rounded-sm" style={{ background: ZONE_FILL, opacity: rsZones.on ? 0.35 : 0.12 }} />
+          <span className={rsZones.on ? "" : "line-through opacity-60"}>RS strong</span>
         </label>
       )}
       {intraday && sw(VWAP, "VWAP", true)}
