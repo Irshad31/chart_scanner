@@ -76,7 +76,7 @@ function SectorCharts() {
   const navigate = useNavigate({ from: "/sector-charts" });
   const runChart = useServerFn(loadStockChart), runQuote = useServerFn(loadLiveQuote), runLead = useServerFn(loadLeadership);
 
-  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false, rsLine: true, rsZones: true, stageChart: false, stagePeriod: "3M" as StagePeriod });
+  const [prefs, setPrefs] = useLocalState("sector-charts-prefs", { hideSmall: false, order: "az" as "az" | "size", auto: true, cols: "1" as GridCols, emaLines: { e10: false, e21: true, e50: true } as EmaVisibility, rankingTable: false, rsLine: true, rsZones: true, stageChart: false, stagePeriod: "3M" as StagePeriod, split: false });
   const cols: GridCols = GRID_COLS.includes(prefs.cols) ? prefs.cols : "1"; // older saved prefs may have no cols or "auto"
   // Default: EMA 10 off, EMA 21 and 50 on. (Saved as "emaLines": an earlier version saved all-on as "emas".)
   const emas: EmaVisibility = useMemo(() => ({ e10: prefs.emaLines?.e10 ?? false, e21: prefs.emaLines?.e21 ?? true, e50: prefs.emaLines?.e50 ?? true }), [prefs.emaLines]);
@@ -175,6 +175,12 @@ function SectorCharts() {
   const zonesOn = prefs.rsZones ?? true;
   const rsZonesFor = useCallback((bars: Bar[] | undefined, strong: RsStrong[] | undefined): RsZones | null =>
     (zonesOn ? buildRsZones(bars, strong, !isIntraday(tf), bench.name) : null), [zonesOn, tf, bench.name]);
+  // Focus view, "Daily + 30m": each side loads its own bars (and the benchmark's, for the RS line).
+  const loadSplit = useCallback((symbol: string, timeframe: Timeframe, p: Period) => runChart({ data: { symbol, exchange: ex, timeframe, period: p, source } }), [runChart, ex, source]);
+  const decorateSplit = useCallback((sideTf: Timeframe, bars: Bar[], benchSide: Bar[] | undefined, lead: Leadership | undefined) => ({
+    rs: rsOn ? buildRsLine(bars, benchSide, lead?.rsHighs, !isIntraday(sideTf), bench.name) : null,
+    zones: zonesOn ? buildRsZones(bars, lead?.rsStrong, !isIntraday(sideTf), bench.name) : null,
+  }), [rsOn, zonesOn, bench.name]);
   const rows = useMemo(() => {
     const base = (group?.stocks ?? []).map(st => {
       const e = entries[keyOf(st.symbol)];
@@ -338,6 +344,8 @@ function SectorCharts() {
           </div>
         ) : layout === "focus" && focus ? (
           <FocusView row={focus} rows={rows} pos={focusIdx} tf={tf} period={period} ex={ex} benchName={bench.name} runQuote={runQuoteSrc}
+            split={!!prefs.split} onSplit={on => setPrefs({ ...prefs, split: on })}
+            splitProps={{ scope: `${source}|${ex}|${bench.symbol}`, benchSymbol: bench.symbol, load: loadSplit, decorate: decorateSplit }}
             onStep={stepStock} onPick={sym => set({ stock: sym })} lastSector={index === sectors.length - 1} />
         ) : (
           <div className="flex min-w-0 flex-col gap-3">
@@ -482,8 +490,52 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
   );
 }
 
-function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep, onPick, lastSector }: ViewProps & {
+// "Daily + 30m": the same stock on two timeframes, side by side (stacked on narrow screens).
+const SPLIT_SIDES = [
+  { tf: "1d", period: "6M", label: "Daily · 6 months" },
+  { tf: "30m", period: "5S", label: "30-min · 5 days" },
+] as const satisfies ReadonlyArray<{ tf: Timeframe; period: Period; label: string }>;
+type SplitProps = {
+  row: Row; scope: string; benchSymbol: string;
+  load: (symbol: string, tf: Timeframe, period: Period) => Promise<StockChart>;
+  decorate: (tf: Timeframe, bars: Bar[], bench: Bar[] | undefined, lead: Leadership | undefined) => { rs: RsLine | null; zones: RsZones | null };
+};
+function SplitCharts({ row, scope, benchSymbol, load, decorate }: SplitProps) {
+  const [charts, setCharts] = useState<Record<string, Entry>>({});
+  const chartsRef = useRef(charts); chartsRef.current = charts;
+  const keyOf = useCallback((sym: string, tf: Timeframe, p: Period) => `${scope}|${sym}|${tf}|${p}`, [scope]);
+  const fetchOne = useCallback((sym: string, tf: Timeframe, p: Period, retry = false) => {
+    const key = keyOf(sym, tf, p), have = chartsRef.current[key];
+    if (!retry && have && have.state !== "error") return;
+    setCharts(m => ({ ...m, [key]: { state: "loading" } }));
+    load(sym, tf, p)
+      .then(data => setCharts(m => ({ ...m, [key]: { state: "ready", data } })))
+      .catch(e => setCharts(m => ({ ...m, [key]: { state: "error", error: e instanceof Error ? e.message : "Could not load" } })));
+  }, [keyOf, load]);
+  useEffect(() => {
+    for (const side of SPLIT_SIDES) { fetchOne(row.symbol, side.tf, side.period); fetchOne(benchSymbol, side.tf, side.period); }
+  }, [row.symbol, benchSymbol, fetchOne]);
+
+  return (
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      {SPLIT_SIDES.map(side => {
+        const e = charts[keyOf(row.symbol, side.tf, side.period)], d = e?.data;
+        const deco = d ? decorate(side.tf, d.bars, charts[keyOf(benchSymbol, side.tf, side.period)]?.data?.bars, row.lead) : null;
+        return (
+          <div key={side.tf} className="min-w-0">
+            <div className="mb-1 flex items-baseline gap-2 text-xs"><b>{side.label}</b>{d && <PeriodChange v={d.periodChangePct} period={side.period} />}</div>
+            {d ? <CandleChart bars={d.bars} timeframe={side.tf} period={side.period} height={440} baseLine={d.baseClose} axes rs={deco?.rs} zones={deco?.zones} label={`${row.symbol} ${side.label} chart`} />
+              : <Placeholder entry={e} height={440} onRetry={() => fetchOne(row.symbol, side.tf, side.period, true)} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep, onPick, lastSector, split, onSplit, splitProps }: ViewProps & {
   rows: Row[]; pos: number; benchName: string; lastSector: boolean;
+  split: boolean; onSplit: (on: boolean) => void; splitProps: Omit<SplitProps, "row">;
   runQuote: (a: { data: { symbol: string; exchange: Exchange } }) => Promise<{ quote: Quote; note: string | null }>;
   onStep: (d: 1 | -1) => void; onPick: (sym: string) => void;
 }) {
@@ -515,13 +567,16 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
           <div className="mb-3 flex flex-wrap items-start gap-x-5 gap-y-3">
             <div className="min-w-0"><b className="block font-mono text-xl">{row.symbol}</b><span className="text-xs text-muted-foreground">{row.name} · <ExLabel d={d} ex={ex} /></span><span className="block text-[11px]"><JoinedNote d={d} /></span><RsSpans lead={row.lead} ex={ex} className="mt-1" /></div>
             {d && <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><DayChange v={q?.changePct ?? d.quote.changePct} className="text-sm font-semibold" /><PeriodChange v={row.chg} period={period} className="text-sm" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
-            <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:ml-auto sm:w-auto">
+              <Segmented value={split ? "split" : "one"} options={["one", "split"] as const} label="Charts" onChange={v => onSplit(v === "split")}
+                render={v => (v === "one" ? "One chart" : "Daily + 30m")} title={v => (v === "split" ? "Daily and 30-min charts of this stock side by side" : undefined)} />
               <Button variant="outline" className="px-2.5" onClick={() => onStep(-1)} aria-label="Previous stock"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
               <span className="whitespace-nowrap text-xs text-muted-foreground"><b className="font-mono text-foreground">{pos + 1}</b> of {rows.length}</span>
               <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => onStep(1)}>{pos === rows.length - 1 ? (lastSector ? "First sector" : "Next sector") : "Next stock"}<ChevronRight size={16} /></Button>
             </div>
           </div>
-          {d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes rs={row.rsLine} zones={row.rsZones} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
+          {split ? <SplitCharts row={row} {...splitProps} />
+            : d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes rs={row.rsLine} zones={row.rsZones} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
             : <Placeholder entry={row.entry} height={480} onRetry={() => onPick(row.symbol)} />}
         </section>
         <aside className="flex w-full shrink-0 flex-col rounded-lg border border-border bg-card p-4 xl:w-72">
