@@ -7,17 +7,17 @@ export const isIntraday = (tf: Timeframe) => tf !== "1d";
 
 export const INTRADAY_PERIODS = ["1S", "2S", "3S", "5S"] as const;
 /** 30-min bars also offer 10 sessions (the 1-month download covers ~21). */
-export const PERIODS_30M = [...INTRADAY_PERIODS, "10S"] as const;
+export const PERIODS_30M = [...INTRADAY_PERIODS, "10S", "15S"] as const;
 export const DAILY_PERIODS = ["1M", "3M", "6M", "1Y"] as const;
 export const PERIODS = [...PERIODS_30M, ...DAILY_PERIODS] as const;
 export type Period = (typeof PERIODS)[number];
-export const PERIOD_LABEL: Record<Period, string> = { "1S": "Today", "2S": "2 days", "3S": "3 days", "5S": "5 days", "10S": "10 days", "1M": "1M", "3M": "3M", "6M": "6M", "1Y": "1Y" };
+export const PERIOD_LABEL: Record<Period, string> = { "1S": "Today", "2S": "2 days", "3S": "3 days", "5S": "5 days", "10S": "10 days", "15S": "15 days", "1M": "1M", "3M": "3M", "6M": "6M", "1Y": "1Y" };
 /** Sessions shown for intraday periods, months for daily ones. */
-export const PERIOD_SPAN: Record<Period, number> = { "1S": 1, "2S": 2, "3S": 3, "5S": 5, "10S": 10, "1M": 1, "3M": 3, "6M": 6, "1Y": 12 };
+export const PERIOD_SPAN: Record<Period, number> = { "1S": 1, "2S": 2, "3S": 3, "5S": 5, "10S": 10, "15S": 15, "1M": 1, "3M": 3, "6M": 6, "1Y": 12 };
 export const periodsFor = (tf: Timeframe): readonly Period[] => (tf === "30m" ? PERIODS_30M : isIntraday(tf) ? INTRADAY_PERIODS : DAILY_PERIODS);
 /** Keep the period valid when the timeframe changes (10 days → 5 days off 30-min). */
 export const fitPeriod = (tf: Timeframe, p: Period): Period =>
-  periodsFor(tf).includes(p) ? p : !isIntraday(tf) ? "1Y" : p === "10S" ? "5S" : "1S";
+  periodsFor(tf).includes(p) ? p : !isIntraday(tf) ? "1Y" : p === "10S" || p === "15S" ? "5S" : "1S";
 
 // How much history to ask Yahoo for. It is more than the window shown, so the
 // 10/21/50 EMAs are settled on the first visible bar. Yahoo limits: 1-min bars

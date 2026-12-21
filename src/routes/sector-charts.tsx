@@ -490,10 +490,10 @@ function ListRow({ row, tf, period, ex, onOpen, onRetry }: ViewProps & { onOpen:
   );
 }
 
-// "Daily + 30m": the same stock on two timeframes, side by side (stacked on narrow screens).
+// "Daily + 30m": the same stock on two timeframes, daily on top, 30-min below.
 const SPLIT_SIDES = [
-  { tf: "1d", period: "6M", label: "Daily · 6 months" },
-  { tf: "30m", period: "5S", label: "30-min · 5 days" },
+  { tf: "1d", period: "1Y", label: "Daily · 1 year" },
+  { tf: "30m", period: "15S", label: "30-min · 15 days" },
 ] as const satisfies ReadonlyArray<{ tf: Timeframe; period: Period; label: string }>;
 type SplitProps = {
   row: Row; scope: string; benchSymbol: string;
@@ -517,7 +517,7 @@ function SplitCharts({ row, scope, benchSymbol, load, decorate }: SplitProps) {
   }, [row.symbol, benchSymbol, fetchOne]);
 
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+    <div className="flex flex-col gap-4">
       {SPLIT_SIDES.map(side => {
         const e = charts[keyOf(row.symbol, side.tf, side.period)], d = e?.data;
         const deco = d ? decorate(side.tf, d.bars, charts[keyOf(benchSymbol, side.tf, side.period)]?.data?.bars, row.lead) : null;
@@ -567,7 +567,7 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
             {d && <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><b className="font-mono text-2xl">{money(q?.price ?? d.quote.price)}</b><DayChange v={q?.changePct ?? d.quote.changePct} className="text-sm font-semibold" /><PeriodChange v={row.chg} period={period} className="text-sm" /><RsBadge rs={row.rs} /><HighBadge off={row.off52} /></div>}
             <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:ml-auto sm:w-auto">
               <Segmented value={split ? "split" : "one"} options={["one", "split"] as const} label="Charts" onChange={v => onSplit(v === "split")}
-                render={v => (v === "one" ? "One chart" : "Daily + 30m")} title={v => (v === "split" ? "Daily and 30-min charts of this stock side by side" : undefined)} />
+                render={v => (v === "one" ? "One chart" : "Daily + 30m")} title={v => (v === "split" ? "Daily (1 year) on top, 30-min (15 days) below" : undefined)} />
               <Button variant="outline" className="px-2.5" onClick={() => onStep(-1)} aria-label="Previous stock"><ChevronLeft size={16} /><span className="hidden sm:inline">Prev</span></Button>
               <span className="whitespace-nowrap text-xs text-muted-foreground"><b className="font-mono text-foreground">{pos + 1}</b> of {rows.length}</span>
               <Button variant="primary" className="px-2.5 sm:px-3" onClick={() => onStep(1)}>{pos === rows.length - 1 ? (lastSector ? "First sector" : "Next sector") : "Next stock"}<ChevronRight size={16} /></Button>
