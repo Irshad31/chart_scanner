@@ -557,8 +557,6 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
     const box = stripBox.current, el = stripRef.current;
     if (box && el) box.scrollLeft = el.offsetLeft - box.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2;
   }, [row.symbol]);
-  const kv = (k: string, v: string) => <div className="flex justify-between gap-3 border-b border-border/60 py-1.5 text-xs"><span className="text-muted-foreground">{k}</span><b className="text-right font-mono font-medium">{v}</b></div>;
-  const m = (v: number | null | undefined) => (v == null ? "–" : money(v));
 
   return (
     <div className="space-y-3">
@@ -579,30 +577,6 @@ function FocusView({ row, rows, pos, tf, period, ex, benchName, runQuote, onStep
             : d ? <CandleChart bars={d.bars} timeframe={tf} period={period} height={480} baseLine={d.baseClose} axes rs={row.rsLine} zones={row.rsZones} label={`${row.symbol} ${TIMEFRAME_LABEL[tf]} chart`} />
             : <Placeholder entry={row.entry} height={480} onRetry={() => onPick(row.symbol)} />}
         </section>
-        <aside className="flex w-full shrink-0 flex-col rounded-lg border border-border bg-card p-4 xl:w-72">
-          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">Live quote {live.state === "loading" && live.key === key && <LoaderCircle size={13} className="animate-spin text-muted-foreground" />}</h2>
-          <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
-          {kv("Last price", m(q?.price))}
-          {kv("Change", q?.change != null ? `${q.change > 0 ? "+" : ""}${q.change.toFixed(2)} (${pct(q.changePct)})` : "–")}
-          {kv("Open", m(q?.open))}{kv("Day high", m(q?.dayHigh))}{kv("Day low", m(q?.dayLow))}{kv("Prev close", m(q?.prevClose))}
-          {row.info && <>
-            {kv("Market cap", capCr(row.info.marketCapCr))}
-            {kv("P/E", row.info.pe == null ? "–" : row.info.pe.toFixed(1))}
-            {kv("Sales growth (qtr, YoY)", pct(row.info.salesQtrVarPct, 1))}
-            {kv("PAT growth (qtr, YoY)", pct(row.info.profitQtrVarPct, 1))}
-            {kv("Upcoming result", row.info.upcomingResult || "Not announced")}
-          </>}
-          {row.lead && kv("Leadership", `#${row.lead.rank} · ${row.lead.score}/100`)}
-          {kv("52-week high", m(q?.high52))}{kv("52-week low", m(q?.low52))}
-          {kv("Volume", q?.volume != null ? compactVol(q.volume) : "–")}
-          {kv(`RS vs ${benchName}`, pct(row.rs))}
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">
-            Source: {q?.source === "Yahoo" ? "Yahoo Finance" : q?.source === "Zerodha" ? "Zerodha (Kite Connect)" : q?.source === "NSE" ? "NSE (nseindia.com)" : q?.source === "BSE" ? "BSE (bseindia.com)" : "–"}
-            {live.key === key && live.note ? <><br />{live.note}</> : null}
-          </p>
-          <p className="mt-auto hidden pt-3 text-[11px] text-muted-foreground md:block">Keys: ← → stock · [ ] sector · Esc grid</p>
-        </aside>
       </div>
       <div ref={stripBox} className="thin-scrollbar flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Stocks in this sector">
         {rows.map((r, i) => {
