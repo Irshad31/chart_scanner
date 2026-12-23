@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Candle } from "../base-scanner/types.ts";
-import { avgBefore, findSpike, finishedEnd, slotRatio } from "./detect.ts";
+import { avgBefore, findSpike, finishedEnd, onGrid, slotRatio } from "./detect.ts";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 // 15-min bars on one session from 09:15 (up to 25 bars), then the next calendar day, and so on.
@@ -93,4 +93,24 @@ test("slotRatio vs the same slot on earlier sessions", () => {
   assert.equal(c[i]!.date.slice(11), "09:30");
   assert.equal(slotRatio(c, i), 3);
   assert.equal(slotRatio(c, 1), null);
+});
+
+test("onGrid drops Yahoo's off-grid live point", () => {
+  const c = bars([100, 100, 100], 14, 60); // 09:15, 10:15, 11:15
+  c.push({ date: "2026-12-14 11:48", open: 1, high: 1, low: 1, close: 1, volume: 0 });
+  assert.deepEqual(onGrid(c, "1h").map(b => b.date.slice(11)), ["09:15", "10:15", "11:15"]);
+  const two = bars([1, 1, 1], 14, 2); // 09:15, 09:17, 09:19
+  two.push({ date: "2026-12-14 09:20", open: 1, high: 1, low: 1, close: 1, volume: 0 });
+  assert.equal(onGrid(two, "2m").length, 3);
+  assert.equal(onGrid(c, "1d").length, 4); // daily bars are all labelled 09:15
+});
+
+test("finishedEnd on 1m, 2m and 5m", () => {
+  const c = bars([1, 1], 14, 2); // 09:15, 09:17
+  assert.equal(finishedEnd(c, "2m", ist("2026-12-14 09:18")), 1);
+  assert.equal(finishedEnd(c, "2m", ist("2026-12-14 09:19")), 2);
+  const one = bars([1], 14, 1);
+  assert.equal(finishedEnd(one, "1m", ist("2026-12-14 09:16")), 1);
+  const five = bars([1], 14, 5);
+  assert.equal(finishedEnd(five, "5m", ist("2026-12-14 09:19")), 0);
 });

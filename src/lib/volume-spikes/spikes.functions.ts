@@ -6,14 +6,15 @@ import { getStocks, stocksVersion } from "@/lib/stock-list";
 import { scannerStocks } from "@/lib/base-scanner/stocks";
 import { fetchBars, fetchUniverse } from "@/lib/base-scanner/yahoo";
 import type { Candle, RawStock } from "@/lib/base-scanner/types";
-import { VOL_TIMEFRAMES, avgBefore, type VolTf } from "./detect";
+import { VOL_TIMEFRAMES, avgBefore, onGrid, type VolTf } from "./detect";
 import { buildScan, type SpikeRow } from "./rows";
 
 export type { SpikeRow };
 
 // Enough history for the 20-candle window, "last N" and 10 sessions of the same time slot.
 // Daily needs ≥ 75 bars: fetchUniverse drops shorter histories.
-const LOOKBACK: Record<VolTf, number> = { "15m": 16, "30m": 16, "1h": 30, "1d": 150 };
+// 1-min: Yahoo serves at most 7 days a request.
+const LOOKBACK: Record<VolTf, number> = { "1m": 6, "2m": 10, "5m": 16, "15m": 16, "30m": 16, "1h": 30, "1d": 150 };
 const CACHE_MS = 60 * 1000;
 const CHART_BARS = 120;
 
@@ -57,7 +58,7 @@ export const loadSpikeChart = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<SpikeChart> => {
     const hit = cache.get(data.timeframe);
     const cached = hit && Date.now() - hit.at < 5 * CACHE_MS ? hit.stocks.find(s => s.symbol === data.symbol)?.candles : undefined;
-    const candles = cached ?? (await fetchBars(data.symbol, data.timeframe, LOOKBACK[data.timeframe]));
+    const candles = onGrid(cached ?? (await fetchBars(data.symbol, data.timeframe, LOOKBACK[data.timeframe])), data.timeframe);
     const from = Math.max(0, candles.length - CHART_BARS);
     const bars = candles.slice(from).map((b, k) => ({ ...b, avg: avgBefore(candles, from + k) }));
     return { symbol: data.symbol, timeframe: data.timeframe, bars, spikeDate: data.date ?? null };

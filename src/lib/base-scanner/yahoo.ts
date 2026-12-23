@@ -5,10 +5,10 @@ type YahooResponse = { chart?: { result?: Array<{ timestamp?: number[]; indicato
 
 // Yahoo has no 10-min, 2-hr or 4-hr interval: those are built from 5-min and
 // 1-hr bars, each bucket anchored at the 9:15 open (2-hr: 9:15, 11:15, 13:15, 15:15).
-/** The base scanner's timeframes plus 15-min (used by Volume spikes). */
-export type FetchTf = Timeframe | "15m";
+/** The base scanner's timeframes plus 2- and 15-min (used by Volume spikes). */
+export type FetchTf = Timeframe | "2m" | "15m";
 const SOURCE: Record<FetchTf, { interval: string; bucket?: number }> = {
-  "1m": { interval: "1m" }, "5m": { interval: "5m" }, "10m": { interval: "5m", bucket: 10 }, "15m": { interval: "15m" },
+  "1m": { interval: "1m" }, "5m": { interval: "5m" }, "10m": { interval: "5m", bucket: 10 }, "2m": { interval: "2m" }, "15m": { interval: "15m" },
   "30m": { interval: "30m" }, "1h": { interval: "60m" }, "2h": { interval: "60m", bucket: 120 }, "4h": { interval: "60m", bucket: 240 },
   "1d": { interval: "1d" }, "1wk": { interval: "1wk" },
 };
@@ -17,7 +17,7 @@ const SOURCE: Record<FetchTf, { interval: string; bucket?: number }> = {
 // 1-min ≈ 3–4 sessions, 5-min ≈ 10, 10-min ≈ 20, 30-min ≈ 40 (≈520 bars),
 // 1-hr ≈ 120 (≈840 bars), 2-hr ≈ 1 year (≈980 bars), 4-hr ≈ 2 years (≈980 bars),
 // daily ≈ 13 months (≈270 bars), weekly ≈ 5 years (≈260 bars).
-const LOOKBACK_DAYS: Record<FetchTf, number> = { "1m": 6, "5m": 16, "10m": 30, "15m": 16, "30m": 58, "1h": 180, "2h": 365, "4h": 720, "1d": 400, "1wk": 1830 };
+const LOOKBACK_DAYS: Record<FetchTf, number> = { "1m": 6, "5m": 16, "10m": 30, "2m": 10, "15m": 16, "30m": 58, "1h": 180, "2h": 365, "4h": 720, "1d": 400, "1wk": 1830 };
 const BATCH_SIZE = 25;
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const SESSION_OPEN = 9 * 60 + 15, SESSION_CLOSE = 15 * 60 + 30;

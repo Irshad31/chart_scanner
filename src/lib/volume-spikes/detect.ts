@@ -3,14 +3,25 @@
 // Type-only imports, so `node --test` can run this file directly.
 import type { Candle } from "../base-scanner/types.ts";
 
-export const VOL_TIMEFRAMES = ["15m", "30m", "1h", "1d"] as const;
+export const VOL_TIMEFRAMES = ["1m", "2m", "5m", "15m", "30m", "1h", "1d"] as const;
 export type VolTf = (typeof VOL_TIMEFRAMES)[number];
-export const VOL_TF_LABEL: Record<VolTf, string> = { "15m": "15m", "30m": "30m", "1h": "1h", "1d": "1D" };
+export const VOL_TF_LABEL: Record<VolTf, string> = { "1m": "1m", "2m": "2m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1h", "1d": "1D" };
 export const WINDOW = 20;
 
-const MINUTES: Record<Exclude<VolTf, "1d">, number> = { "15m": 15, "30m": 30, "1h": 60 };
+const MINUTES: Record<Exclude<VolTf, "1d">, number> = { "1m": 1, "2m": 2, "5m": 5, "15m": 15, "30m": 30, "1h": 60 };
 const ist = (date: string) => Date.parse(`${date.replace(" ", "T")}:00+05:30`);
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+/**
+ * Only candles that start on the timeframe's grid (9:15 + k × its minutes). Yahoo appends a
+ * "live" point stamped with the current time (e.g. 11:48 on 1h), usually with no volume;
+ * it is not a real candle and would otherwise read as the latest one.
+ */
+export function onGrid(c: Candle[], tf: VolTf): Candle[] {
+  if (tf === "1d") return c;
+  const step = MINUTES[tf];
+  return c.filter(b => (Number(b.date.slice(11, 13)) * 60 + Number(b.date.slice(14, 16)) - 555) % step === 0);
+}
 
 /** Mean of the `window` nearest non-zero volumes before `i` (Yahoo's 9:15 bar has none); null if too few or 0. */
 export function avgBefore(c: Candle[], i: number, window = WINDOW): number | null {

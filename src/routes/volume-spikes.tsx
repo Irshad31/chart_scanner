@@ -128,7 +128,7 @@ function VolumeSpikes() {
               <b className="font-mono text-foreground">{rows.length}</b> spike{rows.length === 1 ? "" : "s"} of {result.scanned.toLocaleString("en-IN")} stocks
               {result.scanned < result.requested && ` (${result.requested - result.scanned} without data)`}
               {result.asOf && ` · last finished candle ${spikeTime(result.asOf, daily)}`}
-              {!daily && " · the 9:15 candle has no volume on Yahoo and is never checked"}
+              {!daily && " · candles with no volume (Yahoo often sends the 9:15 one empty) are never checked"}
             </Note>
           )}
         </div>

@@ -1,6 +1,6 @@
 // Turn downloaded candles into the Volume spikes table. Pure, so `node --test` can run it.
 import type { RawStock } from "../base-scanner/types.ts";
-import { findSpike, finishedEnd, type Spike, type VolTf } from "./detect.ts";
+import { findSpike, finishedEnd, onGrid, type Spike, type VolTf } from "./detect.ts";
 
 export type SpikeRow = Spike & { symbol: string; name: string; sector: string; marketCapCr: number | null; pe: number | null };
 type Fundamentals = { marketCapCr: number | null; pe: number | null } | undefined;
@@ -12,7 +12,8 @@ type Fundamentals = { marketCapCr: number | null; pe: number | null } | undefine
 export function buildScan(stocks: RawStock[], tf: VolTf, opts: { multiple: number; lastN: number; downloadedAt: number }, info: Map<string, Fundamentals>): { rows: SpikeRow[]; asOf: string } {
   let asOf = "";
   const rows: SpikeRow[] = [];
-  for (const s of stocks) {
+  for (const raw of stocks) {
+    const s = { ...raw, candles: onGrid(raw.candles, tf) };
     const last = s.candles[finishedEnd(s.candles, tf, opts.downloadedAt) - 1]?.date ?? "";
     if (last > asOf) asOf = last;
     const spike = findSpike(s.candles, tf, { multiple: opts.multiple, lastN: opts.lastN, nowMs: opts.downloadedAt });
