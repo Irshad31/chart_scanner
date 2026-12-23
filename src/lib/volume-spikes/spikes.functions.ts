@@ -6,13 +6,13 @@ import { getStocks, stocksVersion } from "@/lib/stock-list";
 import { scannerStocks } from "@/lib/base-scanner/stocks";
 import { fetchBars, fetchUniverse } from "@/lib/base-scanner/yahoo";
 import type { Candle, RawStock } from "@/lib/base-scanner/types";
-import { VOL_TIMEFRAMES, avgBefore, onGrid, type VolTf } from "./detect";
+import { VOL_TIMEFRAMES, WINDOW, avgBefore, onGrid, type VolTf } from "./detect";
 import { buildScan, type SpikeRow } from "./rows";
 
 export type { SpikeRow };
 
 // Enough history for the 20-candle window, "last N" and 10 sessions of the same time slot.
-// Daily needs ≥ 75 bars: fetchUniverse drops shorter histories.
+// Stocks need only WINDOW + 1 bars, so recent listings (e.g. 40 trading days old) are scanned too.
 // 1-min: Yahoo serves at most 7 days a request.
 const LOOKBACK: Record<VolTf, number> = { "1m": 6, "2m": 10, "5m": 16, "15m": 16, "30m": 16, "1h": 30, "1d": 150 };
 const CACHE_MS = 60 * 1000;
@@ -28,7 +28,7 @@ async function load(tf: VolTf, force: boolean): Promise<Cached> {
   const hit = cache.get(tf);
   if (!force && hit && Date.now() - hit.at < CACHE_MS) return hit;
   const started = Date.now();
-  const stocks = await fetchUniverse(scannerStocks(), tf, LOOKBACK[tf]);
+  const stocks = await fetchUniverse(scannerStocks(), tf, LOOKBACK[tf], undefined, WINDOW + 1);
   if (!stocks.length) throw new Error("Yahoo Finance data is temporarily unavailable");
   const fresh = { at: started, stocks };
   for (const [k, c] of cache) if (Date.now() - c.at > 5 * CACHE_MS) cache.delete(k);

@@ -77,8 +77,9 @@ export async function fetchBars(symbol: string, timeframe: FetchTf, lookbackDays
 const MIN_BARS: Partial<Record<FetchTf, number>> = { "1wk": 60 };
 
 // Fetch in batches of 25 so Yahoo does not rate-limit a ~550-stock list.
-export async function fetchUniverse(sources: StockSource[], timeframe: FetchTf, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number): Promise<RawStock[]> {
-  const out: RawStock[] = [], min = MIN_BARS[timeframe] ?? 75;
+/** minBars: drop stocks with fewer bars (default 75, weekly 60; Volume spikes needs only 21). */
+export async function fetchUniverse(sources: StockSource[], timeframe: FetchTf, lookbackDays = LOOKBACK_DAYS[timeframe], endSec?: number, minBars?: number): Promise<RawStock[]> {
+  const out: RawStock[] = [], min = minBars ?? MIN_BARS[timeframe] ?? 75;
   for (let i = 0; i < sources.length; i += BATCH_SIZE) {
     const batch = await Promise.allSettled(sources.slice(i, i + BATCH_SIZE).map(async s => ({ ...s, candles: await fetchBars(s.symbol, timeframe, lookbackDays, endSec) })));
     for (const r of batch) if (r.status === "fulfilled" && r.value.candles.length >= min) out.push(r.value);
