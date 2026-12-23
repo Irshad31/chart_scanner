@@ -60,11 +60,16 @@ export function finishedEnd(c: Candle[], tf: VolTf, nowMs: number): number {
   return n;
 }
 
-export type Spike = { index: number; date: string; ratio: number; slotRatio: number | null; volume: number; avg: number; close: number; changePct: number; up: boolean };
+/** live: the candle was still forming (its volume so far; it can only grow). */
+export type Spike = { index: number; date: string; live: boolean; ratio: number; slotRatio: number | null; volume: number; avg: number; close: number; changePct: number; up: boolean };
 
-/** The most recent of the last `lastN` finished candles whose volume ≥ multiple × the 20-candle average. */
-export function findSpike(c: Candle[], tf: VolTf, opts: { multiple: number; lastN: number; nowMs: number }): Spike | null {
-  const end = finishedEnd(c, tf, opts.nowMs);
+/**
+ * The most recent of the last `lastN` finished candles whose volume ≥ multiple × the 20-candle average.
+ * includeLive: count the forming candle too (as one of the last N). Its volume so far can only
+ * grow, so a hit is real; a spike still building is missed until it gets there.
+ */
+export function findSpike(c: Candle[], tf: VolTf, opts: { multiple: number; lastN: number; nowMs: number; includeLive?: boolean }): Spike | null {
+  const done = finishedEnd(c, tf, opts.nowMs), end = opts.includeLive ? c.length : done;
   for (let i = end - 1; i >= Math.max(0, end - opts.lastN); i--) {
     const b = c[i]!;
     if (!(b.volume > 0)) continue;
@@ -72,7 +77,7 @@ export function findSpike(c: Candle[], tf: VolTf, opts: { multiple: number; last
     if (avg == null || b.volume / avg < opts.multiple) continue;
     const prev = c[i - 1]?.close ?? b.open;
     return {
-      index: i, date: b.date, ratio: b.volume / avg, slotRatio: tf === "1d" ? null : slotRatio(c, i), volume: b.volume, avg,
+      index: i, date: b.date, live: i >= done, ratio: b.volume / avg, slotRatio: tf === "1d" ? null : slotRatio(c, i), volume: b.volume, avg,
       close: b.close, changePct: prev ? ((b.close - prev) / prev) * 100 : 0, up: b.close >= b.open,
     };
   }

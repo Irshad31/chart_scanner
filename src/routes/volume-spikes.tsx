@@ -144,7 +144,7 @@ function VolumeSpikes() {
             <Note className="whitespace-normal">
               <b className="font-mono text-foreground">{rows.length}</b> spike{rows.length === 1 ? "" : "s"} of {result.scanned.toLocaleString("en-IN")} stocks
               {result.scanned < result.requested && ` (${result.requested - result.scanned} without data)`}
-              {result.asOf && ` · last finished candle ${spikeTime(result.asOf, daily)}`}
+              {result.asOf && (result.asOfLive ? ` · latest candle ${spikeTime(result.asOf, daily)} (today, live: volume so far)` : ` · last finished candle ${spikeTime(result.asOf, daily)}`)}
               {!daily && " · candles with no volume (Yahoo often sends the 9:15 one empty) are never checked"}
             </Note>
           )}
@@ -195,7 +195,7 @@ function VolumeSpikes() {
                     <td className="px-2 py-1.5 text-right font-mono">{money(r.close)}</td>
                     <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-muted-foreground">{capCr(r.marketCapCr)}</td>
                     <td className="px-2 py-1.5 text-right font-mono text-muted-foreground">{r.pe == null ? "–" : r.pe.toFixed(1)}</td>
-                    <td className="whitespace-nowrap px-2 py-1.5 font-mono text-muted-foreground">{spikeTime(r.date, daily)}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 font-mono text-muted-foreground">{spikeTime(r.date, daily)}{r.live && <span className="ml-1.5 rounded bg-watch/15 px-1 font-sans text-[10px] font-semibold text-watch" title="Today's candle, still forming: volume so far, which can only grow">live</span>}</td>
                   </tr>
                 ))}
                 {!rows.length && !state.busy && !state.error && (

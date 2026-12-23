@@ -36,7 +36,7 @@ async function load(tf: VolTf, force: boolean): Promise<Cached> {
   return fresh;
 }
 
-export type SpikeScan = { timeframe: VolTf; rows: SpikeRow[]; scanned: number; requested: number; asOf: string };
+export type SpikeScan = { timeframe: VolTf; rows: SpikeRow[]; scanned: number; requested: number; asOf: string; asOfLive: boolean };
 
 const timeframe = z.enum(VOL_TIMEFRAMES).default("15m");
 
@@ -46,8 +46,8 @@ export const scanSpikes = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<SpikeScan> => {
     const { stocks, at } = await load(data.timeframe, data.refresh);
     const info = new Map(getStocks().map(x => [x.symbol, x.info]));
-    const { rows, asOf } = buildScan(stocks, data.timeframe, { multiple: data.multiple, lastN: data.lastN, downloadedAt: at }, info);
-    return { timeframe: data.timeframe, rows, scanned: stocks.length, requested: scannerStocks().length, asOf };
+    const { rows, asOf, asOfLive } = buildScan(stocks, data.timeframe, { multiple: data.multiple, lastN: data.lastN, downloadedAt: at }, info);
+    return { timeframe: data.timeframe, rows, scanned: stocks.length, requested: scannerStocks().length, asOf, asOfLive };
   });
 
 export type SpikeChart = { symbol: string; timeframe: VolTf; bars: Array<Candle & { avg: number | null }>; spikeDate: string | null };

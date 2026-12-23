@@ -114,3 +114,13 @@ test("finishedEnd on 1m, 2m and 5m", () => {
   const five = bars([1], 14, 5);
   assert.equal(finishedEnd(five, "5m", ist("2026-12-14 09:19")), 0);
 });
+
+test("findSpike includeLive checks the forming candle and marks it live", () => {
+  const c: Candle[] = Array.from({ length: 21 }, (_, i) => ({ date: `2026-11-${pad(i + 1)} 09:15`, open: 100, high: 101, low: 99, close: 100, volume: i === 20 ? 250 : 100 }));
+  const midday = ist("2026-11-21 12:00");
+  assert.equal(findSpike(c, "1d", { multiple: 2, lastN: 1, nowMs: midday }), null);
+  const s = findSpike(c, "1d", { multiple: 2, lastN: 1, nowMs: midday, includeLive: true });
+  assert.equal(s?.index, 20);
+  assert.equal(s?.live, true);
+  assert.equal(findSpike(c, "1d", { multiple: 2, lastN: 1, nowMs: ist("2026-11-21 15:30"), includeLive: true })?.live, false);
+});

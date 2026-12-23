@@ -29,3 +29,12 @@ test("a candle finished at download time is flagged, with market cap and P/E", (
   assert.equal(scan.rows[0]!.pe, 20);
   assert.equal(scan.asOf, "2026-12-18 14:15");
 });
+
+test("1D includes today's live candle and reports it as the latest", () => {
+  const days = Array.from({ length: 21 }, (_, i) => ({ date: `2026-11-${String(i + 1).padStart(2, "0")} 09:15`, open: 100, high: 101, low: 99, close: 100, volume: i === 20 ? 300 : 100 }));
+  const scan = buildScan([{ ...stock, candles: days }], "1d", { multiple: 2, lastN: 1, downloadedAt: ist("2026-11-21 12:00") }, info);
+  assert.equal(scan.rows.length, 1);
+  assert.equal(scan.rows[0]!.live, true);
+  assert.equal(scan.asOf, "2026-11-21 09:15");
+  assert.equal(scan.asOfLive, true);
+});
