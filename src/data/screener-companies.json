@@ -1,5 +1,5 @@
 {
- "lastSync": 1797732497501,
+ "lastSync": 1798008115676,
  "companies": {
   "/company/GLENMARK/consolidated/": {
    "nse": "GLENMARK",
@@ -9,7 +9,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731364530
+   "fetchedAt": 1798007516436
   },
   "/company/NAVINFLUOR/consolidated/": {
    "nse": "NAVINFLUOR",
@@ -19,7 +19,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731294677
+   "fetchedAt": 1798007557805
   },
   "/company/360ONE/consolidated/": {
    "nse": "360ONE",
@@ -29,7 +29,7 @@
    "industry": "Stockbroking & Allied",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731404108
+   "fetchedAt": 1798007537871
   },
   "/company/CUPID/": {
    "nse": "CUPID",
@@ -39,7 +39,7 @@
    "industry": "Personal Care",
    "broadIndustry": "Personal Products",
    "resultDate": "",
-   "fetchedAt": 1797731604416
+   "fetchedAt": 1798007894706
   },
   "/company/ANTHEM/consolidated/": {
    "nse": "ANTHEM",
@@ -49,7 +49,7 @@
    "industry": "Biotechnology",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731509028
+   "fetchedAt": 1798007544316
   },
   "/company/MANKIND/consolidated/": {
    "nse": "MANKIND",
@@ -59,7 +59,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731328838
+   "fetchedAt": 1798007529341
   },
   "/company/LAURUSLABS/consolidated/": {
    "nse": "LAURUSLABS",
@@ -69,7 +69,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731486718
+   "fetchedAt": 1798007519664
   },
   "/company/MCX/consolidated/": {
    "nse": "MCX",
@@ -79,7 +79,7 @@
    "industry": "Exchange and Data Platform",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731332270
+   "fetchedAt": 1798007615894
   },
   "/company/DLF/consolidated/": {
    "nse": "DLF",
@@ -89,7 +89,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731421189
+   "fetchedAt": 1798007597531
   },
   "/company/HAL/consolidated/": {
    "nse": "HAL",
@@ -99,7 +99,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731390214
+   "fetchedAt": 1798007614167
   },
   "/company/ANANDRATHI/": {
    "nse": "ANANDRATHI",
@@ -109,7 +109,7 @@
    "industry": "Financial Products Distributor",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731350997
+   "fetchedAt": 1798007580959
   },
   "/company/ACUTAAS/consolidated/": {
    "nse": "ACUTAAS",
@@ -119,7 +119,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731479901
+   "fetchedAt": 1798007509979
   },
   "/company/RUBICON/consolidated/": {
    "nse": "RUBICON",
@@ -129,7 +129,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731354361
+   "fetchedAt": 1798007634192
   },
   "/company/CRAFTSMAN/consolidated/": {
    "nse": "CRAFTSMAN",
@@ -139,7 +139,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731445836
+   "fetchedAt": 1798007577711
   },
   "/company/ANGELONE/consolidated/": {
    "nse": "ANGELONE",
@@ -149,7 +149,7 @@
    "industry": "Stockbroking & Allied",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731386888
+   "fetchedAt": 1798007726232
   },
   "/company/RADICO/consolidated/": {
    "nse": "RADICO",
@@ -159,7 +159,7 @@
    "industry": "Breweries & Distilleries",
    "broadIndustry": "Beverages",
    "resultDate": "",
-   "fetchedAt": 1797731811697
+   "fetchedAt": 1798007824608
   },
   "/company/GLAND/consolidated/": {
    "nse": "GLAND",
@@ -169,7 +169,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731527692
+   "fetchedAt": 1798007612527
   },
   "/company/543225/consolidated/": {
    "nse": "",
@@ -179,7 +179,7 @@
    "industry": "Telecom - Infrastructure",
    "broadIndustry": "Telecom - Services",
    "resultDate": "",
-   "fetchedAt": 1797731442410
+   "fetchedAt": 1798007574387
   },
   "/company/544937/consolidated/": {
    "nse": "",
@@ -189,7 +189,7 @@
    "industry": "Exchange and Data Platform",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731369825
+   "fetchedAt": 1798007669634
   },
   "/company/DIVISLAB/consolidated/": {
    "nse": "DIVISLAB",
@@ -199,7 +199,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731425004
+   "fetchedAt": 1798007521255
   },
   "/company/MARICO/consolidated/": {
    "nse": "MARICO",
@@ -209,7 +209,7 @@
    "industry": "Edible Oil",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731294697
+   "fetchedAt": 1798007527722
   },
   "/company/INDOMIM/consolidated/": {
    "nse": "INDOMIM",
@@ -219,7 +219,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731352619
+   "fetchedAt": 1798007599178
   },
   "/company/NHIT/consolidated/": {
    "nse": "NHIT",
@@ -229,7 +229,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731421183
+   "fetchedAt": 1798007576077
   },
   "/company/DRREDDY/consolidated/": {
    "nse": "DRREDDY",
@@ -239,7 +239,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731501944
+   "fetchedAt": 1798007724591
   },
   "/company/PTCIL/consolidated/": {
    "nse": "PTCIL",
@@ -249,7 +249,7 @@
    "industry": "Castings & Forgings",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731507306
+   "fetchedAt": 1798007579336
   },
   "/company/BAJAJHLDNG/consolidated/": {
    "nse": "BAJAJHLDNG",
@@ -259,7 +259,7 @@
    "industry": "Holding Company",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731678074
+   "fetchedAt": 1798007841232
   },
   "/company/TVSMOTOR/consolidated/": {
    "nse": "TVSMOTOR",
@@ -269,7 +269,7 @@
    "industry": "2/3 Wheelers",
    "broadIndustry": "Automobiles",
    "resultDate": "",
-   "fetchedAt": 1797731565338
+   "fetchedAt": 1798007742976
   },
   "/company/MEESHO/consolidated/": {
    "nse": "MEESHO",
@@ -279,7 +279,7 @@
    "industry": "E-Retail/ E-Commerce",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731428875
+   "fetchedAt": 1798007651347
   },
   "/company/APOLLOHOSP/consolidated/": {
    "nse": "APOLLOHOSP",
@@ -289,7 +289,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731325418
+   "fetchedAt": 1798007537873
   },
   "/company/TECHM/consolidated/": {
    "nse": "TECHM",
@@ -299,7 +299,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731352651
+   "fetchedAt": 1798007634214
   },
   "/company/ZETWERK/consolidated/": {
    "nse": "ZETWERK",
@@ -309,7 +309,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731308456
+   "fetchedAt": 1798007521240
   },
   "/company/PRESTIGE/consolidated/": {
    "nse": "PRESTIGE",
@@ -319,7 +319,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731870716
+   "fetchedAt": 1798007876335
   },
   "/company/IDFCFIRSTB/": {
    "nse": "IDFCFIRSTB",
@@ -329,7 +329,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731715457
+   "fetchedAt": 1798007767991
   },
   "/company/LGEINDIA/": {
    "nse": "LGEINDIA",
@@ -339,7 +339,7 @@
    "industry": "Household Appliances",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731409143
+   "fetchedAt": 1798007761435
   },
   "/company/JSWSTEEL/consolidated/": {
    "nse": "JSWSTEEL",
@@ -349,7 +349,7 @@
    "industry": "Iron & Steel",
    "broadIndustry": "Ferrous Metals",
    "resultDate": "",
-   "fetchedAt": 1797731430571
+   "fetchedAt": 1798007632558
   },
   "/company/ICICIBANK/consolidated/": {
    "nse": "ICICIBANK",
@@ -359,7 +359,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731427262
+   "fetchedAt": 1798007576105
   },
   "/company/GAIL/consolidated/": {
    "nse": "GAIL",
@@ -369,7 +369,7 @@
    "industry": "Gas Transmission/Marketing",
    "broadIndustry": "Gas",
    "resultDate": "",
-   "fetchedAt": 1797731623130
+   "fetchedAt": 1798007804697
   },
   "/company/AUROPHARMA/consolidated/": {
    "nse": "AUROPHARMA",
@@ -379,7 +379,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731332323
+   "fetchedAt": 1798007526107
   },
   "/company/TRENT/consolidated/": {
    "nse": "TRENT",
@@ -389,7 +389,7 @@
    "industry": "Speciality Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731679930
+   "fetchedAt": 1798007742816
   },
   "/company/FLUOROCHEM/consolidated/": {
    "nse": "FLUOROCHEM",
@@ -399,7 +399,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731404100
+   "fetchedAt": 1798007541086
   },
   "/company/ETERNAL/consolidated/": {
    "nse": "ETERNAL",
@@ -409,7 +409,7 @@
    "industry": "E-Retail/ E-Commerce",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731319843
+   "fetchedAt": 1798007527712
   },
   "/company/UNOMINDA/consolidated/": {
    "nse": "UNOMINDA",
@@ -419,7 +419,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731601099
+   "fetchedAt": 1798007784851
   },
   "/company/TORNTPHARM/consolidated/": {
    "nse": "TORNTPHARM",
@@ -429,7 +429,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731325415
+   "fetchedAt": 1798007592669
   },
   "/company/KOTAKBANK/consolidated/": {
    "nse": "KOTAKBANK",
@@ -439,7 +439,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731427266
+   "fetchedAt": 1798007619121
   },
   "/company/ULTRACEMCO/consolidated/": {
    "nse": "ULTRACEMCO",
@@ -449,7 +449,7 @@
    "industry": "Cement & Cement Products",
    "broadIndustry": "Cement & Cement Products",
    "resultDate": "",
-   "fetchedAt": 1797731640656
+   "fetchedAt": 1798007799852
   },
   "/company/PETRONET/consolidated/": {
    "nse": "PETRONET",
@@ -459,7 +459,7 @@
    "industry": "LPG/CNG/PNG/LNG Supplier",
    "broadIndustry": "Gas",
    "resultDate": "",
-   "fetchedAt": 1797731449146
+   "fetchedAt": 1798007629252
   },
   "/company/PERSISTENT/consolidated/": {
    "nse": "PERSISTENT",
@@ -469,7 +469,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731405796
+   "fetchedAt": 1798007654685
   },
   "/company/PHOENIXLTD/consolidated/": {
    "nse": "PHOENIXLTD",
@@ -479,7 +479,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731950914
+   "fetchedAt": 1798007819727
   },
   "/company/EICHERMOT/consolidated/": {
    "nse": "EICHERMOT",
@@ -489,7 +489,7 @@
    "industry": "2/3 Wheelers",
    "broadIndustry": "Automobiles",
    "resultDate": "",
-   "fetchedAt": 1797731330578
+   "fetchedAt": 1798007530964
   },
   "/company/FEDERALBNK/consolidated/": {
    "nse": "FEDERALBNK",
@@ -499,7 +499,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731722127
+   "fetchedAt": 1798007816454
   },
   "/company/UNIONBANK/consolidated/": {
    "nse": "UNIONBANK",
@@ -509,7 +509,7 @@
    "industry": "Public Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731580509
+   "fetchedAt": 1798007854598
   },
   "/company/INDIGO/": {
    "nse": "INDIGO",
@@ -519,7 +519,7 @@
    "industry": "Airline",
    "broadIndustry": "Transport Services",
    "resultDate": "",
-   "fetchedAt": 1797731469659
+   "fetchedAt": 1798007727834
   },
   "/company/LALPATHLAB/consolidated/": {
    "nse": "LALPATHLAB",
@@ -529,7 +529,7 @@
    "industry": "Healthcare Service Provider",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731501940
+   "fetchedAt": 1798007674565
   },
   "/company/MOTILALOFS/consolidated/": {
    "nse": "MOTILALOFS",
@@ -539,7 +539,7 @@
    "industry": "Stockbroking & Allied",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731323577
+   "fetchedAt": 1798007532570
   },
   "/company/GROWW/consolidated/": {
    "nse": "GROWW",
@@ -549,7 +549,7 @@
    "industry": "Stockbroking & Allied",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731305071
+   "fetchedAt": 1798007577704
   },
   "/company/ABCAPITAL/consolidated/": {
    "nse": "ABCAPITAL",
@@ -559,7 +559,7 @@
    "industry": "Investment Company",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731507324
+   "fetchedAt": 1798007706128
   },
   "/company/MEDANTA/consolidated/": {
    "nse": "MEDANTA",
@@ -569,7 +569,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731334040
+   "fetchedAt": 1798007614189
   },
   "/company/NYKAA/consolidated/": {
    "nse": "NYKAA",
@@ -579,7 +579,7 @@
    "industry": "E-Retail/ E-Commerce",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731308481
+   "fetchedAt": 1798007556156
   },
   "/company/OBEROIRLTY/consolidated/": {
    "nse": "OBEROIRLTY",
@@ -589,7 +589,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731662687
+   "fetchedAt": 1798007818068
   },
   "/company/BHARTIARTL/consolidated/": {
    "nse": "BHARTIARTL",
@@ -599,7 +599,7 @@
    "industry": "Telecom - Cellular & Fixed line services",
    "broadIndustry": "Telecom - Services",
    "resultDate": "",
-   "fetchedAt": 1797731659297
+   "fetchedAt": 1798007763120
   },
   "/company/EMCURE/consolidated/": {
    "nse": "EMCURE",
@@ -609,7 +609,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731485045
+   "fetchedAt": 1798007722981
   },
   "/company/LICHSGFIN/consolidated/": {
    "nse": "LICHSGFIN",
@@ -629,7 +629,7 @@
    "industry": "Public Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731932313
+   "fetchedAt": 1798008025570
   },
   "/company/ADANIPORTS/consolidated/": {
    "nse": "ADANIPORTS",
@@ -639,7 +639,7 @@
    "industry": "Port & Port services",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731657634
+   "fetchedAt": 1798007731067
   },
   "/company/COFORGE/consolidated/": {
    "nse": "COFORGE",
@@ -649,7 +649,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731294723
+   "fetchedAt": 1798007574452
   },
   "/company/PNBHOUSING/consolidated/": {
    "nse": "PNBHOUSING",
@@ -659,7 +659,7 @@
    "industry": "Housing Finance Company",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731754296
+   "fetchedAt": 1798007852942
   },
   "/company/MINDSPACE/consolidated/": {
    "nse": "MINDSPACE",
@@ -669,7 +669,7 @@
    "industry": "Real Estate Investment Trusts (REITs)",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731447511
+   "fetchedAt": 1798007536075
   },
   "/company/JSWINFRA/consolidated/": {
    "nse": "JSWINFRA",
@@ -679,7 +679,7 @@
    "industry": "Port & Port services",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731793059
+   "fetchedAt": 1798007893073
   },
   "/company/AXISBANK/consolidated/": {
    "nse": "AXISBANK",
@@ -689,7 +689,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731524373
+   "fetchedAt": 1798007629294
   },
   "/company/INDHOTEL/consolidated/": {
    "nse": "INDHOTEL",
@@ -699,7 +699,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731466218
+   "fetchedAt": 1798007669650
   },
   "/company/SONACOMS/": {
    "nse": "SONACOMS",
@@ -709,7 +709,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731423084
+   "fetchedAt": 1798007591015
   },
   "/company/SHYAMMETL/consolidated/": {
    "nse": "SHYAMMETL",
@@ -719,7 +719,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731760898
+   "fetchedAt": 1798007838004
   },
   "/company/PNB/consolidated/": {
    "nse": "PNB",
@@ -729,7 +729,7 @@
    "industry": "Public Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731520997
+   "fetchedAt": 1798007779884
   },
   "/company/UNITDSPR/consolidated/": {
    "nse": "UNITDSPR",
@@ -749,7 +749,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731319876
+   "fetchedAt": 1798007706155
   },
   "/company/LENSKART/consolidated/": {
    "nse": "LENSKART",
@@ -759,7 +759,7 @@
    "industry": "Speciality Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731508995
+   "fetchedAt": 1798007687936
   },
   "/company/BOSCHLTD/consolidated/": {
    "nse": "BOSCHLTD",
@@ -769,7 +769,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731296409
+   "fetchedAt": 1798007513213
   },
   "/company/CIPLA/consolidated/": {
    "nse": "CIPLA",
@@ -779,7 +779,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731303117
+   "fetchedAt": 1798007556194
   },
   "/company/ATHERENERG/": {
    "nse": "ATHERENERG",
@@ -789,7 +789,7 @@
    "industry": "2/3 Wheelers",
    "broadIndustry": "Automobiles",
    "resultDate": "",
-   "fetchedAt": 1797731390198
+   "fetchedAt": 1798007617502
   },
   "/company/PIDILITIND/consolidated/": {
    "nse": "PIDILITIND",
@@ -799,7 +799,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731565331
+   "fetchedAt": 1798007709412
   },
   "/company/KARURVYSYA/": {
    "nse": "KARURVYSYA",
@@ -819,7 +819,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731529367
+   "fetchedAt": 1798007727822
   },
   "/company/MOTHERSON/consolidated/": {
    "nse": "MOTHERSON",
@@ -829,7 +829,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731522630
+   "fetchedAt": 1798007656352
   },
   "/company/HDFCAMC/": {
    "nse": "HDFCAMC",
@@ -839,7 +839,7 @@
    "industry": "Asset Management Company",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731617990
+   "fetchedAt": 1798007748147
   },
   "/company/DHOOTTRANS/consolidated/": {
    "nse": "DHOOTTRANS",
@@ -849,7 +849,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731325410
+   "fetchedAt": 1798007649533
   },
   "/company/LODHA/consolidated/": {
    "nse": "LODHA",
@@ -859,7 +859,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731683272
+   "fetchedAt": 1798007706149
   },
   "/company/POONAWALLA/consolidated/": {
    "nse": "POONAWALLA",
@@ -869,7 +869,7 @@
    "industry": "Non Banking Financial Company (NBFC)",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731308507
+   "fetchedAt": 1798007526111
   },
   "/company/WOCKPHARMA/consolidated/": {
    "nse": "WOCKPHARMA",
@@ -879,7 +879,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731698549
+   "fetchedAt": 1798007823003
   },
   "/company/SUNPHARMA/consolidated/": {
    "nse": "SUNPHARMA",
@@ -889,7 +889,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731303215
+   "fetchedAt": 1798007518070
   },
   "/company/INDIANB/consolidated/": {
    "nse": "INDIANB",
@@ -899,7 +899,7 @@
    "industry": "Public Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731636742
+   "fetchedAt": 1798007856229
   },
   "/company/LT/consolidated/": {
    "nse": "LT",
@@ -909,7 +909,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797731405788
+   "fetchedAt": 1798007594280
   },
   "/company/SAILIFE/consolidated/": {
    "nse": "SAILIFE",
@@ -919,7 +919,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731432209
+   "fetchedAt": 1798007518066
   },
   "/company/CHOLAFIN/consolidated/": {
    "nse": "CHOLAFIN",
@@ -929,7 +929,7 @@
    "industry": "Non Banking Financial Company (NBFC)",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731740715
+   "fetchedAt": 1798007839630
   },
   "/company/GRASIM/consolidated/": {
    "nse": "GRASIM",
@@ -939,7 +939,7 @@
    "industry": "Cement & Cement Products",
    "broadIndustry": "Cement & Cement Products",
    "resultDate": "",
-   "fetchedAt": 1797731662662
+   "fetchedAt": 1798007803081
   },
   "/company/BAJFINANCE/consolidated/": {
    "nse": "BAJFINANCE",
@@ -949,7 +949,7 @@
    "industry": "Non Banking Financial Company (NBFC)",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731642329
+   "fetchedAt": 1798007748145
   },
   "/company/MAXHEALTH/consolidated/": {
    "nse": "MAXHEALTH",
@@ -959,7 +959,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731371470
+   "fetchedAt": 1798007612553
   },
   "/company/KPRMILL/consolidated/": {
    "nse": "KPRMILL",
@@ -969,7 +969,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731544784
+   "fetchedAt": 1798007686287
   },
   "/company/STARHEALTH/": {
    "nse": "STARHEALTH",
@@ -979,7 +979,7 @@
    "industry": "General Insurance",
    "broadIndustry": "Insurance",
    "resultDate": "",
-   "fetchedAt": 1797731407493
+   "fetchedAt": 1798007524491
   },
   "/company/KIMS/consolidated/": {
    "nse": "KIMS",
@@ -989,7 +989,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731796366
+   "fetchedAt": 1798007821397
   },
   "/company/BANKINDIA/consolidated/": {
    "nse": "BANKINDIA",
@@ -999,7 +999,7 @@
    "industry": "Public Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731584090
+   "fetchedAt": 1798007804705
   },
   "/company/PPLPHARMA/consolidated/": {
    "nse": "PPLPHARMA",
@@ -1009,7 +1009,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731321812
+   "fetchedAt": 1798007522872
   },
   "/company/SBIN/consolidated/": {
    "nse": "SBIN",
@@ -1019,7 +1019,7 @@
    "industry": "Public Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731755924
+   "fetchedAt": 1798007871154
   },
   "/company/BHEL/consolidated/": {
    "nse": "BHEL",
@@ -1029,7 +1029,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731366340
+   "fetchedAt": 1798007559423
   },
   "/company/KALYANKJIL/consolidated/": {
    "nse": "KALYANKJIL",
@@ -1039,7 +1039,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731328884
+   "fetchedAt": 1798007542700
   },
   "/company/RBLBANK/": {
    "nse": "RBLBANK",
@@ -1049,7 +1049,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731405806
+   "fetchedAt": 1798007630951
   },
   "/company/TATACONSUM/consolidated/": {
    "nse": "TATACONSUM",
@@ -1059,7 +1059,7 @@
    "industry": "Tea & Coffee",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731715443
+   "fetchedAt": 1798007854562
   },
   "/company/JKCEMENT/consolidated/": {
    "nse": "JKCEMENT",
@@ -1099,7 +1099,7 @@
    "industry": "Power Generation",
    "broadIndustry": "Power",
    "resultDate": "",
-   "fetchedAt": 1797731986762
+   "fetchedAt": 1798007946785
   },
   "/company/ABB/": {
    "nse": "ABB",
@@ -1109,7 +1109,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731527700
+   "fetchedAt": 1798007617493
   },
   "/company/HEROMOTOCO/consolidated/": {
    "nse": "HEROMOTOCO",
@@ -1139,7 +1139,7 @@
    "industry": "Financial Technology (Fintech)",
    "broadIndustry": "Financial Technology (Fintech)",
    "resultDate": "",
-   "fetchedAt": 1797731964442
+   "fetchedAt": 1798007946770
   },
   "/company/LTTS/consolidated/": {
    "nse": "LTTS",
@@ -1149,7 +1149,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731503717
+   "fetchedAt": 1798007508351
   },
   "/company/INDUSINDBK/consolidated/": {
    "nse": "INDUSINDBK",
@@ -1159,7 +1159,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731548235
+   "fetchedAt": 1798007744704
   },
   "/company/GLAXO/consolidated/": {
    "nse": "GLAXO",
@@ -1169,7 +1169,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731774488
+   "fetchedAt": 1798007856222
   },
   "/company/NUVAMA/consolidated/": {
    "nse": "NUVAMA",
@@ -1179,7 +1179,7 @@
    "industry": "Stockbroking & Allied",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731944109
+   "fetchedAt": 1798007911846
   },
   "/company/BSE/consolidated/": {
    "nse": "BSE",
@@ -1189,7 +1189,7 @@
    "industry": "Exchange and Data Platform",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731424993
+   "fetchedAt": 1798007572775
   },
   "/company/AEGISVOPAK/consolidated/": {
    "nse": "AEGISVOPAK",
@@ -1199,7 +1199,7 @@
    "industry": "Oil Storage & Transportation",
    "broadIndustry": "Oil",
    "resultDate": "",
-   "fetchedAt": 1797731410813
+   "fetchedAt": 1798007592671
   },
   "/company/CDSL/consolidated/": {
    "nse": "CDSL",
@@ -1209,7 +1209,7 @@
    "industry": "Depositories, Clearing Houses and Other Intermediaries",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731618094
+   "fetchedAt": 1798007767988
   },
   "/company/DELHIVERY/consolidated/": {
    "nse": "DELHIVERY",
@@ -1219,7 +1219,7 @@
    "industry": "Logistics Solution Provider",
    "broadIndustry": "Transport Services",
    "resultDate": "",
-   "fetchedAt": 1797731742369
+   "fetchedAt": 1798007873072
   },
   "/company/TATACAP/consolidated/": {
    "nse": "TATACAP",
@@ -1259,7 +1259,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731447508
+   "fetchedAt": 1798007599260
   },
   "/company/SBILIFE/": {
    "nse": "SBILIFE",
@@ -1279,7 +1279,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731815064
+   "fetchedAt": 1798007838002
   },
   "/company/LINDEINDIA/": {
    "nse": "LINDEINDIA",
@@ -1299,7 +1299,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731584073
+   "fetchedAt": 1798007711249
   },
   "/company/AUBANK/": {
    "nse": "AUBANK",
@@ -1349,7 +1349,7 @@
    "industry": "Explosives",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731847086
+   "fetchedAt": 1798007896356
   },
   "/company/BLUESTARCO/consolidated/": {
    "nse": "BLUESTARCO",
@@ -1369,7 +1369,7 @@
    "industry": "Diversified FMCG",
    "broadIndustry": "Diversified FMCG",
    "resultDate": "",
-   "fetchedAt": 1797731855477
+   "fetchedAt": 1798007877940
   },
   "/company/AEGISLOG/consolidated/": {
    "nse": "AEGISLOG",
@@ -1379,7 +1379,7 @@
    "industry": "Trading - Gas",
    "broadIndustry": "Gas",
    "resultDate": "",
-   "fetchedAt": 1797731462887
+   "fetchedAt": 1798007541081
   },
   "/company/BALKRISIND/consolidated/": {
    "nse": "BALKRISIND",
@@ -1389,7 +1389,7 @@
    "industry": "Tyres & Rubber Products",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731870719
+   "fetchedAt": 1798007966780
   },
   "/company/ASTERDM/consolidated/": {
    "nse": "ASTERDM",
@@ -1399,7 +1399,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731388553
+   "fetchedAt": 1798007610937
   },
   "/company/BANKBARODA/consolidated/": {
    "nse": "BANKBARODA",
@@ -1409,7 +1409,7 @@
    "industry": "Public Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731606135
+   "fetchedAt": 1798007806318
   },
   "/company/HDFCBANK/consolidated/": {
    "nse": "HDFCBANK",
@@ -1419,7 +1419,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731908606
+   "fetchedAt": 1798007916834
   },
   "/company/ASIANPAINT/consolidated/": {
    "nse": "ASIANPAINT",
@@ -1439,7 +1439,7 @@
    "industry": "E-Learning",
    "broadIndustry": "Other Consumer Services",
    "resultDate": "",
-   "fetchedAt": 1797731722064
+   "fetchedAt": 1798007724567
   },
   "/company/IREDA/": {
    "nse": "IREDA",
@@ -1499,7 +1499,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732152040
+   "fetchedAt": 1798008005174
   },
   "/company/POWERINDIA/": {
    "nse": "POWERINDIA",
@@ -1509,7 +1509,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797732081784
+   "fetchedAt": 1798008059157
   },
   "/company/HCLTECH/consolidated/": {
    "nse": "HCLTECH",
@@ -1519,7 +1519,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797732136835
+   "fetchedAt": 1798008044114
   },
   "/company/MARUTI/consolidated/": {
    "nse": "MARUTI",
@@ -1529,7 +1529,7 @@
    "industry": "Passenger Cars & Utility Vehicles",
    "broadIndustry": "Automobiles",
    "resultDate": "",
-   "fetchedAt": 1797732248417
+   "fetchedAt": 1798008095764
   },
   "/company/IOC/consolidated/": {
    "nse": "IOC",
@@ -1539,7 +1539,7 @@
    "industry": "Refineries & Marketing",
    "broadIndustry": "Petroleum Products",
    "resultDate": "",
-   "fetchedAt": 1797732289260
+   "fetchedAt": 1798008097427
   },
   "/company/TCS/consolidated/": {
    "nse": "TCS",
@@ -1549,7 +1549,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797732309627
+   "fetchedAt": 1798008115622
   },
   "/company/ITC/consolidated/": {
    "nse": "ITC",
@@ -1569,7 +1569,7 @@
    "industry": "Refineries & Marketing",
    "broadIndustry": "Petroleum Products",
    "resultDate": "",
-   "fetchedAt": 1797732272440
+   "fetchedAt": 1798008100663
   },
   "/company/526081/": {
    "nse": "",
@@ -1619,7 +1619,7 @@
    "industry": "Trading & Distributors",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731520855
+   "fetchedAt": 1798008005166
   },
   "/company/530889/": {
    "nse": "",
@@ -1629,7 +1629,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731291296
+   "fetchedAt": 1798007506646
   },
   "/company/526331/": {
    "nse": "",
@@ -1639,7 +1639,7 @@
    "industry": "Plastic Products - Industrial",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731906904
+   "fetchedAt": 1798008095799
   },
   "/company/512065/": {
    "nse": "",
@@ -1689,7 +1689,7 @@
    "industry": "Other Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731296388
+   "fetchedAt": 1798007506729
   },
   "/company/544971/": {
    "nse": "",
@@ -1719,7 +1719,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731757596
+   "fetchedAt": 1798007668043
   },
   "/company/NINSYS/consolidated/": {
    "nse": "NINSYS",
@@ -1729,7 +1729,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731599298
+   "fetchedAt": 1798007635892
   },
   "/company/INNOMET/": {
    "nse": "INNOMET",
@@ -1749,7 +1749,7 @@
    "industry": "Construction Vehicles",
    "broadIndustry": "Agricultural, Commercial & Construction Vehicles",
    "resultDate": "",
-   "fetchedAt": 1797731352635
+   "fetchedAt": 1798007635887
   },
   "/company/STEAMHOUSE/": {
    "nse": "STEAMHOUSE",
@@ -1759,7 +1759,7 @@
    "industry": "Industrial Gases",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732080144
+   "fetchedAt": 1798008027202
   },
   "/company/526873/": {
    "nse": "",
@@ -1779,7 +1779,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731464546
+   "fetchedAt": 1798007821394
   },
   "/company/543925/consolidated/": {
    "nse": "",
@@ -1789,7 +1789,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731305098
+   "fetchedAt": 1798007509974
   },
   "/company/SWARAJ/consolidated/": {
    "nse": "SWARAJ",
@@ -1799,7 +1799,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731546500
+   "fetchedAt": 1798007798237
   },
   "/company/TFCILTD/": {
    "nse": "TFCILTD",
@@ -1809,7 +1809,7 @@
    "industry": "Financial Institution",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731578870
+   "fetchedAt": 1798007729435
   },
   "/company/540718/": {
    "nse": "",
@@ -1829,7 +1829,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731791219
+   "fetchedAt": 1798007873099
   },
   "/company/GHCLTEXTIL/": {
    "nse": "GHCLTEXTIL",
@@ -1839,7 +1839,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731981608
+   "fetchedAt": 1798008038966
   },
   "/company/TAURIAN/": {
    "nse": "TAURIAN",
@@ -1859,7 +1859,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731503712
+   "fetchedAt": 1798007524492
   },
   "/company/INDGN/consolidated/": {
    "nse": "INDGN",
@@ -1869,7 +1869,7 @@
    "industry": "Healthcare Research, Analytics & Technology",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731428878
+   "fetchedAt": 1798007514824
   },
   "/company/RFBL/consolidated/": {
    "nse": "RFBL",
@@ -1889,7 +1889,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731422836
+   "fetchedAt": 1798007684685
   },
   "/company/KNAGRI/consolidated/": {
    "nse": "KNAGRI",
@@ -1909,7 +1909,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731548229
+   "fetchedAt": 1798007744698
   },
   "/company/544295/consolidated/": {
    "nse": "",
@@ -1929,7 +1929,7 @@
    "industry": "Logistics Solution Provider",
    "broadIndustry": "Transport Services",
    "resultDate": "",
-   "fetchedAt": 1797731383447
+   "fetchedAt": 1798007612531
   },
   "/company/SHREEJISPG/consolidated/": {
    "nse": "SHREEJISPG",
@@ -1939,7 +1939,7 @@
    "industry": "Shipping",
    "broadIndustry": "Transport Services",
    "resultDate": "",
-   "fetchedAt": 1797731347636
+   "fetchedAt": 1798007597488
   },
   "/company/544567/consolidated/": {
    "nse": "",
@@ -1959,7 +1959,7 @@
    "industry": "Construction Vehicles",
    "broadIndustry": "Agricultural, Commercial & Construction Vehicles",
    "resultDate": "",
-   "fetchedAt": 1797731623103
+   "fetchedAt": 1798007707763
   },
   "/company/SHEETAL/consolidated/": {
    "nse": "SHEETAL",
@@ -1979,7 +1979,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731585765
+   "fetchedAt": 1798007669644
   },
   "/company/MILKYMIST/": {
    "nse": "MILKYMIST",
@@ -1989,7 +1989,7 @@
    "industry": "Dairy Products",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797732039524
+   "fetchedAt": 1798007948465
   },
   "/company/KRISHANA/": {
    "nse": "KRISHANA",
@@ -1999,7 +1999,7 @@
    "industry": "Fertilizers",
    "broadIndustry": "Fertilizers & Agrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731485039
+   "fetchedAt": 1798007595906
   },
   "/company/544765/": {
    "nse": "",
@@ -2019,7 +2019,7 @@
    "industry": "Breweries & Distilleries",
    "broadIndustry": "Beverages",
    "resultDate": "",
-   "fetchedAt": 1797731913588
+   "fetchedAt": 1798007764734
   },
   "/company/523449/": {
    "nse": "",
@@ -2049,7 +2049,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731906822
+   "fetchedAt": 1798007877994
   },
   "/company/500143/": {
    "nse": "",
@@ -2069,7 +2069,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731623127
+   "fetchedAt": 1798007672924
   },
   "/company/PDSL/consolidated/": {
    "nse": "PDSL",
@@ -2079,7 +2079,7 @@
    "industry": "Trading - Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731777808
+   "fetchedAt": 1798007818075
   },
   "/company/HALDER/consolidated/": {
    "nse": "HALDER",
@@ -2129,7 +2129,7 @@
    "industry": "Sugar",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731895049
+   "fetchedAt": 1798007891371
   },
   "/company/AETHER/consolidated/": {
    "nse": "AETHER",
@@ -2139,7 +2139,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731327193
+   "fetchedAt": 1798007615887
   },
   "/company/RKFORGE/consolidated/": {
    "nse": "RKFORGE",
@@ -2149,7 +2149,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731314703
+   "fetchedAt": 1798007561091
   },
   "/company/MANOMAY/": {
    "nse": "MANOMAY",
@@ -2179,7 +2179,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731369827
+   "fetchedAt": 1798007722961
   },
   "/company/AARTIPHARM/consolidated/": {
    "nse": "AARTIPHARM",
@@ -2189,7 +2189,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731305101
+   "fetchedAt": 1798007594262
   },
   "/company/PRIVISCL/": {
    "nse": "PRIVISCL",
@@ -2199,7 +2199,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731312776
+   "fetchedAt": 1798007519662
   },
   "/company/PGINVIT/consolidated/": {
    "nse": "PGINVIT",
@@ -2229,7 +2229,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731561925
+   "fetchedAt": 1798007556184
   },
   "/company/EIMCOELECO/": {
    "nse": "EIMCOELECO",
@@ -2239,7 +2239,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731645768
+   "fetchedAt": 1798007529326
   },
   "/company/544844/": {
    "nse": "",
@@ -2259,7 +2259,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731949192
+   "fetchedAt": 1798008003503
   },
   "/company/AEROPLANE/consolidated/": {
    "nse": "AEROPLANE",
@@ -2269,7 +2269,7 @@
    "industry": "Other Agricultural Products",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731334031
+   "fetchedAt": 1798007709417
   },
   "/company/FREDUN/": {
    "nse": "FREDUN",
@@ -2279,7 +2279,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731333996
+   "fetchedAt": 1798007577700
   },
   "/company/THELEELA/consolidated/": {
    "nse": "THELEELA",
@@ -2289,7 +2289,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731316447
+   "fetchedAt": 1798007597523
   },
   "/company/NIRLON/": {
    "nse": "NIRLON",
@@ -2299,7 +2299,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731447494
+   "fetchedAt": 1798007554534
   },
   "/company/OLIL/consolidated/": {
    "nse": "OLIL",
@@ -2319,7 +2319,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731424990
+   "fetchedAt": 1798007544313
   },
   "/company/SANGAMIND/": {
    "nse": "SANGAMIND",
@@ -2329,7 +2329,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731466207
+   "fetchedAt": 1798007617509
   },
   "/company/KARNIKA/consolidated/": {
    "nse": "KARNIKA",
@@ -2349,7 +2349,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731985057
+   "fetchedAt": 1798007911843
   },
   "/company/SUNSHINE/": {
    "nse": "SUNSHINE",
@@ -2389,7 +2389,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731526060
+   "fetchedAt": 1798007630925
   },
   "/company/PVRINOX/consolidated/": {
    "nse": "PVRINOX",
@@ -2399,7 +2399,7 @@
    "industry": "Film Production, Distribution & Exhibition",
    "broadIndustry": "Entertainment",
    "resultDate": "",
-   "fetchedAt": 1797731391865
+   "fetchedAt": 1798007653026
   },
   "/company/TIMEX/": {
    "nse": "TIMEX",
@@ -2409,7 +2409,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731722123
+   "fetchedAt": 1798007801444
   },
   "/company/ASAHIINDIA/consolidated/": {
    "nse": "ASAHIINDIA",
@@ -2419,7 +2419,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731655812
+   "fetchedAt": 1798007707761
   },
   "/company/ELPROINTL/consolidated/": {
    "nse": "ELPROINTL",
@@ -2439,7 +2439,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797731409145
+   "fetchedAt": 1798007537866
   },
   "/company/544141/consolidated/": {
    "nse": "",
@@ -2459,7 +2459,7 @@
    "industry": "Sugar",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731582356
+   "fetchedAt": 1798007630938
   },
   "/company/506854/": {
    "nse": "",
@@ -2479,7 +2479,7 @@
    "industry": "Compressors, Pumps & Diesel Engines",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731524307
+   "fetchedAt": 1798007763131
   },
   "/company/544529/": {
    "nse": "",
@@ -2529,7 +2529,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731321804
+   "fetchedAt": 1798007511589
   },
   "/company/SIMCA/": {
    "nse": "SIMCA",
@@ -2549,7 +2549,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731385237
+   "fetchedAt": 1798007686323
   },
   "/company/526073/": {
    "nse": "",
@@ -2569,7 +2569,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797732212726
+   "fetchedAt": 1798008062396
   },
   "/company/542332/": {
    "nse": "",
@@ -2589,7 +2589,7 @@
    "industry": "Garments & Apparels",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731952541
+   "fetchedAt": 1798008023863
   },
   "/company/534920/": {
    "nse": "",
@@ -2629,7 +2629,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731621434
+   "fetchedAt": 1798007749879
   },
   "/company/HMVL/consolidated/": {
    "nse": "HMVL",
@@ -2669,7 +2669,7 @@
    "industry": "E-Retail/ E-Commerce",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731316369
+   "fetchedAt": 1798007522863
   },
   "/company/SIMPLEXINF/consolidated/": {
    "nse": "SIMPLEXINF",
@@ -2699,7 +2699,7 @@
    "industry": "Healthcare Service Provider",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731327205
+   "fetchedAt": 1798007532574
   },
   "/company/MBAPL/": {
    "nse": "MBAPL",
@@ -2709,7 +2709,7 @@
    "industry": "Fertilizers",
    "broadIndustry": "Fertilizers & Agrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731602742
+   "fetchedAt": 1798007712892
   },
   "/company/500422/consolidated/": {
    "nse": "",
@@ -2729,7 +2729,7 @@
    "industry": "Asset Management Company",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731906896
+   "fetchedAt": 1798007818129
   },
   "/company/544335/": {
    "nse": "",
@@ -2749,7 +2749,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731811757
+   "fetchedAt": 1798007711279
   },
   "/company/ORIENTHOT/consolidated/": {
    "nse": "ORIENTHOT",
@@ -2759,7 +2759,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731468006
+   "fetchedAt": 1798007666398
   },
   "/company/543172/": {
    "nse": "",
@@ -2779,7 +2779,7 @@
    "industry": "Edible Oil",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797732121364
+   "fetchedAt": 1798007986700
   },
   "/company/KAJARIACER/consolidated/": {
    "nse": "KAJARIACER",
@@ -2809,7 +2809,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731366246
+   "fetchedAt": 1798007530956
   },
   "/company/SHETHJI/": {
    "nse": "SHETHJI",
@@ -2839,7 +2839,7 @@
    "industry": "Non Banking Financial Company (NBFC)",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731560117
+   "fetchedAt": 1798007672902
   },
   "/company/526827/": {
    "nse": "",
@@ -2859,7 +2859,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731735564
+   "fetchedAt": 1798007557799
   },
   "/company/FILATEX/": {
    "nse": "FILATEX",
@@ -2869,7 +2869,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731874115
+   "fetchedAt": 1798007968438
   },
   "/company/SUDEEPPHRM/consolidated/": {
    "nse": "SUDEEPPHRM",
@@ -2879,7 +2879,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731546494
+   "fetchedAt": 1798007786458
   },
   "/company/STYLEBAAZA/": {
    "nse": "STYLEBAAZA",
@@ -2889,7 +2889,7 @@
    "industry": "Speciality Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731490054
+   "fetchedAt": 1798007836315
   },
   "/company/DEVX/consolidated/": {
    "nse": "DEVX",
@@ -2909,7 +2909,7 @@
    "industry": "Garments & Apparels",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731306822
+   "fetchedAt": 1798007609252
   },
   "/company/GRWRHITECH/consolidated/": {
    "nse": "GRWRHITECH",
@@ -2919,7 +2919,7 @@
    "industry": "Plastic Products - Industrial",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731889334
+   "fetchedAt": 1798007841244
   },
   "/company/VEEGALAND/": {
    "nse": "VEEGALAND",
@@ -2939,7 +2939,7 @@
    "industry": "Non Banking Financial Company (NBFC)",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731799876
+   "fetchedAt": 1798007854552
   },
   "/company/544310/": {
    "nse": "",
@@ -2969,7 +2969,7 @@
    "industry": "Healthcare Service Provider",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731541303
+   "fetchedAt": 1798007674562
   },
   "/company/MGEL/consolidated/": {
    "nse": "MGEL",
@@ -2999,7 +2999,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731306839
+   "fetchedAt": 1798007687956
   },
   "/company/DALMIASUG/consolidated/": {
    "nse": "DALMIASUG",
@@ -3009,7 +3009,7 @@
    "industry": "Sugar",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731597618
+   "fetchedAt": 1798007649530
   },
   "/company/KMSUGAR/consolidated/": {
    "nse": "KMSUGAR",
@@ -3029,7 +3029,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731445830
+   "fetchedAt": 1798007534303
   },
   "/company/SEITINVIT/consolidated/": {
    "nse": "SEITINVIT",
@@ -3039,7 +3039,7 @@
    "industry": "Power Generation",
    "broadIndustry": "Power",
    "resultDate": "",
-   "fetchedAt": 1797731618089
+   "fetchedAt": 1798007689550
   },
   "/company/SATIN/consolidated/": {
    "nse": "SATIN",
@@ -3049,7 +3049,7 @@
    "industry": "Microfinance Institutions",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731718775
+   "fetchedAt": 1798007798255
   },
   "/company/SHIVAUM/": {
    "nse": "SHIVAUM",
@@ -3089,7 +3089,7 @@
    "industry": "Media & Entertainment",
    "broadIndustry": "Entertainment",
    "resultDate": "",
-   "fetchedAt": 1797731818428
+   "fetchedAt": 1798007746365
   },
   "/company/INFINIUM/consolidated/": {
    "nse": "INFINIUM",
@@ -3109,7 +3109,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731703543
+   "fetchedAt": 1798007839622
   },
   "/company/ARIES/consolidated/": {
    "nse": "ARIES",
@@ -3129,7 +3129,7 @@
    "industry": "Iron & Steel",
    "broadIndustry": "Ferrous Metals",
    "resultDate": "",
-   "fetchedAt": 1797731293019
+   "fetchedAt": 1798007898024
   },
   "/company/LUMAXTECH/consolidated/": {
    "nse": "LUMAXTECH",
@@ -3139,7 +3139,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731461002
+   "fetchedAt": 1798007526090
   },
   "/company/543543/consolidated/": {
    "nse": "",
@@ -3159,7 +3159,7 @@
    "industry": "Paints",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731369829
+   "fetchedAt": 1798008059068
   },
   "/company/ENGINERSIN/consolidated/": {
    "nse": "ENGINERSIN",
@@ -3169,7 +3169,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797731577129
+   "fetchedAt": 1798007539489
   },
   "/company/SOUTHBANK/": {
    "nse": "SOUTHBANK",
@@ -3189,7 +3189,7 @@
    "industry": "Electrodes & Refractories",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731872388
+   "fetchedAt": 1798007649744
   },
   "/company/GYFTR/consolidated/": {
    "nse": "GYFTR",
@@ -3199,7 +3199,7 @@
    "industry": "Other Financial Services",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731850509
+   "fetchedAt": 1798007966744
   },
   "/company/515008/consolidated/": {
    "nse": "",
@@ -3209,7 +3209,7 @@
    "industry": "Other Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797732117899
+   "fetchedAt": 1798008020425
   },
   "/company/ARIS/consolidated/": {
    "nse": "ARIS",
@@ -3219,7 +3219,7 @@
    "industry": "Other Construction Materials",
    "broadIndustry": "Other Construction Materials",
    "resultDate": "",
-   "fetchedAt": 1797731464526
+   "fetchedAt": 1798007667987
   },
   "/company/AJAXENGG/": {
    "nse": "AJAXENGG",
@@ -3229,7 +3229,7 @@
    "industry": "Construction Vehicles",
    "broadIndustry": "Agricultural, Commercial & Construction Vehicles",
    "resultDate": "",
-   "fetchedAt": 1797731771085
+   "fetchedAt": 1798007514815
   },
   "/company/544669/": {
    "nse": "",
@@ -3249,7 +3249,7 @@
    "industry": "Plastic Products - Consumer",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731335690
+   "fetchedAt": 1798007519644
   },
   "/company/MINDACORP/consolidated/": {
    "nse": "MINDACORP",
@@ -3259,7 +3259,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731312731
+   "fetchedAt": 1798007592619
   },
   "/company/SWANDEF/consolidated/": {
    "nse": "SWANDEF",
@@ -3269,7 +3269,7 @@
    "industry": "Ship Building & Allied Services",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797732135113
+   "fetchedAt": 1798007968431
   },
   "/company/AVTNPL/consolidated/": {
    "nse": "AVTNPL",
@@ -3279,7 +3279,7 @@
    "industry": "Other Agricultural Products",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731366321
+   "fetchedAt": 1798007671264
   },
   "/company/HONASA/consolidated/": {
    "nse": "HONASA",
@@ -3289,7 +3289,7 @@
    "industry": "Personal Care",
    "broadIndustry": "Personal Products",
    "resultDate": "",
-   "fetchedAt": 1797731335714
+   "fetchedAt": 1798007516440
   },
   "/company/REGAAL/": {
    "nse": "REGAAL",
@@ -3309,7 +3309,7 @@
    "industry": "Packaging",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731867316
+   "fetchedAt": 1798007726220
   },
   "/company/KNACK/": {
    "nse": "KNACK",
@@ -3329,7 +3329,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731524287
+   "fetchedAt": 1798007632555
   },
   "/company/AARTIDRUGS/consolidated/": {
    "nse": "AARTIDRUGS",
@@ -3339,7 +3339,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731604413
+   "fetchedAt": 1798007668042
   },
   "/company/517246/": {
    "nse": "",
@@ -3359,7 +3359,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797732046254
+   "fetchedAt": 1798008001769
   },
   "/company/544925/consolidated/": {
    "nse": "",
@@ -3379,7 +3379,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731350990
+   "fetchedAt": 1798007852953
   },
   "/company/DCBBANK/": {
    "nse": "DCBBANK",
@@ -3389,7 +3389,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731852192
+   "fetchedAt": 1798007915225
   },
   "/company/TIMETECHNO/consolidated/": {
    "nse": "TIMETECHNO",
@@ -3399,7 +3399,7 @@
    "industry": "Plastic Products - Industrial",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731698569
+   "fetchedAt": 1798007784846
   },
   "/company/545010/consolidated/": {
    "nse": "",
@@ -3449,7 +3449,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731683259
+   "fetchedAt": 1798007654674
   },
   "/company/543782/": {
    "nse": "",
@@ -3469,7 +3469,7 @@
    "industry": "Financial Technology (Fintech)",
    "broadIndustry": "Financial Technology (Fintech)",
    "resultDate": "",
-   "fetchedAt": 1797731776139
+   "fetchedAt": 1798007915212
   },
   "/company/544409/": {
    "nse": "",
@@ -3499,7 +3499,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731676362
+   "fetchedAt": 1798007729450
   },
   "/company/PARAGMILK/consolidated/": {
    "nse": "PARAGMILK",
@@ -3509,7 +3509,7 @@
    "industry": "Dairy Products",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797731349334
+   "fetchedAt": 1798007859429
   },
   "/company/KRBL/consolidated/": {
    "nse": "KRBL",
@@ -3539,7 +3539,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731759240
+   "fetchedAt": 1798007896348
   },
   "/company/INOXINDIA/consolidated/": {
    "nse": "INOXINDIA",
@@ -3549,7 +3549,7 @@
    "industry": "Other Industrial Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731350984
+   "fetchedAt": 1798007539484
   },
   "/company/BALAJIPHOS/consolidated/": {
    "nse": "BALAJIPHOS",
@@ -3569,7 +3569,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731371472
+   "fetchedAt": 1798007511595
   },
   "/company/SANATHAN/consolidated/": {
    "nse": "SANATHAN",
@@ -3579,7 +3579,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731368014
+   "fetchedAt": 1798007534413
   },
   "/company/CGRAPHICS/consolidated/": {
    "nse": "CGRAPHICS",
@@ -3619,7 +3619,7 @@
    "industry": "Oil Exploration & Production",
    "broadIndustry": "Oil",
    "resultDate": "",
-   "fetchedAt": 1797731911934
+   "fetchedAt": 1798007970052
   },
   "/company/UNIMECH/consolidated/": {
    "nse": "UNIMECH",
@@ -3629,7 +3629,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731386876
+   "fetchedAt": 1798007579326
   },
   "/company/MODIS/consolidated/": {
    "nse": "MODIS",
@@ -3659,7 +3659,7 @@
    "industry": "Medical Equipment & Supplies",
    "broadIndustry": "Healthcare Equipment & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731678173
+   "fetchedAt": 1798007530938
   },
   "/company/HALDYNGL/consolidated/": {
    "nse": "HALDYNGL",
@@ -3699,7 +3699,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731852183
+   "fetchedAt": 1798007876326
   },
   "/company/SYMBIOTEC/consolidated/": {
    "nse": "SYMBIOTEC",
@@ -3709,7 +3709,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731385132
+   "fetchedAt": 1798007634188
   },
   "/company/YATHARTH/consolidated/": {
    "nse": "YATHARTH",
@@ -3719,7 +3719,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731488409
+   "fetchedAt": 1798007686342
   },
   "/company/BANCOINDIA/consolidated/": {
    "nse": "BANCOINDIA",
@@ -3729,7 +3729,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731927236
+   "fetchedAt": 1798007953356
   },
   "/company/APOLLO/consolidated/": {
    "nse": "APOLLO",
@@ -3739,7 +3739,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731885912
+   "fetchedAt": 1798007893104
   },
   "/company/UNITEDPOLY/": {
    "nse": "UNITEDPOLY",
@@ -3749,7 +3749,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731566969
+   "fetchedAt": 1798007632566
   },
   "/company/TIRUPATIFL/": {
    "nse": "TIRUPATIFL",
@@ -3769,7 +3769,7 @@
    "industry": "Non Banking Financial Company (NBFC)",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731739046
+   "fetchedAt": 1798007786455
   },
   "/company/CYIENT/consolidated/": {
    "nse": "CYIENT",
@@ -3779,7 +3779,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731319958
+   "fetchedAt": 1798007527726
   },
   "/company/GRAPHITE/consolidated/": {
    "nse": "GRAPHITE",
@@ -3789,7 +3789,7 @@
    "industry": "Electrodes & Refractories",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731314679
+   "fetchedAt": 1798007742811
   },
   "/company/DCMSRIND/": {
    "nse": "DCMSRIND",
@@ -3809,7 +3809,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797731664330
+   "fetchedAt": 1798007861027
   },
   "/company/GEOJITFSL/consolidated/": {
    "nse": "GEOJITFSL",
@@ -3889,7 +3889,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731539599
+   "fetchedAt": 1798007561088
   },
   "/company/541358/": {
    "nse": "",
@@ -3909,7 +3909,7 @@
    "industry": "Other Financial Services",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797732175694
+   "fetchedAt": 1798008023868
   },
   "/company/PARASHLTH/consolidated/": {
    "nse": "PARASHLTH",
@@ -3919,7 +3919,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731522657
+   "fetchedAt": 1798007778108
   },
   "/company/SMARTWORKS/consolidated/": {
    "nse": "SMARTWORKS",
@@ -3959,7 +3959,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732229694
+   "fetchedAt": 1798008044111
   },
   "/company/504240/": {
    "nse": "",
@@ -3989,7 +3989,7 @@
    "industry": "Electrodes & Refractories",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731560109
+   "fetchedAt": 1798007873032
   },
   "/company/BELRISE/": {
    "nse": "BELRISE",
@@ -3999,7 +3999,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731739048
+   "fetchedAt": 1798007542709
   },
   "/company/540175/consolidated/": {
    "nse": "",
@@ -4039,7 +4039,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731449150
+   "fetchedAt": 1798007691186
   },
   "/company/543542/consolidated/": {
    "nse": "",
@@ -4059,7 +4059,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731661004
+   "fetchedAt": 1798007562688
   },
   "/company/ALIVUS/": {
    "nse": "ALIVUS",
@@ -4069,7 +4069,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731659292
+   "fetchedAt": 1798007595898
   },
   "/company/MWL/consolidated/": {
    "nse": "MWL",
@@ -4079,7 +4079,7 @@
    "industry": "Trading - Metals",
    "broadIndustry": "Metals & Minerals Trading",
    "resultDate": "",
-   "fetchedAt": 1797732102476
+   "fetchedAt": 1798007918494
   },
   "/company/SUNTV/consolidated/": {
    "nse": "SUNTV",
@@ -4109,7 +4109,7 @@
    "industry": "Houseware",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731683264
+   "fetchedAt": 1798007654697
   },
   "/company/MARINE/consolidated/": {
    "nse": "MARINE",
@@ -4119,7 +4119,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731985043
+   "fetchedAt": 1798007859416
   },
   "/company/CHOICEIN/consolidated/": {
    "nse": "CHOICEIN",
@@ -4189,7 +4189,7 @@
    "industry": "Dredging",
    "broadIndustry": "Engineering Services",
    "resultDate": "",
-   "fetchedAt": 1797731662666
+   "fetchedAt": 1798007529325
   },
   "/company/ARVSMART/consolidated/": {
    "nse": "ARVSMART",
@@ -4199,7 +4199,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731643970
+   "fetchedAt": 1798007798176
   },
   "/company/GRANULES/consolidated/": {
    "nse": "GRANULES",
@@ -4209,7 +4209,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731543047
+   "fetchedAt": 1798007729445
   },
   "/company/DIACABS/": {
    "nse": "DIACABS",
@@ -4219,7 +4219,7 @@
    "industry": "Other Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731548253
+   "fetchedAt": 1798007801470
   },
   "/company/534733/consolidated/": {
    "nse": "",
@@ -4229,7 +4229,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732160429
+   "fetchedAt": 1798007989980
   },
   "/company/ARHAM/consolidated/": {
    "nse": "ARHAM",
@@ -4269,7 +4269,7 @@
    "industry": "Media & Entertainment",
    "broadIndustry": "Entertainment",
    "resultDate": "",
-   "fetchedAt": 1797732061635
+   "fetchedAt": 1798007953351
   },
   "/company/SHREEKARNI/consolidated/": {
    "nse": "SHREEKARNI",
@@ -4289,7 +4289,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731427257
+   "fetchedAt": 1798007647713
   },
   "/company/AGARWALTUF/": {
    "nse": "AGARWALTUF",
@@ -4319,7 +4319,7 @@
    "industry": "Sugar",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797732119671
+   "fetchedAt": 1798008064009
   },
   "/company/RATNAVEER/": {
    "nse": "RATNAVEER",
@@ -4349,7 +4349,7 @@
    "industry": "Depositories, Clearing Houses and Other Intermediaries",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731703539
+   "fetchedAt": 1798007834698
   },
   "/company/538987/": {
    "nse": "",
@@ -4419,7 +4419,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731777803
+   "fetchedAt": 1798007878003
   },
   "/company/NEULANDLAB/consolidated/": {
    "nse": "NEULANDLAB",
@@ -4429,7 +4429,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731505515
+   "fetchedAt": 1798007559452
   },
   "/company/KOPRAN/consolidated/": {
    "nse": "KOPRAN",
@@ -4439,7 +4439,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731505478
+   "fetchedAt": 1798007748142
   },
   "/company/SEDEMAC/": {
    "nse": "SEDEMAC",
@@ -4449,7 +4449,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731330542
+   "fetchedAt": 1798007514826
   },
   "/company/KMCSHIL/": {
    "nse": "KMCSHIL",
@@ -4459,7 +4459,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731950905
+   "fetchedAt": 1798007968435
   },
   "/company/TECHNOCRAF/": {
    "nse": "TECHNOCRAF",
@@ -4469,7 +4469,7 @@
    "industry": "Water Supply & Management",
    "broadIndustry": "Other Utilities",
    "resultDate": "",
-   "fetchedAt": 1797731310581
+   "fetchedAt": 1798007916828
   },
   "/company/TI/consolidated/": {
    "nse": "TI",
@@ -4479,7 +4479,7 @@
    "industry": "Breweries & Distilleries",
    "broadIndustry": "Beverages",
    "resultDate": "",
-   "fetchedAt": 1797731831990
+   "fetchedAt": 1798007908201
   },
   "/company/RENTOMOJO/": {
    "nse": "RENTOMOJO",
@@ -4489,7 +4489,7 @@
    "industry": "E-Retail/ E-Commerce",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731584064
+   "fetchedAt": 1798007687930
   },
   "/company/543616/consolidated/": {
    "nse": "",
@@ -4509,7 +4509,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731386862
+   "fetchedAt": 1798007692788
   },
   "/company/PRIZOR/": {
    "nse": "PRIZOR",
@@ -4549,7 +4549,7 @@
    "industry": "Other Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797732026028
+   "fetchedAt": 1798008040644
   },
   "/company/KRYSTAL/consolidated/": {
    "nse": "KRYSTAL",
@@ -4569,7 +4569,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731546455
+   "fetchedAt": 1798007610924
   },
   "/company/MANCREDIT/": {
    "nse": "MANCREDIT",
@@ -4589,7 +4589,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731752573
+   "fetchedAt": 1798007823000
   },
   "/company/530197/consolidated/": {
    "nse": "",
@@ -4629,7 +4629,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731887594
+   "fetchedAt": 1798007763144
   },
   "/company/RAYMONDREL/consolidated/": {
    "nse": "RAYMONDREL",
@@ -4689,7 +4689,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731870694
+   "fetchedAt": 1798007973264
   },
   "/company/CAMS/": {
    "nse": "CAMS",
@@ -4699,7 +4699,7 @@
    "industry": "Depositories, Clearing Houses and Other Intermediaries",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731833631
+   "fetchedAt": 1798007874718
   },
   "/company/MOLBIO/consolidated/": {
    "nse": "MOLBIO",
@@ -4709,7 +4709,7 @@
    "industry": "Medical Equipment & Supplies",
    "broadIndustry": "Healthcare Equipment & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797732022553
+   "fetchedAt": 1798007839600
   },
   "/company/WEWORK/": {
    "nse": "WEWORK",
@@ -4749,7 +4749,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731642333
+   "fetchedAt": 1798007610855
   },
   "/company/SYNCOMF/": {
    "nse": "SYNCOMF",
@@ -4759,7 +4759,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731483309
+   "fetchedAt": 1798007536071
   },
   "/company/QUINT/consolidated/": {
    "nse": "QUINT",
@@ -4789,7 +4789,7 @@
    "industry": "Private Sector Bank",
    "broadIndustry": "Banks",
    "resultDate": "",
-   "fetchedAt": 1797731983377
+   "fetchedAt": 1798007931842
   },
   "/company/SGRL/": {
    "nse": "SGRL",
@@ -4799,7 +4799,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731430557
+   "fetchedAt": 1798007594267
   },
   "/company/KDDL/consolidated/": {
    "nse": "KDDL",
@@ -4809,7 +4809,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731971408
+   "fetchedAt": 1798007935060
   },
   "/company/WELINV/consolidated/": {
    "nse": "WELINV",
@@ -4829,7 +4829,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731292947
+   "fetchedAt": 1798007576102
   },
   "/company/TAMBOLIIN/consolidated/": {
    "nse": "TAMBOLIIN",
@@ -4849,7 +4849,7 @@
    "industry": "Commodity Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732022638
+   "fetchedAt": 1798008045759
   },
   "/company/ORCHPHARMA/consolidated/": {
    "nse": "ORCHPHARMA",
@@ -4859,7 +4859,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731450823
+   "fetchedAt": 1798007761513
   },
   "/company/ROTO/consolidated/": {
    "nse": "ROTO",
@@ -4869,7 +4869,7 @@
    "industry": "Compressors, Pumps & Diesel Engines",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731676265
+   "fetchedAt": 1798007637519
   },
   "/company/GRAUWEIL/consolidated/": {
    "nse": "GRAUWEIL",
@@ -4889,7 +4889,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731327209
+   "fetchedAt": 1798007522876
   },
   "/company/504176/": {
    "nse": "",
@@ -4909,7 +4909,7 @@
    "industry": "Explosives",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731810039
+   "fetchedAt": 1798007779693
   },
   "/company/ETHOSLTD/consolidated/": {
    "nse": "ETHOSLTD",
@@ -4919,7 +4919,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732007363
+   "fetchedAt": 1798007965079
   },
   "/company/HAWKINCOOK/": {
    "nse": "HAWKINCOOK",
@@ -4929,7 +4929,7 @@
    "industry": "Houseware",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731927250
+   "fetchedAt": 1798007874722
   },
   "/company/BALRAMCHIN/consolidated/": {
    "nse": "BALRAMCHIN",
@@ -4939,7 +4939,7 @@
    "industry": "Sugar",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797732044613
+   "fetchedAt": 1798007988342
   },
   "/company/VSSL/": {
    "nse": "VSSL",
@@ -4949,7 +4949,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731640652
+   "fetchedAt": 1798007542706
   },
   "/company/COHANCE/consolidated/": {
    "nse": "COHANCE",
@@ -4959,7 +4959,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731444118
+   "fetchedAt": 1798007524494
   },
   "/company/544656/consolidated/": {
    "nse": "",
@@ -4979,7 +4979,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731674574
+   "fetchedAt": 1798007580965
   },
   "/company/BIL/consolidated/": {
    "nse": "BIL",
@@ -4989,7 +4989,7 @@
    "industry": "Leather And Leather Products",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731776167
+   "fetchedAt": 1798007879605
   },
   "/company/MMP/consolidated/": {
    "nse": "MMP",
@@ -4999,7 +4999,7 @@
    "industry": "Aluminium",
    "broadIndustry": "Non - Ferrous Metals",
    "resultDate": "",
-   "fetchedAt": 1797732042928
+   "fetchedAt": 1798007933426
   },
   "/company/ZIMLAB/consolidated/": {
    "nse": "ZIMLAB",
@@ -5019,7 +5019,7 @@
    "industry": "Shipping",
    "broadIndustry": "Transport Services",
    "resultDate": "",
-   "fetchedAt": 1797731949200
+   "fetchedAt": 1798007804701
   },
   "/company/UDS/consolidated/": {
    "nse": "UDS",
@@ -5029,7 +5029,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731601064
+   "fetchedAt": 1798007836381
   },
   "/company/KAPSTON/": {
    "nse": "KAPSTON",
@@ -5039,7 +5039,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797732194179
+   "fetchedAt": 1798008083910
   },
   "/company/COMSYN/": {
    "nse": "COMSYN",
@@ -5079,7 +5079,7 @@
    "industry": "Packaged Foods",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797732029313
+   "fetchedAt": 1798007913581
   },
   "/company/EIHOTEL/consolidated/": {
    "nse": "EIHOTEL",
@@ -5089,7 +5089,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731645842
+   "fetchedAt": 1798007834700
   },
   "/company/DEEPAKFERT/consolidated/": {
    "nse": "DEEPAKFERT",
@@ -5109,7 +5109,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731816756
+   "fetchedAt": 1798007796568
   },
   "/company/CEATLTD/consolidated/": {
    "nse": "CEATLTD",
@@ -5129,7 +5129,7 @@
    "industry": "Trading - Metals",
    "broadIndustry": "Metals & Minerals Trading",
    "resultDate": "",
-   "fetchedAt": 1797731483305
+   "fetchedAt": 1798007704542
   },
   "/company/507998/consolidated/": {
    "nse": "",
@@ -5189,7 +5189,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731621428
+   "fetchedAt": 1798007842854
   },
   "/company/SAGILITY/consolidated/": {
    "nse": "SAGILITY",
@@ -5209,7 +5209,7 @@
    "industry": "Other Agricultural Products",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797731791349
+   "fetchedAt": 1798007950097
   },
   "/company/ESCONET/consolidated/": {
    "nse": "ESCONET",
@@ -5249,7 +5249,7 @@
    "industry": "Healthcare Service Provider",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731836960
+   "fetchedAt": 1798007857808
   },
   "/company/ETL/": {
    "nse": "ETL",
@@ -5269,7 +5269,7 @@
    "industry": "Sugar",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797732083710
+   "fetchedAt": 1798008003401
   },
   "/company/TRITONV/consolidated/": {
    "nse": "TRITONV",
@@ -5319,7 +5319,7 @@
    "industry": "Castings & Forgings",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731500277
+   "fetchedAt": 1798007656358
   },
   "/company/ENTERO/consolidated/": {
    "nse": "ENTERO",
@@ -5329,7 +5329,7 @@
    "industry": "Pharmacy Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797732172204
+   "fetchedAt": 1798008042372
   },
   "/company/GCSL/consolidated/": {
    "nse": "GCSL",
@@ -5339,7 +5339,7 @@
    "industry": "Other Capital Market related Services",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731985035
+   "fetchedAt": 1798007985002
   },
   "/company/RACLGEAR/": {
    "nse": "RACLGEAR",
@@ -5349,7 +5349,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731828589
+   "fetchedAt": 1798007930193
   },
   "/company/ADISOFT/consolidated/": {
    "nse": "ADISOFT",
@@ -5369,7 +5369,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797732005706
+   "fetchedAt": 1798007913612
   },
   "/company/ONEPOINT/consolidated/": {
    "nse": "ONEPOINT",
@@ -5379,7 +5379,7 @@
    "industry": "Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO)",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731428906
+   "fetchedAt": 1798007541090
   },
   "/company/TSFINV/consolidated/": {
    "nse": "TSFINV",
@@ -5389,7 +5389,7 @@
    "industry": "Investment Company",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731700221
+   "fetchedAt": 1798007779835
   },
   "/company/ASTRAMICRO/consolidated/": {
    "nse": "ASTRAMICRO",
@@ -5399,7 +5399,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731681584
+   "fetchedAt": 1798007784834
   },
   "/company/KANOHAR/": {
    "nse": "KANOHAR",
@@ -5409,7 +5409,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797732326606
+   "fetchedAt": 1798008099042
   },
   "/company/KSHINTL/": {
    "nse": "KSHINTL",
@@ -5419,7 +5419,7 @@
    "industry": "Cables - Electricals",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731855488
+   "fetchedAt": 1798007651349
   },
   "/company/MACPOWER/": {
    "nse": "MACPOWER",
@@ -5429,7 +5429,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731700227
+   "fetchedAt": 1798007896364
   },
   "/company/AMANTA/": {
    "nse": "AMANTA",
@@ -5479,7 +5479,7 @@
    "industry": "Meat Products including Poultry",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797732214359
+   "fetchedAt": 1798008060764
   },
   "/company/REPCOHOME/consolidated/": {
    "nse": "REPCOHOME",
@@ -5579,7 +5579,7 @@
    "industry": "Diversified",
    "broadIndustry": "Diversified",
    "resultDate": "",
-   "fetchedAt": 1797732026033
+   "fetchedAt": 1798007971654
   },
   "/company/IIFLCAPS/consolidated/": {
    "nse": "IIFLCAPS",
@@ -5629,7 +5629,7 @@
    "industry": "Garments & Apparels",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731526012
+   "fetchedAt": 1798007647716
   },
   "/company/531364/consolidated/": {
    "nse": "",
@@ -5649,7 +5649,7 @@
    "industry": "Software Products",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731720457
+   "fetchedAt": 1798007928575
   },
   "/company/CORONA/": {
    "nse": "CORONA",
@@ -5659,7 +5659,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731469702
+   "fetchedAt": 1798007689563
   },
   "/company/531676/": {
    "nse": "",
@@ -5689,7 +5689,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731580503
+   "fetchedAt": 1798007799837
   },
   "/company/SALSTEEL/": {
    "nse": "SALSTEEL",
@@ -5699,7 +5699,7 @@
    "industry": "Sponge Iron",
    "broadIndustry": "Ferrous Metals",
    "resultDate": "",
-   "fetchedAt": 1797731875740
+   "fetchedAt": 1798007971652
   },
   "/company/535667/consolidated/": {
    "nse": "",
@@ -5719,7 +5719,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732272424
+   "fetchedAt": 1798008006813
   },
   "/company/544460/": {
    "nse": "",
@@ -5749,7 +5749,7 @@
    "industry": "Oil Exploration & Production",
    "broadIndustry": "Oil",
    "resultDate": "",
-   "fetchedAt": 1797732078497
+   "fetchedAt": 1798008006817
   },
   "/company/BIRLAPREC/consolidated/": {
    "nse": "BIRLAPREC",
@@ -5789,7 +5789,7 @@
    "industry": "Investment Company",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797732048059
+   "fetchedAt": 1798008008486
   },
   "/company/AURUM/consolidated/": {
    "nse": "AURUM",
@@ -5799,7 +5799,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797732177336
+   "fetchedAt": 1798008077365
   },
   "/company/ALLDIGI/consolidated/": {
    "nse": "ALLDIGI",
@@ -5839,7 +5839,7 @@
    "industry": "Stationary",
    "broadIndustry": "Household Products",
    "resultDate": "",
-   "fetchedAt": 1797731684986
+   "fetchedAt": 1798007931831
   },
   "/company/SSWL/": {
    "nse": "SSWL",
@@ -5849,7 +5849,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732158748
+   "fetchedAt": 1798008095692
   },
   "/company/SBCL/consolidated/": {
    "nse": "SBCL",
@@ -5859,7 +5859,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731373118
+   "fetchedAt": 1798007761490
   },
   "/company/WINDMACHIN/consolidated/": {
    "nse": "WINDMACHIN",
@@ -5919,7 +5919,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731301449
+   "fetchedAt": 1798007508347
   },
   "/company/DWARKESH/": {
    "nse": "DWARKESH",
@@ -5949,7 +5949,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1796786665508
+   "fetchedAt": 1798007985113
   },
   "/company/AUTOAXLES/": {
    "nse": "AUTOAXLES",
@@ -5979,7 +5979,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732041227
+   "fetchedAt": 1798007983395
   },
   "/company/DIFFNKG/consolidated/": {
    "nse": "DIFFNKG",
@@ -5989,7 +5989,7 @@
    "industry": "Other Industrial Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731678239
+   "fetchedAt": 1798007764729
   },
   "/company/THOMASCOOK/consolidated/": {
    "nse": "THOMASCOOK",
@@ -5999,7 +5999,7 @@
    "industry": "Tour, Travel Related Services",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797732063280
+   "fetchedAt": 1798008008494
   },
   "/company/WELENT/consolidated/": {
    "nse": "WELENT",
@@ -6009,7 +6009,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797732207675
+   "fetchedAt": 1798008080683
   },
   "/company/543939/": {
    "nse": "",
@@ -6059,7 +6059,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731720459
+   "fetchedAt": 1798007574445
   },
   "/company/RSWM/consolidated/": {
    "nse": "RSWM",
@@ -6079,7 +6079,7 @@
    "industry": "Internet & Catalogue Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797732140199
+   "fetchedAt": 1798008040582
   },
   "/company/ITDC/consolidated/": {
    "nse": "ITDC",
@@ -6109,7 +6109,7 @@
    "industry": "Dairy Products",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797732078492
+   "fetchedAt": 1798008006829
   },
   "/company/CMLL/consolidated/": {
    "nse": "CMLL",
@@ -6119,7 +6119,7 @@
    "industry": "Coal",
    "broadIndustry": "Consumable Fuels",
    "resultDate": "",
-   "fetchedAt": 1797731853814
+   "fetchedAt": 1798007935036
   },
   "/company/VINYLINDIA/": {
    "nse": "VINYLINDIA",
@@ -6139,7 +6139,7 @@
    "industry": "Packaged Foods",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797732009034
+   "fetchedAt": 1798007841240
   },
   "/company/MSTCLTD/consolidated/": {
    "nse": "MSTCLTD",
@@ -6149,7 +6149,7 @@
    "industry": "Trading & Distributors",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797732250076
+   "fetchedAt": 1798008097411
   },
   "/company/SJLOGISTIC/consolidated/": {
    "nse": "SJLOGISTIC",
@@ -6169,7 +6169,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731468001
+   "fetchedAt": 1798007635888
   },
   "/company/TPLPLASTEH/": {
    "nse": "TPLPLASTEH",
@@ -6239,7 +6239,7 @@
    "industry": "Investment Company",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731853847
+   "fetchedAt": 1798007821387
   },
   "/company/SINCLAIR/": {
    "nse": "SINCLAIR",
@@ -6269,7 +6269,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731407497
+   "fetchedAt": 1798007521258
   },
   "/company/TONBO/": {
    "nse": "TONBO",
@@ -6279,7 +6279,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731444107
+   "fetchedAt": 1798007783224
   },
   "/company/PROZONER/consolidated/": {
    "nse": "PROZONER",
@@ -6359,7 +6359,7 @@
    "industry": "Telecom - Equipment & Accessories",
    "broadIndustry": "Telecom - Equipment & Accessories",
    "resultDate": "",
-   "fetchedAt": 1797732233018
+   "fetchedAt": 1798008094040
   },
   "/company/EMKAY/consolidated/": {
    "nse": "EMKAY",
@@ -6379,7 +6379,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732003610
+   "fetchedAt": 1798007933453
   },
   "/company/KOLTEPATIL/consolidated/": {
    "nse": "KOLTEPATIL",
@@ -6389,7 +6389,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731983358
+   "fetchedAt": 1798007986705
   },
   "/company/PERMAGN/consolidated/": {
    "nse": "PERMAGN",
@@ -6409,7 +6409,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797732302736
+   "fetchedAt": 1798008100656
   },
   "/company/544900/": {
    "nse": "",
@@ -6429,7 +6429,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797732365551
+   "fetchedAt": 1798008077435
   },
   "/company/517336/": {
    "nse": "",
@@ -6449,7 +6449,7 @@
    "industry": "Telecom - Equipment & Accessories",
    "broadIndustry": "Telecom - Equipment & Accessories",
    "resultDate": "",
-   "fetchedAt": 1797732172320
+   "fetchedAt": 1798007973258
   },
   "/company/540652/": {
    "nse": "",
@@ -6479,7 +6479,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731891159
+   "fetchedAt": 1798007970047
   },
   "/company/DHABRIYA/consolidated/": {
    "nse": "DHABRIYA",
@@ -6519,7 +6519,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732216125
+   "fetchedAt": 1798008065626
   },
   "/company/IKIO/consolidated/": {
    "nse": "IKIO",
@@ -6539,7 +6539,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731925560
+   "fetchedAt": 1798007970045
   },
   "/company/AARTISURF/consolidated/": {
    "nse": "AARTISURF",
@@ -6569,7 +6569,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797045601175
+   "fetchedAt": 1798008022120
   },
   "/company/BALUFORGE/consolidated/": {
    "nse": "BALUFORGE",
@@ -6609,7 +6609,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731930534
+   "fetchedAt": 1798007781606
   },
   "/company/FSL/consolidated/": {
    "nse": "FSL",
@@ -6619,7 +6619,7 @@
    "industry": "Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO)",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797732085465
+   "fetchedAt": 1798007936658
   },
   "/company/JKIPL/consolidated/": {
    "nse": "JKIPL",
@@ -6679,7 +6679,7 @@
    "industry": "Packaging",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731945800
+   "fetchedAt": 1798007894720
   },
   "/company/RAMBHAJO/": {
    "nse": "RAMBHAJO",
@@ -6699,7 +6699,7 @@
    "industry": "Healthcare Service Provider",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797732253472
+   "fetchedAt": 1798008083913
   },
   "/company/RUSHIL/": {
    "nse": "RUSHIL",
@@ -6729,7 +6729,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732192513
+   "fetchedAt": 1798008079057
   },
   "/company/TVSSRICHAK/consolidated/": {
    "nse": "TVSSRICHAK",
@@ -6759,7 +6759,7 @@
    "industry": "Plywood Boards/ Laminates",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732306234
+   "fetchedAt": 1798008082309
   },
   "/company/PRECOT/consolidated/": {
    "nse": "PRECOT",
@@ -6779,7 +6779,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731947527
+   "fetchedAt": 1798007930190
   },
   "/company/ASIANHOTNR/": {
    "nse": "ASIANHOTNR",
@@ -6799,7 +6799,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731543031
+   "fetchedAt": 1798007724627
   },
   "/company/505504/": {
    "nse": "",
@@ -6809,7 +6809,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797732290918
+   "fetchedAt": 1798008115630
   },
   "/company/SEIL/consolidated/": {
    "nse": "SEIL",
@@ -6849,7 +6849,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731444179
+   "fetchedAt": 1798007711044
   },
   "/company/MAWANASUG/consolidated/": {
    "nse": "MAWANASUG",
@@ -6939,7 +6939,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732027688
+   "fetchedAt": 1798007915217
   },
   "/company/FORCEMOT/consolidated/": {
    "nse": "FORCEMOT",
@@ -6949,7 +6949,7 @@
    "industry": "Passenger Cars & Utility Vehicles",
    "broadIndustry": "Automobiles",
    "resultDate": "",
-   "fetchedAt": 1797731486701
+   "fetchedAt": 1798007518062
   },
   "/company/MARATHON/consolidated/": {
    "nse": "MARATHON",
@@ -6969,7 +6969,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732328260
+   "fetchedAt": 1798008114014
   },
   "/company/ASHIKAG/consolidated/": {
    "nse": "ASHIKAG",
@@ -6989,7 +6989,7 @@
    "industry": "Garments & Apparels",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731519223
+   "fetchedAt": 1798007823006
   },
   "/company/CNL/consolidated/": {
    "nse": "CNL",
@@ -7009,7 +7009,7 @@
    "industry": "Other Telecom Services",
    "broadIndustry": "Telecom - Services",
    "resultDate": "",
-   "fetchedAt": 1797732345169
+   "fetchedAt": 1798008079054
   },
   "/company/TRANSWORLD/consolidated/": {
    "nse": "TRANSWORLD",
@@ -7029,7 +7029,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797732250089
+   "fetchedAt": 1798008059144
   },
   "/company/BAJAJHCARE/": {
    "nse": "BAJAJHCARE",
@@ -7039,7 +7039,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731483299
+   "fetchedAt": 1798007614174
   },
   "/company/SIGACHI/": {
    "nse": "SIGACHI",
@@ -7059,7 +7059,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731715360
+   "fetchedAt": 1798007704472
   },
   "/company/CKKRETAIL/": {
    "nse": "CKKRETAIL",
@@ -7209,7 +7209,7 @@
    "industry": "Pesticides & Agrochemicals",
    "broadIndustry": "Fertilizers & Agrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732329944
+   "fetchedAt": 1798008045737
   },
   "/company/DCI/": {
    "nse": "DCI",
@@ -7259,7 +7259,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797732211056
+   "fetchedAt": 1798008077428
   },
   "/company/JINDALPHOT/consolidated/": {
    "nse": "JINDALPHOT",
@@ -7319,7 +7319,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797732246694
+   "fetchedAt": 1798008099014
   },
   "/company/RAMCOSYS/consolidated/": {
    "nse": "RAMCOSYS",
@@ -7379,7 +7379,7 @@
    "industry": "Power - Transmission",
    "broadIndustry": "Power",
    "resultDate": "",
-   "fetchedAt": 1797731561899
+   "fetchedAt": 1798007652996
   },
   "/company/RIIT/consolidated/": {
    "nse": "RIIT",
@@ -7389,7 +7389,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731638541
+   "fetchedAt": 1798007709405
   },
   "/company/CEIGALL/consolidated/": {
    "nse": "CEIGALL",
@@ -7399,7 +7399,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797731502002
+   "fetchedAt": 1798007672909
   },
   "/company/INDUSINVIT/consolidated/": {
    "nse": "INDUSINVIT",
@@ -7409,7 +7409,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731563653
+   "fetchedAt": 1798007671274
   },
   "/company/CUBEINVIT/consolidated/": {
    "nse": "CUBEINVIT",
@@ -7419,7 +7419,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731606097
+   "fetchedAt": 1798007689565
   },
   "/company/MUFIN/": {
    "nse": "MUFIN",
@@ -7439,7 +7439,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731718778
+   "fetchedAt": 1798007741232
   },
   "/company/ZYDUSLIFE/consolidated/": {
    "nse": "ZYDUSLIFE",
@@ -7449,7 +7449,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731328889
+   "fetchedAt": 1798007534403
   },
   "/company/CITIUSINVT/consolidated/": {
    "nse": "CITIUSINVT",
@@ -7459,7 +7459,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731739043
+   "fetchedAt": 1798007803068
   },
   "/company/TITAN/consolidated/": {
    "nse": "TITAN",
@@ -7469,7 +7469,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731760911
+   "fetchedAt": 1798007707744
   },
   "/company/PRIMESECU/consolidated/": {
    "nse": "PRIMESECU",
@@ -7479,7 +7479,7 @@
    "industry": "Other Financial Services",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731701904
+   "fetchedAt": 1798007749874
   },
   "/company/GEECEE/consolidated/": {
    "nse": "GEECEE",
@@ -7499,7 +7499,7 @@
    "industry": "Plastic Products - Industrial",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731891131
+   "fetchedAt": 1798007928570
   },
   "/company/BENARAS/": {
    "nse": "BENARAS",
@@ -7509,7 +7509,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731793062
+   "fetchedAt": 1798007836323
   },
   "/company/TMB/": {
    "nse": "TMB",
@@ -7549,7 +7549,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731818437
+   "fetchedAt": 1798007871134
   },
   "/company/KPIL/consolidated/": {
    "nse": "KPIL",
@@ -7559,7 +7559,7 @@
    "industry": "Civil Construction",
    "broadIndustry": "Construction",
    "resultDate": "",
-   "fetchedAt": 1797731777818
+   "fetchedAt": 1798007838007
   },
   "/company/STEELCAS/": {
    "nse": "STEELCAS",
@@ -7569,7 +7569,7 @@
    "industry": "Castings & Forgings",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731855464
+   "fetchedAt": 1798007819722
   },
   "/company/HARSHA/consolidated/": {
    "nse": "HARSHA",
@@ -7579,7 +7579,7 @@
    "industry": "Other Industrial Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731660971
+   "fetchedAt": 1798007539478
   },
   "/company/539546/consolidated/": {
    "nse": "",
@@ -7609,7 +7609,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731664369
+   "fetchedAt": 1798007856228
   },
   "/company/LOTUSDEV/consolidated/": {
    "nse": "LOTUSDEV",
@@ -7619,7 +7619,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731717093
+   "fetchedAt": 1798007893113
   },
   "/company/THEJO/consolidated/": {
    "nse": "THEJO",
@@ -7629,7 +7629,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731962771
+   "fetchedAt": 1798007874709
   },
   "/company/TRANSPEK/consolidated/": {
    "nse": "TRANSPEK",
@@ -7649,7 +7649,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731733915
+   "fetchedAt": 1798007766362
   },
   "/company/SUNRAKSHAK/consolidated/": {
    "nse": "SUNRAKSHAK",
@@ -7659,7 +7659,7 @@
    "industry": "Other Textile Products",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731310859
+   "fetchedAt": 1798007579328
   },
   "/company/NAZARA/consolidated/": {
    "nse": "NAZARA",
@@ -7669,7 +7669,7 @@
    "industry": "Digital Entertainment",
    "broadIndustry": "Entertainment",
    "resultDate": "",
-   "fetchedAt": 1797731988410
+   "fetchedAt": 1798007930222
   },
   "/company/ASAHISONG/consolidated/": {
    "nse": "ASAHISONG",
@@ -7699,7 +7699,7 @@
    "industry": "Other Food Products",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797732192507
+   "fetchedAt": 1798008063991
   },
   "/company/VARROC/consolidated/": {
    "nse": "VARROC",
@@ -7709,7 +7709,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731968020
+   "fetchedAt": 1798007931835
   },
   "/company/NAUKRI/consolidated/": {
    "nse": "NAUKRI",
@@ -7719,7 +7719,7 @@
    "industry": "Internet & Catalogue Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731794726
+   "fetchedAt": 1798007891473
   },
   "/company/500166/": {
    "nse": "",
@@ -7739,7 +7739,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797732087112
+   "fetchedAt": 1798007951730
   },
   "/company/KISSHT/consolidated/": {
    "nse": "KISSHT",
@@ -7749,7 +7749,7 @@
    "industry": "Other Financial Services",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797732119661
+   "fetchedAt": 1798008027211
   },
   "/company/63MOONS/consolidated/": {
    "nse": "63MOONS",
@@ -7759,7 +7759,7 @@
    "industry": "Computers - Software & Consulting",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731848808
+   "fetchedAt": 1798007948393
   },
   "/company/NILKAMAL/consolidated/": {
    "nse": "NILKAMAL",
@@ -7769,7 +7769,7 @@
    "industry": "Plastic Products - Consumer",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732302834
+   "fetchedAt": 1798008060777
   },
   "/company/GUFICBIO/": {
    "nse": "GUFICBIO",
@@ -7779,7 +7779,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732009048
+   "fetchedAt": 1798007985108
   },
   "/company/KANPRPLA/": {
    "nse": "KANPRPLA",
@@ -7799,7 +7799,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731695133
+   "fetchedAt": 1798007702883
   },
   "/company/PATELRMART/": {
    "nse": "PATELRMART",
@@ -7849,7 +7849,7 @@
    "industry": "Garments & Apparels",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731616308
+   "fetchedAt": 1798007727842
   },
   "/company/BOSCH-HCIL/": {
    "nse": "BOSCH-HCIL",
@@ -7859,7 +7859,7 @@
    "industry": "Household Appliances",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732136822
+   "fetchedAt": 1798008040597
   },
   "/company/513496/consolidated/": {
    "nse": "",
@@ -7879,7 +7879,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731971404
+   "fetchedAt": 1798007889750
   },
   "/company/507265/": {
    "nse": "",
@@ -7899,7 +7899,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731659290
+   "fetchedAt": 1798007746367
   },
   "/company/GOODLUCK/consolidated/": {
    "nse": "GOODLUCK",
@@ -7909,7 +7909,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732082035
+   "fetchedAt": 1798007911849
   },
   "/company/BAJAJ-AUTO/consolidated/": {
    "nse": "BAJAJ-AUTO",
@@ -7929,7 +7929,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797732059980
+   "fetchedAt": 1798008025565
   },
   "/company/SHRIPISTON/consolidated/": {
    "nse": "SHRIPISTON",
@@ -7939,7 +7939,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731539608
+   "fetchedAt": 1798007726227
   },
   "/company/EMAMIPAP/": {
    "nse": "EMAMIPAP",
@@ -7969,7 +7969,7 @@
    "industry": "Electrodes & Refractories",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731908597
+   "fetchedAt": 1798007894727
   },
   "/company/SAYAJIHOTL/consolidated/": {
    "nse": "SAYAJIHOTL",
@@ -8029,7 +8029,7 @@
    "industry": "Garments & Apparels",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731932305
+   "fetchedAt": 1798007988348
   },
   "/company/513472/": {
    "nse": "",
@@ -8119,7 +8119,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731928899
+   "fetchedAt": 1798007857829
   },
   "/company/SYRMA/consolidated/": {
    "nse": "SYRMA",
@@ -8129,7 +8129,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731578874
+   "fetchedAt": 1798007653029
   },
   "/company/NAM-INDIA/consolidated/": {
    "nse": "NAM-INDIA",
@@ -8159,7 +8159,7 @@
    "industry": "Dairy Products",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797731893305
+   "fetchedAt": 1798007691184
   },
   "/company/523411/": {
    "nse": "",
@@ -8189,7 +8189,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731445846
+   "fetchedAt": 1798007536269
   },
   "/company/KARAMTARA/consolidated/": {
    "nse": "KARAMTARA",
@@ -8209,7 +8209,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731306833
+   "fetchedAt": 1798007562694
   },
   "/company/CLEANMAX/consolidated/": {
    "nse": "CLEANMAX",
@@ -8219,7 +8219,7 @@
    "industry": "Power Generation",
    "broadIndustry": "Power",
    "resultDate": "",
-   "fetchedAt": 1797732026023
+   "fetchedAt": 1798007916815
   },
   "/company/VOEPL/consolidated/": {
    "nse": "VOEPL",
@@ -8229,7 +8229,7 @@
    "industry": "Diversified consumer products",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732153801
+   "fetchedAt": 1798008062378
   },
   "/company/ARFIN/": {
    "nse": "ARFIN",
@@ -8239,7 +8239,7 @@
    "industry": "Aluminium",
    "broadIndustry": "Non - Ferrous Metals",
    "resultDate": "",
-   "fetchedAt": 1797731314570
+   "fetchedAt": 1798007615874
   },
   "/company/ADANIGREEN/consolidated/": {
    "nse": "ADANIGREEN",
@@ -8269,7 +8269,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732140219
+   "fetchedAt": 1798008064002
   },
   "/company/UFLEX/consolidated/": {
    "nse": "UFLEX",
@@ -8289,7 +8289,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797732066628
+   "fetchedAt": 1798007966776
   },
   "/company/BBTCL/": {
    "nse": "BBTCL",
@@ -8309,7 +8309,7 @@
    "industry": "Healthcare Service Provider",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797732153680
+   "fetchedAt": 1798007991579
   },
   "/company/DCMNVL/consolidated/": {
    "nse": "DCMNVL",
@@ -8389,7 +8389,7 @@
    "industry": "Amusement Parks/ Other Recreation",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797732048061
+   "fetchedAt": 1798007988350
   },
   "/company/INVPRECQ/consolidated/": {
    "nse": "INVPRECQ",
@@ -8399,7 +8399,7 @@
    "industry": "Castings & Forgings",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731624773
+   "fetchedAt": 1798007783230
   },
   "/company/PRASOLCHEM/": {
    "nse": "PRASOLCHEM",
@@ -8409,7 +8409,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797045506891
+   "fetchedAt": 1798008060773
   },
   "/company/VISAKAIND/": {
    "nse": "VISAKAIND",
@@ -8429,7 +8429,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732041150
+   "fetchedAt": 1798007910011
   },
   "/company/MATRIMONY/consolidated/": {
    "nse": "MATRIMONY",
@@ -8439,7 +8439,7 @@
    "industry": "Internet & Catalogue Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797732211044
+   "fetchedAt": 1798008038978
   },
   "/company/ORIENTBELL/": {
    "nse": "ORIENTBELL",
@@ -8469,7 +8469,7 @@
    "industry": "Trading & Distributors",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1796786956297
+   "fetchedAt": 1798008079064
   },
   "/company/CENTUM/consolidated/": {
    "nse": "CENTUM",
@@ -8479,7 +8479,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797731310913
+   "fetchedAt": 1798007513203
   },
   "/company/SUDARSCHEM/consolidated/": {
    "nse": "SUDARSCHEM",
@@ -8489,7 +8489,7 @@
    "industry": "Dyes And Pigments",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732007348
+   "fetchedAt": 1798007891393
   },
   "/company/AYMSYNTEX/": {
    "nse": "AYMSYNTEX",
@@ -8519,7 +8519,7 @@
    "industry": "Restaurants",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797732005429
+   "fetchedAt": 1798008042377
   },
   "/company/CARTRADE/consolidated/": {
    "nse": "CARTRADE",
@@ -8539,7 +8539,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732170581
+   "fetchedAt": 1798008057467
   },
   "/company/SOFTTECH/consolidated/": {
    "nse": "SOFTTECH",
@@ -8559,7 +8559,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732269082
+   "fetchedAt": 1798008042371
   },
   "/company/CGCL/consolidated/": {
    "nse": "CGCL",
@@ -8589,7 +8589,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732115994
+   "fetchedAt": 1798007951709
   },
   "/company/FINCABLES/consolidated/": {
    "nse": "FINCABLES",
@@ -8609,7 +8609,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732155452
+   "fetchedAt": 1798008010111
   },
   "/company/GANDHAR/consolidated/": {
    "nse": "GANDHAR",
@@ -8619,7 +8619,7 @@
    "industry": "Lubricants",
    "broadIndustry": "Petroleum Products",
    "resultDate": "",
-   "fetchedAt": 1797732287602
+   "fetchedAt": 1798008114019
   },
   "/company/WINDLAS/": {
    "nse": "WINDLAS",
@@ -8649,7 +8649,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732059964
+   "fetchedAt": 1798008022053
   },
   "/company/PASUPTAC/": {
    "nse": "PASUPTAC",
@@ -8669,7 +8669,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732116002
+   "fetchedAt": 1798008062399
   },
   "/company/NAHARINDUS/consolidated/": {
    "nse": "NAHARINDUS",
@@ -8719,7 +8719,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731522652
+   "fetchedAt": 1798007764749
   },
   "/company/TARSONS/consolidated/": {
    "nse": "TARSONS",
@@ -8739,7 +8739,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732138529
+   "fetchedAt": 1798007692796
   },
   "/company/PANORAMA/consolidated/": {
    "nse": "PANORAMA",
@@ -8749,7 +8749,7 @@
    "industry": "Film Production, Distribution & Exhibition",
    "broadIndustry": "Entertainment",
    "resultDate": "",
-   "fetchedAt": 1797731388548
+   "fetchedAt": 1798007759829
   },
   "/company/542669/consolidated/": {
    "nse": "",
@@ -8779,7 +8779,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732212707
+   "fetchedAt": 1798008044108
   },
   "/company/NGLFINE/consolidated/": {
    "nse": "NGLFINE",
@@ -8789,7 +8789,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732104136
+   "fetchedAt": 1798007971657
   },
   "/company/WABAG/consolidated/": {
    "nse": "WABAG",
@@ -8799,7 +8799,7 @@
    "industry": "Water Supply & Management",
    "broadIndustry": "Other Utilities",
    "resultDate": "",
-   "fetchedAt": 1797732197524
+   "fetchedAt": 1798008005177
   },
   "/company/CANTABIL/": {
    "nse": "CANTABIL",
@@ -8809,7 +8809,7 @@
    "industry": "Garments & Apparels",
    "broadIndustry": "Textiles & Apparels",
    "resultDate": "",
-   "fetchedAt": 1797731887700
+   "fetchedAt": 1798007950095
   },
   "/company/513361/": {
    "nse": "",
@@ -8859,7 +8859,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732100707
+   "fetchedAt": 1798007986727
   },
   "/company/BLUSPRING/consolidated/": {
    "nse": "BLUSPRING",
@@ -8869,7 +8869,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797732160409
+   "fetchedAt": 1798008047377
   },
   "/company/SHILPAMED/consolidated/": {
    "nse": "SHILPAMED",
@@ -8879,7 +8879,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731735657
+   "fetchedAt": 1798007876339
   },
   "/company/539408/": {
    "nse": "",
@@ -8939,7 +8939,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731910233
+   "fetchedAt": 1798007744686
   },
   "/company/QMSMEDI/consolidated/": {
    "nse": "QMSMEDI",
@@ -8959,7 +8959,7 @@
    "industry": "Compressors, Pumps & Diesel Engines",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732304538
+   "fetchedAt": 1798008113960
   },
   "/company/SETL/consolidated/": {
    "nse": "SETL",
@@ -8969,7 +8969,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731301441
+   "fetchedAt": 1798007511573
   },
   "/company/RUBYMILLS/": {
    "nse": "RUBYMILLS",
@@ -8989,7 +8989,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732135117
+   "fetchedAt": 1798008010103
   },
   "/company/SPECTRUM/": {
    "nse": "SPECTRUM",
@@ -9099,7 +9099,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797732248327
+   "fetchedAt": 1798007989950
   },
   "/company/SMLMAH/": {
    "nse": "SMLMAH",
@@ -9119,7 +9119,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732234705
+   "fetchedAt": 1798008082298
   },
   "/company/SHRINGARMS/": {
    "nse": "SHRINGARMS",
@@ -9149,7 +9149,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797732133447
+   "fetchedAt": 1798008028908
   },
   "/company/MVELECTRO/": {
    "nse": "MVELECTRO",
@@ -9219,7 +9219,7 @@
    "industry": "Stockbroking & Allied",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797732360414
+   "fetchedAt": 1798008102260
   },
   "/company/CONFIPET/consolidated/": {
    "nse": "CONFIPET",
@@ -9239,7 +9239,7 @@
    "industry": "Iron & Steel Products",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732360510
+   "fetchedAt": 1798008100643
   },
   "/company/CYIENTDLM/consolidated/": {
    "nse": "CYIENTDLM",
@@ -9249,7 +9249,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797732158745
+   "fetchedAt": 1798007741234
   },
   "/company/RBZJEWEL/": {
    "nse": "RBZJEWEL",
@@ -9279,7 +9279,7 @@
    "industry": "Other Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797732029338
+   "fetchedAt": 1798008075755
   },
   "/company/OMAXAUTO/": {
    "nse": "OMAXAUTO",
@@ -9369,7 +9369,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732251763
+   "fetchedAt": 1798008047382
   },
   "/company/HAPPYFORGE/consolidated/": {
    "nse": "HAPPYFORGE",
@@ -9409,7 +9409,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732197516
+   "fetchedAt": 1798008027221
   },
   "/company/MAJESAUT/consolidated/": {
    "nse": "MAJESAUT",
@@ -9429,7 +9429,7 @@
    "industry": "Paper & Paper Products",
    "broadIndustry": "Paper, Forest & Jute Products",
    "resultDate": "",
-   "fetchedAt": 1797732214381
+   "fetchedAt": 1798007953348
   },
   "/company/VENUSREM/consolidated/": {
    "nse": "VENUSREM",
@@ -9479,7 +9479,7 @@
    "industry": "Gems, Jewellery And Watches",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797732284243
+   "fetchedAt": 1798008080690
   },
   "/company/TBZ/consolidated/": {
    "nse": "TBZ",
@@ -9519,7 +9519,7 @@
    "industry": "Cables - Electricals",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732269074
+   "fetchedAt": 1798007954963
   },
   "/company/OMNI/consolidated/": {
    "nse": "OMNI",
@@ -9529,7 +9529,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797732233033
+   "fetchedAt": 1798007857824
   },
   "/company/BODALCHEM/consolidated/": {
    "nse": "BODALCHEM",
@@ -9599,7 +9599,7 @@
    "industry": "Other Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731983298
+   "fetchedAt": 1798007691188
   },
   "/company/RISHABH/consolidated/": {
    "nse": "RISHABH",
@@ -9799,7 +9799,7 @@
    "industry": "Aerospace & Defense",
    "broadIndustry": "Aerospace & Defense",
    "resultDate": "",
-   "fetchedAt": 1797732133438
+   "fetchedAt": 1798008080668
   },
   "/company/VELJAN/": {
    "nse": "VELJAN",
@@ -10089,7 +10089,7 @@
    "industry": "Waste Management",
    "broadIndustry": "Other Utilities",
    "resultDate": "",
-   "fetchedAt": 1797731718758
+   "fetchedAt": 1798007704503
   },
   "/company/SAPPL/consolidated/": {
    "nse": "SAPPL",
@@ -10219,7 +10219,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731503704
+   "fetchedAt": 1798007671285
   },
   "/company/GRCL/": {
    "nse": "GRCL",
@@ -10349,7 +10349,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797731930550
+   "fetchedAt": 1798007933445
   },
   "/company/COSMOFIRST/consolidated/": {
    "nse": "COSMOFIRST",
@@ -10449,7 +10449,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731505377
+   "fetchedAt": 1798007557812
   },
   "/company/DEVYANI/consolidated/": {
    "nse": "DEVYANI",
@@ -10499,7 +10499,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732042945
+   "fetchedAt": 1798008008490
   },
   "/company/TATATECH/consolidated/": {
    "nse": "TATATECH",
@@ -10519,7 +10519,7 @@
    "industry": "Fertilizers",
    "broadIndustry": "Fertilizers & Agrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731893356
+   "fetchedAt": 1798007950099
   },
   "/company/SPECTRAA/consolidated/": {
    "nse": "SPECTRAA",
@@ -10539,7 +10539,7 @@
    "industry": "Tyres & Rubber Products",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797732078398
+   "fetchedAt": 1798008003499
   },
   "/company/544091/consolidated/": {
    "nse": "",
@@ -10569,7 +10569,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731604378
+   "fetchedAt": 1798007766357
   },
   "/company/ANONDITA/consolidated/": {
    "nse": "ANONDITA",
@@ -11009,7 +11009,7 @@
    "industry": "Healthcare Research, Analytics & Technology",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797732420244
+   "fetchedAt": 1798008112360
   },
   "/company/NAMOEWASTE/consolidated/": {
    "nse": "NAMOEWASTE",
@@ -11169,7 +11169,7 @@
    "industry": "Real Estate Investment Trusts (REITs)",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797731544790
+   "fetchedAt": 1798007561081
   },
   "/company/NHPC/consolidated/": {
    "nse": "NHPC",
@@ -11429,7 +11429,7 @@
    "industry": "Diversified Retail",
    "broadIndustry": "Retailing",
    "resultDate": "",
-   "fetchedAt": 1797731874112
+   "fetchedAt": 1798007781611
   },
   "/company/CONTROLPR/consolidated/": {
    "nse": "CONTROLPR",
@@ -11469,7 +11469,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731298110
+   "fetchedAt": 1798007506717
   },
   "/company/TVSINVIT/consolidated/": {
    "nse": "TVSINVIT",
@@ -11479,7 +11479,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731299751
+   "fetchedAt": 1798007508343
   },
   "/company/HEGRAPHITE/": {
    "nse": "HEGRAPHITE",
@@ -11489,7 +11489,7 @@
    "industry": "Electrodes & Refractories",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731507154
+   "fetchedAt": 1798007801438
   },
   "/company/BLSPOLY/": {
    "nse": "BLSPOLY",
@@ -11499,7 +11499,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731312746
+   "fetchedAt": 1798007783221
   },
   "/company/MAHICKRA/": {
    "nse": "MAHICKRA",
@@ -11559,7 +11559,7 @@
    "industry": "Passenger Cars & Utility Vehicles",
    "broadIndustry": "Automobiles",
    "resultDate": "",
-   "fetchedAt": 1797731752578
+   "fetchedAt": 1798007766372
   },
   "/company/MARKOLINES/": {
    "nse": "MARKOLINES",
@@ -11579,7 +11579,7 @@
    "industry": "Hospital",
    "broadIndustry": "Healthcare Services",
    "resultDate": "",
-   "fetchedAt": 1797731757606
+   "fetchedAt": 1798007859431
   },
   "/company/MKJEWELS/": {
    "nse": "MKJEWELS",
@@ -11629,7 +11629,7 @@
    "industry": "Abrasives & Bearings",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797731930542
+   "fetchedAt": 1798007948397
   },
   "/company/544735/": {
    "nse": "",
@@ -11709,7 +11709,7 @@
    "industry": "Diversified Commercial Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731816739
+   "fetchedAt": 1798007879589
   },
   "/company/GALAXYSURF/consolidated/": {
    "nse": "GALAXYSURF",
@@ -11729,7 +11729,7 @@
    "industry": "Financial Technology (Fintech)",
    "broadIndustry": "Financial Technology (Fintech)",
    "resultDate": "",
-   "fetchedAt": 1797732063310
+   "fetchedAt": 1798007989983
   },
   "/company/SUKHJITS/consolidated/": {
    "nse": "SUKHJITS",
@@ -11769,7 +11769,7 @@
    "industry": "Other Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1797732085458
+   "fetchedAt": 1798007954966
   },
   "/company/MAXIND/consolidated/": {
    "nse": "MAXIND",
@@ -11799,7 +11799,7 @@
    "industry": "Paints",
    "broadIndustry": "Consumer Durables",
    "resultDate": "",
-   "fetchedAt": 1797731905190
+   "fetchedAt": 1798007898054
   },
   "/company/BBL/": {
    "nse": "BBL",
@@ -11809,7 +11809,7 @@
    "industry": "Heavy Electrical Equipment",
    "broadIndustry": "Electrical Equipment",
    "resultDate": "",
-   "fetchedAt": 1796527308448
+   "fetchedAt": 1798007991584
   },
   "/company/IL&FSENGG/consolidated/": {
    "nse": "IL&FSENGG",
@@ -11859,7 +11859,7 @@
    "industry": "Auto Components & Equipments",
    "broadIndustry": "Auto Components",
    "resultDate": "",
-   "fetchedAt": 1797731815053
+   "fetchedAt": 1798007781608
   },
   "/company/GVT&D/": {
    "nse": "GVT&D",
@@ -11879,7 +11879,7 @@
    "industry": "Sugar",
    "broadIndustry": "Agricultural Food & other Products",
    "resultDate": "",
-   "fetchedAt": 1797732041270
+   "fetchedAt": 1798008045765
   },
   "/company/TIL/consolidated/": {
    "nse": "TIL",
@@ -11969,7 +11969,7 @@
    "industry": "Consulting Services",
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797732229624
+   "fetchedAt": 1798008102264
   },
   "/company/SCHNEIDER/": {
    "nse": "SCHNEIDER",
@@ -12129,7 +12129,7 @@
    "industry": "Road AssetsToll, Annuity, Hybrid-Annuity",
    "broadIndustry": "Transport Infrastructure",
    "resultDate": "",
-   "fetchedAt": 1797731772832
+   "fetchedAt": 1798007799847
   },
   "/company/SKYWAYS/consolidated/": {
    "nse": "SKYWAYS",
@@ -12189,7 +12189,7 @@
    "industry": "Cement & Cement Products",
    "broadIndustry": "Cement & Cement Products",
    "resultDate": "",
-   "fetchedAt": 1797732080150
+   "fetchedAt": 1798007951750
   },
   "/company/ANDHRSUGAR/consolidated/": {
    "nse": "ANDHRSUGAR",
@@ -12499,7 +12499,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731323508
+   "fetchedAt": 1798007532557
   },
   "/company/TRIVENIPT/consolidated/": {
    "nse": "TRIVENIPT",
@@ -12519,7 +12519,7 @@
    "industry": "LPG/CNG/PNG/LNG Supplier",
    "broadIndustry": "Gas",
    "resultDate": "",
-   "fetchedAt": 1797731779462
+   "fetchedAt": 1798007819734
   },
   "/company/VGUARD/consolidated/": {
    "nse": "VGUARD",
@@ -12549,7 +12549,7 @@
    "industry": "Ratings",
    "broadIndustry": "Capital Markets",
    "resultDate": "",
-   "fetchedAt": 1797731755902
+   "fetchedAt": 1798007651368
   },
   "/company/GODREJAGRO/consolidated/": {
    "nse": "GODREJAGRO",
@@ -12589,7 +12589,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797731407504
+   "fetchedAt": 1798007559418
   },
   "/company/BALMLAWRIE/consolidated/": {
    "nse": "BALMLAWRIE",
@@ -12699,7 +12699,7 @@
    "industry": "Dairy Products",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1797045314943
+   "fetchedAt": 1798007913594
   },
   "/company/USHAMART/consolidated/": {
    "nse": "USHAMART",
@@ -12779,7 +12779,7 @@
    "industry": "Industrial Products",
    "broadIndustry": "Industrial Manufacturing",
    "resultDate": "",
-   "fetchedAt": 1797731602717
+   "fetchedAt": 1798007595866
   },
   "/company/PERNIASPOP/consolidated/": {
    "nse": "PERNIASPOP",
@@ -12859,7 +12859,7 @@
    "industry": "Medical Equipment & Supplies",
    "broadIndustry": "Healthcare Equipment & Supplies",
    "resultDate": "",
-   "fetchedAt": 1797731467994
+   "fetchedAt": 1798007509966
   },
   "/company/HYUNDAI/consolidated/": {
    "nse": "HYUNDAI",
@@ -13029,7 +13029,7 @@
    "industry": "Fertilizers",
    "broadIndustry": "Fertilizers & Agrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731681595
+   "fetchedAt": 1798007910015
   },
   "/company/VIDHIING/": {
    "nse": "VIDHIING",
@@ -13309,7 +13309,7 @@
    "industry": "Packaged Foods",
    "broadIndustry": "Food Products",
    "resultDate": "",
-   "fetchedAt": 1796527276194
+   "fetchedAt": 1798008022192
   },
   "/company/BRITANNIA/consolidated/": {
    "nse": "BRITANNIA",
@@ -13929,7 +13929,7 @@
    "industry": "Specialty Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731740720
+   "fetchedAt": 1798007816460
   },
   "/company/VAML/consolidated/": {
    "nse": "VAML",
@@ -14059,7 +14059,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731831976
+   "fetchedAt": 1798007746320
   },
   "/company/ADVAIT/consolidated/": {
    "nse": "ADVAIT",
@@ -15069,7 +15069,7 @@
    "industry": "Residential, Commercial Projects",
    "broadIndustry": "Realty",
    "resultDate": "",
-   "fetchedAt": 1797732343524
+   "fetchedAt": 1798008082292
   },
   "/company/BLACKBUCK/consolidated/": {
    "nse": "BLACKBUCK",
@@ -15089,7 +15089,7 @@
    "industry": "Hotels & Resorts",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797732209314
+   "fetchedAt": 1798008025532
   },
   "/company/RAJRATAN/consolidated/": {
    "nse": "RAJRATAN",
@@ -15409,7 +15409,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732010714
+   "fetchedAt": 1798008097420
   },
   "/company/IRB/consolidated/": {
    "nse": "IRB",
@@ -15889,7 +15889,7 @@
    "industry": "Tour, Travel Related Services",
    "broadIndustry": "Leisure Services",
    "resultDate": "",
-   "fetchedAt": 1797731872385
+   "fetchedAt": 1798007935048
   },
   "/company/501261/": {
    "nse": "",
@@ -16939,7 +16939,7 @@
    "industry": "Pharmaceuticals",
    "broadIndustry": "Pharmaceuticals & Biotechnology",
    "resultDate": "",
-   "fetchedAt": 1797732363862
+   "fetchedAt": 1798008023870
   },
   "/company/ATULAUTO/consolidated/": {
    "nse": "ATULAUTO",
@@ -17159,7 +17159,7 @@
    "industry": "IT Enabled Services",
    "broadIndustry": "IT - Services",
    "resultDate": "",
-   "fetchedAt": 1797731968022
+   "fetchedAt": 1798007803071
   },
   "/company/MOTISONS/": {
    "nse": "MOTISONS",
@@ -18039,7 +18039,7 @@
    "industry": "Power Generation",
    "broadIndustry": "Power",
    "resultDate": "",
-   "fetchedAt": 1796528076118
+   "fetchedAt": 1798008115637
   },
   "/company/WAAREERTL/consolidated/": {
    "nse": "WAAREERTL",
@@ -19109,7 +19109,7 @@
    "industry": "Non Banking Financial Company (NBFC)",
    "broadIndustry": "Finance",
    "resultDate": "",
-   "fetchedAt": 1797731442468
+   "fetchedAt": 1798007516411
   },
   "/company/PANACEABIO/consolidated/": {
    "nse": "PANACEABIO",
@@ -20049,7 +20049,7 @@
    "industry": "Packaging",
    "broadIndustry": "Industrial Products",
    "resultDate": "",
-   "fetchedAt": 1797732346870
+   "fetchedAt": 1798008099031
   },
   "/company/544670/consolidated/": {
    "nse": "",
@@ -20089,7 +20089,7 @@
    "industry": "Software Products",
    "broadIndustry": "IT - Software",
    "resultDate": "",
-   "fetchedAt": 1797731684974
+   "fetchedAt": 1798008065611
   },
   "/company/WATRANA/": {
    "nse": "WATRANA",
@@ -20279,7 +20279,7 @@
    "industry": "Commodity Chemicals",
    "broadIndustry": "Chemicals & Petrochemicals",
    "resultDate": "",
-   "fetchedAt": 1797731969728
+   "fetchedAt": 1798007909966
   },
   "/company/MIRZAINT/consolidated/": {
    "nse": "MIRZAINT",
@@ -20390,6 +20390,16 @@
    "broadIndustry": "Commercial Services & Supplies",
    "resultDate": "",
    "fetchedAt": 1797732492323
+  },
+  "/company/FIBE/consolidated/": {
+   "nse": "FIBE",
+   "bse": "FIBE",
+   "bseCode": "545067",
+   "sme": false,
+   "industry": "Other Financial Services",
+   "broadIndustry": "Finance",
+   "resultDate": "",
+   "fetchedAt": 1798007513191
   }
  }
 }
