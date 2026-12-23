@@ -8,16 +8,20 @@ import { AppHeader, AppMain } from "@/components/AppShell";
 import { Field, Note, SearchBox, Segmented as Seg, Toolbar, ToolbarRow } from "@/components/controls";
 import { SpikeChart } from "@/components/volume-spikes/SpikeChart";
 import { VOL_TIMEFRAMES, VOL_TF_LABEL, WINDOW, spikeTime, type VolTf } from "@/lib/volume-spikes/detect";
-import { loadSpikeChart, scanSpikes, type SpikeChart as SpikeChartData, type SpikeScan } from "@/lib/volume-spikes/spikes.functions";
+import { loadSpikeChart, scanSpikes, type SpikeChart as SpikeChartData, type SpikeRow, type SpikeScan } from "@/lib/volume-spikes/spikes.functions";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_X = 3, DEFAULT_N = 1;
+// Table order: biggest spike first (default), or by candle time; the "-asc" twin reverses it.
+const SORTS = ["ratio", "ratio-asc", "time", "time-asc"] as const;
+type SortKey = (typeof SORTS)[number];
 const QUICK_X = [2, 3, 5] as const;
 const search = z.object({
   tf: z.enum(VOL_TIMEFRAMES).optional().catch(undefined),
   x: z.number().min(1.5).max(20).optional().catch(undefined),
   n: z.number().int().min(1).max(20).optional().catch(undefined),
   stock: z.string().max(60).optional().catch(undefined),
+  sort: z.enum(SORTS).optional().catch(undefined),
 });
 type Search = z.infer<typeof search>;
 
@@ -48,6 +52,7 @@ function NumBox({ value, min, max, int, suffix, label, onCommit }: { value: numb
 function VolumeSpikes() {
   const s = Route.useSearch(), navigate = useNavigate({ from: "/volume-spikes" });
   const set = useCallback((patch: Partial<Search>) => void navigate({ search: (prev: Search) => ({ ...prev, ...patch }), replace: true }), [navigate]);
+  const sort: SortKey = s.sort ?? "ratio";
   const tf: VolTf = s.tf ?? "15m", multiple = s.x ?? DEFAULT_X, lastN = s.n ?? DEFAULT_N, daily = tf === "1d";
   const runScan = useServerFn(scanSpikes), runChart = useServerFn(loadSpikeChart);
 
@@ -69,8 +74,20 @@ function VolumeSpikes() {
   const [q, setQ] = useState("");
   const rows = useMemo(() => {
     const ql = q.trim().toUpperCase(), all = result?.timeframe === tf ? result.rows : [];
-    return all.filter(r => !ql || r.symbol.includes(ql) || r.name.toUpperCase().includes(ql));
-  }, [result, tf, q]);
+    const list = all.filter(r => !ql || r.symbol.includes(ql) || r.name.toUpperCase().includes(ql));
+    const by = (a: SpikeRow, b: SpikeRow) =>
+      sort === "ratio" ? b.ratio - a.ratio : sort === "ratio-asc" ? a.ratio - b.ratio
+      : sort === "time" ? b.date.localeCompare(a.date) || b.ratio - a.ratio : a.date.localeCompare(b.date) || b.ratio - a.ratio;
+    return [...list].sort(by);
+  }, [result, tf, q, sort]);
+  // Click a header: its default direction first, then the reverse.
+  const sortBy = (k: "ratio" | "time") => set({ sort: sort === k ? `${k}-asc` : k === "ratio" ? undefined : k });
+  const arrow = (k: "ratio" | "time") => (sort === k ? " ↓" : sort === `${k}-asc` ? " ↑" : "");
+  const sortTh = (k: "ratio" | "time", label: string, title: string, right = false) => (
+    <th className={cn("px-2 py-2", right && "text-right")} title={title} aria-sort={sort === k ? "descending" : sort === `${k}-asc` ? "ascending" : "none"}>
+      <button type="button" onClick={() => sortBy(k)} className={cn("hover:text-foreground", sort.startsWith(k) && "font-semibold text-foreground")}>{label}{arrow(k)}</button>
+    </th>
+  );
 
   // Chart for the picked stock, marking its spike candle.
   const pickedAt = rows.findIndex(r => r.symbol === s.stock), picked = rows[pickedAt] ?? null;
@@ -158,10 +175,10 @@ function VolumeSpikes() {
               <thead className="bg-muted text-left text-[11px] text-muted-foreground [&_th]:whitespace-nowrap">
                 <tr>
                   <th className="px-2 py-2">#</th><th className="px-2 py-2">Stock</th><th className="px-2 py-2">Sector</th>
-                  <th className="px-2 py-2 text-right" title={`Candle volume ÷ average of the ${WINDOW} candles before it`}>Volume × avg ↓</th>
+                  {sortTh("ratio", "Volume × avg", `Candle volume ÷ average of the ${WINDOW} candles before it. Click to sort`, true)}
                   {!daily && <th className="px-2 py-2 text-right" title="Candle volume ÷ average at the same time of day on the last 10 sessions">× same time</th>}
                   <th className="px-2 py-2 text-right">Volume</th><th className="px-2 py-2 text-right">Candle</th><th className="px-2 py-2 text-right">Price</th>
-                  <th className="px-2 py-2 text-right">MCap</th><th className="px-2 py-2 text-right" title="Price / earnings (Screener); – for a loss-maker">P/E</th><th className="px-2 py-2">Candle time</th>
+                  <th className="px-2 py-2 text-right">MCap</th><th className="px-2 py-2 text-right" title="Price / earnings (Screener); – for a loss-maker">P/E</th>{sortTh("time", "Candle time", "When the spike candle started. Click to sort: newest first, then oldest first")}
                 </tr>
               </thead>
               <tbody>
